@@ -9,13 +9,27 @@
 		"npm": "11.21.3"
 	},
 	"workspaces": ["packages/*",
-				   "examples/*"],
+				   "examples/*",
+				   "tools/lint"],
 	"scripts":
 	{
-		"typecheck": "npm run typecheck --workspaces"
+		"lint": "eslint . --max-warnings 0",
+		"format": "prettier --write \"**/*.{js,mjs,cjs,jsx,ts,mts,cts,tsx}\"",
+		"format:check": "prettier --check \"**/*.{js,mjs,cjs,jsx,ts,mts,cts,tsx}\"",
+		"typecheck": "npm run typecheck --workspace packages --workspace examples"
+	},
+	"overrides":
+	{
+		"ts-api-utils":
+		{
+			"typescript": "6.0.3"
+		}
 	},
 	"devDependencies":
 	{
+		"@eslint/js": "10.0.1",
+		"eslint": "10.17.0",
+		"prettier": "3.10.3",
 		"typescript": "7.1.2"
 	}
 }

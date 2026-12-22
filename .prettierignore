@@ -1,0 +1,7 @@
+**/dist/
+**/coverage/
+**/playwright-report/
+**/test-results/
+
+# Preserve the hand-formatted declarations and spacing in the type checks.
+tests/types/*.ts
