@@ -9,14 +9,20 @@ Use Node.js 26.15.1 LTS and npm 11.21.3. From the repository root, run
 ```sh
 npm ci
 npm ls --workspaces --all
+npm run typecheck
 ```
 
 One lockfile covers five library workspaces in `packages/` and three demo
 workspaces in `examples/`. All are private during bootstrap. Each demo
-depends on its matching adapter. Only local packages are linked so far.
+depends on its matching adapter.
+
+TypeScript 7.1.2 checks each workspace's `src/` directory and the compile-time
+checks in `tests/types/` without emitting files. Core uses ES2022 types only.
+Browser workspaces include DOM types, and both React workspaces enable JSX.
+To check one workspace, run `npm run typecheck -w @dndgul/core`, for example.
 
 Docker Compose will be the recommended development environment, with native
-Node.js as an alternative. Docker services, development scripts and tests
+Node.js as an alternative. Docker services, build scripts and runtime tests
 are still planned.
 
 ## Design
