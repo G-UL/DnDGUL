@@ -1,0 +1,80 @@
+# Proposed public API and package boundaries
+
+Status — proposal for review. Package names, signatures and supported versions remain provisional.
+
+## Installation and ownership
+
+Use a private npm workspace root with one lockfile. Each row below has its own
+`package.json`. Run `npm ci` at the root once the lockfile exists. npm may place
+dependencies in the root `node_modules` or nest them where needed. Each workspace
+must declare what it imports so its package also works outside the repository.
+
+| Workspace | Proposed package | Runtime dependencies | Public entry points |
+| --- | --- | --- | --- |
+| `packages/core` | `@dndgul/core` | None | `planDrop`, `planDelete`, model and result types |
+| `packages/dom` | `@dndgul/dom` | Core | `createController`, list and item registration, disposal |
+| `packages/vanilla` | `@dndgul/vanilla` | Core, DOM | `attachDnd` with update and dispose methods |
+| `packages/react` | `@dndgul/react` | Core, DOM and peer `react` | `useDnd` with list and item refs |
+| `packages/angularjs` | `@dndgul/angularjs` | Core, DOM and peer `angular` | `registerDnd` for AngularJS directives |
+
+Framework peers let adapters use the host application's framework instance.
+Keep the example apps private and pin their own runtime versions. A contributor
+installing the whole repository gets both demo environments. A React website
+installing only the React adapter should have no dependency on AngularJS.
+Verify this with a clean consumer install from packed artifacts before release.
+
+## Controlled React example
+
+The application owns one snapshot for all lists in a drag scope. In this sketch,
+`model` supplies accessors for list IDs, ordered items, item IDs and child lists,
+plus an immutable list replacement function. Both lists use the same controller.
+
+```tsx
+import { useDnd } from '@dndgul/react'
+
+function Board({ lists, model, onChange }: BoardProps) {
+  const dnd = useDnd({ value: lists, model, onCommit: ({ next }) => onChange(next) })
+
+  return lists.map(list => (
+    <ul key={list.id} ref={dnd.listRef(list.id)}>
+      {list.items.map(item => (
+        <li key={item.id} ref={dnd.itemRef(list.id, item.id)}>
+          {item.label}
+        </li>
+      ))}
+    </ul>
+  ))
+}
+```
+
+Refs register existing elements and release them on detach. React owns the
+children. Render the preview through an overlay or a React-rendered marker.
+Keep the selected ID in application state and resolve it against the latest
+snapshot so editing a moved item updates its new location.
+
+## Shared behavior
+
+- `planDrop(snapshot, intent, model)` accepts a source list ID, ordered item IDs,
+  target list ID, insertion slot before removal and move or copy effect.
+  `planDelete(snapshot, selection, model)` handles explicit trash actions.
+- Both return `{ ok: true, next }` or `{ ok: false, reason }`. Reject stale
+  sources, forbidden targets, cycles and ambiguous ancestor/descendant batches
+  before committing any change. Copy requires a caller-supplied clone policy
+  with fresh IDs throughout the subtree.
+- The DOM controller scopes each session, resolves the deepest eligible list
+  and previews without changing data. On drop, validate against the current
+  snapshot and call `onCommit` once on success. Cancellation and rejection
+  leave the snapshot unchanged. End and disposal clear previews and listeners
+  safely even when repeated. Never delete on `dragend`.
+- Adapters share these rules. Vanilla callers update bindings after rendering.
+  AngularJS directives schedule updates through the digest and dispose on
+  `$destroy`. React bindings must survive StrictMode remounts.
+
+## Website integration
+
+Keep Simple, Nested, Types, Advanced and Multi in `examples/react`. The personal
+website should reuse these components. The components should import the
+adapter only through its public exports.
+Keep demo fixtures and website routing outside the published adapter. Verify in
+the website preview that moving Item 13 preserves editing and pressing Escape
+clears the insertion marker without changing data.

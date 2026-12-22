@@ -9,6 +9,7 @@ Docker-first, not Docker-required. Planned commands (available after bootstrap):
 ## Design
 - [Requirements](docs/REQUIREMENTS.md)
 - [Architecture](docs/ARCHITECTURE.md)
+- [Proposed public API and package boundaries](docs/API-RFC.md)
 - [Roadmap](docs/ROADMAP.md)
 - [Historical upstream review](docs/DnDGUL-Source-Review-English.md)
 - [Contributor guide](CONTRIBUTING.md)

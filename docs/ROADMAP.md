@@ -4,9 +4,9 @@ Target: January 3, 2027 MVP; schedule is aspirational, not a release promise.
 1. Bootstrap (Dec 20–21): repo/workspaces, pinned tooling, Docker, CI, scripts, API RFC, upstream feature inventory. Gate: clean install, lint/typecheck/build/test and browser smoke; report actual Docker availability.
 2. Core (Dec 22–24): test-first transaction planner, nested cycles, copy, batch, restrictions and selection regressions.
 3. DOM + Vanilla (Dec 25–26): native events, hit testing, cleanup, basic and nested demos.
-4. React (Dec 27–28): controlled bindings, StrictMode cleanup, same fixtures.
+4. React (Dec 27–28): controlled bindings, StrictMode cleanup and reusable React demos in `examples/react` using the shared fixtures.
 5. AngularJS (Dec 29–30): isolated legacy adapter, digest and teardown tests.
 6. Integration (Dec 31–Jan 1): five demo scenarios, cross-browser matrix, security and parity gaps.
-7. Docs / MVP (Jan 2–3): API docs, migration guide, package dry-run, demo integration into personal website if ready. Publish only with owner approval.
+7. Docs / MVP (Jan 2–3): API docs, migration guide, package dry-run and React live demo integration for the maintainer's personal website. Verify the website locally with the packaged React adapter. Track any pending integration separately from library readiness. Publishing and deployment require owner approval.
 
 If time is limited, prioritize correct single-item and nested moves across all three adapters; label missing features, especially multi/copy and full parity, rather than claim completion. Later: keyboard/touch, auto-scroll, external/link parity, additional frameworks.
