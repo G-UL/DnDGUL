@@ -1,3 +1,6 @@
 # Desktop Services Store file is a hidden metadata file
 # automatically created by the macOS Finder
 .DS_Store
+
+# npm workspaces
+node_modules/

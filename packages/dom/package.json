@@ -1,0 +1,10 @@
+{
+  "name": "@dndgul/dom",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "@dndgul/core": "0.0.0"
+  }
+}

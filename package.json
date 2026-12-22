@@ -1,0 +1,14 @@
+{
+  "name": "dndgul",
+  "private": true,
+  "license": "MIT",
+  "packageManager": "npm@11.21.3",
+  "engines": {
+    "node": "26.15.1",
+    "npm": "11.21.3"
+  },
+  "workspaces": [
+    "packages/*",
+    "examples/*"
+  ]
+}
