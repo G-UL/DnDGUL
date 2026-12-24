@@ -16,7 +16,8 @@
 		"lint": "eslint . --max-warnings 0",
 		"format": "prettier --write \"**/*.{js,mjs,cjs,jsx,ts,mts,cts,tsx}\"",
 		"format:check": "prettier --check \"**/*.{js,mjs,cjs,jsx,ts,mts,cts,tsx}\"",
-		"typecheck": "npm run typecheck --workspace packages --workspace examples"
+		"test": "vitest run",
+		"typecheck": "npm run typecheck --workspace packages --workspace examples && tsc -p tsconfig.test.json"
 	},
 	"overrides":
 	{
@@ -28,8 +29,10 @@
 	"devDependencies":
 	{
 		"@eslint/js": "10.0.1",
+		"@types/node": "26.6.12",
 		"eslint": "10.17.0",
 		"prettier": "3.10.3",
-		"typescript": "7.1.2"
+		"typescript": "7.1.2",
+		"vitest": "5.1.2"
 	}
 }

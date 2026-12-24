@@ -12,6 +12,7 @@ npm ls --workspaces --all
 npm run lint
 npm run format:check
 npm run typecheck
+npm test
 ```
 
 One lockfile covers five library workspaces in `packages/`, three demo
@@ -34,11 +35,17 @@ Run `npm run format:check` to preview which files need formatting and
 `npm run format` to rewrite JavaScript and TypeScript. Prettier uses tabs,
 double quotes, semicolons and compact object braces. It collapses consecutive
 blank lines and joins some split declarations. The hand-formatted files in
-`tests/types/` are excluded from Prettier. The scripts leave JSON and Markdown
+`tests/types/` and `tests/unit/environment.test.ts` are excluded from Prettier.
+The scripts leave JSON and Markdown
 untouched.
 
+Vitest runs `tests/unit/**/*.test.ts` once in Node.js with `npm test`.
+The first smoke test verifies that browser globals are absent. The root
+type check also checks the Vitest configuration and unit tests separately
+so Node types stay out of the library workspaces.
+
 Docker Compose will be the recommended development environment, with native
-Node.js as an alternative. Docker services, build scripts and runtime tests
+Node.js as an alternative. Docker services, build scripts and browser tests
 are still planned.
 
 ## Design
