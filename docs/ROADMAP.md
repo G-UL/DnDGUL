@@ -1,7 +1,7 @@
 # Roadmap
 Target: January 3, 2027 MVP; schedule is aspirational, not a release promise.
 
-1. Bootstrap (Dec 20–21): repo/workspaces, pinned tooling, Docker, CI, scripts, API RFC, upstream feature inventory. Gate: clean install, lint/typecheck/build/test and browser smoke; report actual Docker availability.
+1. **Bootstrap complete locally.** Workspaces, pinned tooling, Docker, [CI](../.github/workflows/ci.yml), [development guide](DEVELOPMENT.md), [API proposal](API-RFC.md) and [upstream inventory](FEATURE-INVENTORY.md) are in place. The smoke tests cover the Node environment and demo navigation. GitHub-hosted execution is pending.
 2. Core (Dec 22–24): test-first transaction planner, nested cycles, copy, batch, restrictions and selection regressions.
 3. DOM + Vanilla (Dec 25–26): native events, hit testing, cleanup, basic and nested demos.
 4. React (Dec 27–28): controlled bindings, StrictMode cleanup and reusable React demos in `examples/react` using the shared fixtures.

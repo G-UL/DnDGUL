@@ -15,4 +15,17 @@ Stable item and list IDs, caller-provided accessors for arbitrary item shape and
 Core exports typed operations and validation; DOM exposes registration/disposal and events; adapters expose ergonomic bindings. Do not promise exact names or signatures before a small API RFC and tests. AngularJS familiar directive naming where practical, no drop-in claim. ESM and declaration output; evaluate CJS only if needed. Package exports, peer dependencies, license inclusion and npm pack smoke tests required.
 
 ## Docker
-`docker/dev.Dockerfile`, `docker/e2e.Dockerfile`, `compose.yaml`, `.dockerignore`. Pin supported Node LTS and npm, lockfile, and Playwright image matching installed Playwright version; record exact versions at bootstrap. Dev service uses bind-mounted source and isolated node_modules volume, non-root where practical, Vite host 0.0.0.0 with localhost-bound published port. Document volume refresh after lockfile changes and macOS polling only if needed. E2E service uses official Playwright image, runs tests against server started by Playwright or documented compose network endpoint. No privileged containers, Docker socket, secrets, databases or production server. Same npm scripts native and Docker. CI checks clean install, lint, typecheck, unit, build, browser tests and pack. Verify Docker and native paths before claiming support.
+The [development service](../compose.yaml) runs as the Node user with the
+checkout mounted at `/workspace`. Each workspace and the root have isolated
+dependency volumes. Vite listens on all interfaces inside the container and
+publishes port 5173 only on host loopback.
+
+The separate browser service builds a snapshot of the sources selected by
+[its build context](../docker/e2e.Dockerfile.dockerignore). It runs as
+`pwuser` with no host ports or source mounts. Playwright starts its own
+preview server. Both images use Node.js 26.15.1 and npm 11.21.3. Keep the
+official browser image aligned with `@playwright/test` 1.66.1 when upgrading.
+
+See the [development guide](DEVELOPMENT.md) for commands and dependency
+refresh instructions. Neither service needs privileged mode, the host Docker
+socket, secrets, a database or a production server.
