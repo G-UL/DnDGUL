@@ -36,10 +36,9 @@ supports TypeScript 7.
 Run `npm run format:check` to preview which files need formatting and
 `npm run format` to rewrite JavaScript and TypeScript. Prettier uses tabs,
 double quotes, semicolons and compact object braces. It collapses consecutive
-blank lines and joins some split declarations. The hand-formatted files in
-`tests/types/` and `tests/unit/environment.test.ts` are excluded from Prettier.
-The scripts leave JSON and Markdown
-untouched.
+blank lines and joins some split declarations. See `.prettierignore` for the
+hand-formatted tests and Playwright configuration. The scripts leave JSON
+and Markdown untouched.
 
 Vitest runs `tests/unit/**/*.test.ts` once in Node.js with `npm test`.
 The first smoke test verifies that browser globals are absent. The root
@@ -56,8 +55,20 @@ the three adapters. Stop the server with Ctrl+C.
   `dist/` contains the ESM entry, declarations and license notices.
 - `npm run build:examples` builds the four pages in `examples/dist/`.
 
-Docker Compose will be the recommended development environment, with native
-Node.js as an alternative. Docker services and browser tests are still planned.
+### Browser tests
+
+After `npm ci`, install the browsers for Playwright 1.66.1 and run the suite.
+
+```sh
+npx playwright install chromium firefox webkit
+npm run test:e2e
+```
+
+Playwright builds the examples and starts a temporary Vite preview on
+`127.0.0.1:4173`. Keep that port free. Each browser checks navigation from
+the index to each adapter page and back. Import `test` and `expect` from
+`./fixtures` in `tests/e2e/` so Firefox on macOS uses an isolated temporary
+home during the run. See [Playwright issue 42768](https://github.com/microsoft/playwright/issues/42768).
 
 ## Design
 - [Requirements](docs/REQUIREMENTS.md)

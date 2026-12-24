@@ -21,7 +21,8 @@
 		"format": "prettier --write \"**/*.{js,mjs,cjs,jsx,ts,mts,cts,tsx}\"",
 		"format:check": "prettier --check \"**/*.{js,mjs,cjs,jsx,ts,mts,cts,tsx}\"",
 		"test": "vitest run",
-		"typecheck": "npm run typecheck --workspace packages --workspace examples && tsc -p tsconfig.test.json"
+		"test:e2e": "playwright test",
+		"typecheck": "npm run typecheck --workspace packages --workspace examples && tsc -p tsconfig.test.json && tsc -p tsconfig.e2e.json"
 	},
 	"overrides":
 	{
@@ -33,6 +34,7 @@
 	"devDependencies":
 	{
 		"@eslint/js": "10.0.1",
+		"@playwright/test": "1.66.1",
 		"@types/node": "26.6.12",
 		"eslint": "10.17.0",
 		"prettier": "3.10.3",

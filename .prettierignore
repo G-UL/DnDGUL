@@ -6,3 +6,6 @@
 # Preserve the hand-formatted declarations and spacing in the type checks.
 tests/types/*.ts
 tests/unit/environment.test.ts
+playwright.config.ts
+tests/e2e/examples.spec.ts
+tests/e2e/fixtures.ts
