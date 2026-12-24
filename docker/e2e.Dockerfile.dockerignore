@@ -1,0 +1,21 @@
+# Include only workspace manifests, browser test inputs and example sources.
+**
+!package.json
+!package-lock.json
+!packages/*/package.json
+!packages/*/src/**
+!packages/*/tsconfig*.json
+!tools/lint/package.json
+!examples/index.html
+!examples/style.css
+!examples/*/index.html
+!examples/*/package.json
+!examples/*/tsconfig*.json
+!examples/*/src/**
+!tsconfig*.json
+!vite.config.mjs
+!playwright.config.ts
+!tests/e2e/**
+**/node_modules/
+**/dist/
+**/.env*

@@ -29,7 +29,18 @@ After a lockfile change, run `docker compose restart dev` to refresh the
 installed packages. Rebuild after changing the Dockerfile.
 
 `npm run check` runs lint, formatting checks, type checks, unit tests and
-builds. Browser tests run separately using the native instructions below.
+builds. Run browser tests separately from the repository root.
+
+```sh
+docker compose run --build --rm e2e
+```
+
+This command works with the development service stopped. Use `--build`
+to include your current files. The image contains Playwright 1.66.1 and
+its browsers. The container builds the examples and runs `npm run test:e2e`
+as a non-root user. The preview stays inside the container. No local Node
+or browser installation is required. Results appear in the terminal and
+`--rm` removes the container, including its test files, on exit.
 
 ### Native development
 
@@ -83,7 +94,7 @@ the three adapters. Stop the server with Ctrl+C.
   `dist/` contains the ESM entry, declarations and license notices.
 - `npm run build:examples` builds the four pages in `examples/dist/`.
 
-### Browser tests
+### Native browser tests
 
 After `npm ci`, install the browsers for Playwright 1.66.1 and run the suite.
 

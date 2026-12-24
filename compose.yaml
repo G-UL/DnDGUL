@@ -20,6 +20,14 @@ services:
       - /workspace/examples/react/node_modules
       - /workspace/examples/angularjs/node_modules
 
+  e2e:
+    profiles: ["test"]
+    build:
+      context: .
+      dockerfile: docker/e2e.Dockerfile
+    init: true
+    shm_size: 1gb
+
 volumes:
   npm-cache:
   dependencies:
