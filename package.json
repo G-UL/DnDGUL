@@ -13,6 +13,10 @@
 				   "tools/lint"],
 	"scripts":
 	{
+		"dev": "vite",
+		"build": "npm run build:libs && npm run build:examples",
+		"build:libs": "npm run build -w packages/core -w packages/dom -w packages/vanilla -w packages/react -w packages/angularjs",
+		"build:examples": "vite build",
 		"lint": "eslint . --max-warnings 0",
 		"format": "prettier --write \"**/*.{js,mjs,cjs,jsx,ts,mts,cts,tsx}\"",
 		"format:check": "prettier --check \"**/*.{js,mjs,cjs,jsx,ts,mts,cts,tsx}\"",
@@ -33,6 +37,7 @@
 		"eslint": "10.17.0",
 		"prettier": "3.10.3",
 		"typescript": "7.1.2",
+		"vite": "8.4.5",
 		"vitest": "5.1.2"
 	}
 }

@@ -5,3 +5,7 @@
 
 # npm workspaces
 node_modules/
+
+
+# Vite and declaration output
+dist/

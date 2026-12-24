@@ -1,7 +1,8 @@
 # DnDGUL
 Framework-independent drag-and-drop lists for Vanilla JavaScript, React and AngularJS, inspired by [angular-drag-and-drop-lists](https://github.com/marceljuenemann/angular-drag-and-drop-lists).
 
-Status: npm workspaces initialized. No published package or working demo yet.
+Status: library builds and demo shells are available. The packages have no
+public operations yet, and the demo pages do not implement drag and drop.
 
 ## Development
 Use Node.js 26.15.1 LTS and npm 11.21.3. From the repository root, run
@@ -13,6 +14,7 @@ npm run lint
 npm run format:check
 npm run typecheck
 npm test
+npm run build
 ```
 
 One lockfile covers five library workspaces in `packages/`, three demo
@@ -44,9 +46,18 @@ The first smoke test verifies that browser globals are absent. The root
 type check also checks the Vitest configuration and unit tests separately
 so Node types stay out of the library workspaces.
 
+Run `npm run dev` and open the local URL printed by Vite. The index links to
+`/vanilla/`, `/react/` and `/angularjs/`. These are static placeholders for
+the three adapters. Stop the server with Ctrl+C.
+
+`npm run build` runs two steps with Vite 8.4.5 and TypeScript.
+
+- `npm run build:libs` builds core, DOM and then the adapters. Each package's
+  `dist/` contains the ESM entry, declarations and license notices.
+- `npm run build:examples` builds the four pages in `examples/dist/`.
+
 Docker Compose will be the recommended development environment, with native
-Node.js as an alternative. Docker services, build scripts and browser tests
-are still planned.
+Node.js as an alternative. Docker services and browser tests are still planned.
 
 ## Design
 - [Requirements](docs/REQUIREMENTS.md)
