@@ -1,0 +1,4 @@
+# Development source is bind-mounted at runtime.
+**
+!docker/
+!docker/dev.Dockerfile

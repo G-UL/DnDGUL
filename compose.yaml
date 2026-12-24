@@ -1,0 +1,25 @@
+services:
+  dev:
+    build:
+      context: .
+      dockerfile: docker/dev.Dockerfile
+    init: true
+    ports:
+      - "127.0.0.1:5173:5173"
+    volumes:
+      - .:/workspace
+      - npm-cache:/home/node/.npm
+      - dependencies:/workspace/node_modules
+      - /workspace/tools/lint/node_modules
+      - /workspace/packages/core/node_modules
+      - /workspace/packages/dom/node_modules
+      - /workspace/packages/vanilla/node_modules
+      - /workspace/packages/react/node_modules
+      - /workspace/packages/angularjs/node_modules
+      - /workspace/examples/vanilla/node_modules
+      - /workspace/examples/react/node_modules
+      - /workspace/examples/angularjs/node_modules
+
+volumes:
+  npm-cache:
+  dependencies:

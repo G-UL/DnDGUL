@@ -5,6 +5,34 @@ Status: library builds and demo shells are available. The packages have no
 public operations yet, and the demo pages do not implement drag and drop.
 
 ## Development
+### Docker Compose
+
+Start the development service from the repository root with Docker running.
+
+```sh
+docker compose up --build dev
+```
+
+When Vite is ready, open [the local examples](http://127.0.0.1:5173/).
+Edit files on the host. In a second terminal, run the shared checks, then
+stop the service when you finish.
+
+```sh
+docker compose exec dev npm run check
+docker compose down
+```
+
+The non-root service mounts the checkout at `/workspace`. Docker volumes
+keep Linux dependencies separate from host dependencies at the root and
+in each workspace. Each start runs `npm ci` using a persistent npm cache.
+After a lockfile change, run `docker compose restart dev` to refresh the
+installed packages. Rebuild after changing the Dockerfile.
+
+`npm run check` runs lint, formatting checks, type checks, unit tests and
+builds. Browser tests run separately using the native instructions below.
+
+### Native development
+
 Use Node.js 26.15.1 LTS and npm 11.21.3. From the repository root, run
 
 ```sh
