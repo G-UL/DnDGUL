@@ -3,9 +3,10 @@
 **/playwright-report/
 **/test-results/
 
-# Preserve the hand-formatted declarations and spacing in the type checks.
+# Preserve hand-formatted declarations, alignment and spacing.
 tests/types/*.ts
 tests/unit/environment.test.ts
 playwright.config.ts
 tests/e2e/examples.spec.ts
 tests/e2e/fixtures.ts
+tools/check-pack.mjs

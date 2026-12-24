@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+# Standard hosted runners are free for public repositories.
+jobs:
+  quality:
+    name: Quality and packages
+    if: github.event.repository.visibility == 'public'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+
+      - name: Match the project npm version
+        run: |
+          version=$(node -p "require('./package.json').engines.npm")
+          if [ "$(npm --version)" != "$version" ]; then
+            npm install --global "npm@$version"
+          fi
+          test "$(npm --version)" = "$version"
+
+      - run: npm ci
+      - run: npm run check
+      - name: Verify library package contents
+        run: node tools/check-pack.mjs
+
+  browsers:
+    name: Browser tests
+    if: github.event.repository.visibility == 'public'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - run: docker compose run --build --rm e2e

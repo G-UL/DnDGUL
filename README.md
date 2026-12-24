@@ -76,7 +76,7 @@ Run `npm run format:check` to preview which files need formatting and
 `npm run format` to rewrite JavaScript and TypeScript. Prettier uses tabs,
 double quotes, semicolons and compact object braces. It collapses consecutive
 blank lines and joins some split declarations. See `.prettierignore` for the
-hand-formatted tests and Playwright configuration. The scripts leave JSON
+hand-formatted tests, Playwright configuration and package checker. The scripts leave JSON
 and Markdown untouched.
 
 Vitest runs `tests/unit/**/*.test.ts` once in Node.js with `npm test`.
@@ -108,6 +108,15 @@ Playwright builds the examples and starts a temporary Vite preview on
 the index to each adapter page and back. Import `test` and `expect` from
 `./fixtures` in `tests/e2e/` so Firefox on macOS uses an isolated temporary
 home during the run. See [Playwright issue 42768](https://github.com/microsoft/playwright/issues/42768).
+
+### Continuous integration
+
+The [CI workflow](.github/workflows/ci.yml) targets pull requests into
+`main`, pushes to `main` and manual runs. Both jobs require a public
+repository and use standard Ubuntu runners. One runs `npm ci`, `npm run check`
+and `node tools/check-pack.mjs` to verify the built files and license notices
+in each npm package dry run. The other runs the Docker browser suite.
+Neither job publishes or deploys anything.
 
 ## Design
 - [Requirements](docs/REQUIREMENTS.md)
