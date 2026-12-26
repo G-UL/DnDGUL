@@ -1,5 +1,7 @@
 import type {DndModel,
+			 DropContext,
 			 DropIntent,
+			 DropRules,
 			 Id,
 			 PlanResult} from "./index.js";
 
@@ -151,6 +153,58 @@ function validCopy<List, Item>(
 }
 
 
+function
+acceptsType<List, Item>(
+	rules: DropRules<List, Item>,
+	item: Item,
+	allowedTypes: readonly string[]
+): boolean
+{
+	try
+	{
+		const type = rules.getItemType?.(item)?.toLowerCase();
+		return type !== undefined &&
+			   allowedTypes.some((allowed) => allowed.toLowerCase() === type);
+	}
+	catch
+	{
+		return false;
+	}
+}
+
+
+/** Resolve permissions once per plan. Keep the target types for clone validation. */
+function
+checkRules<List, Item>(
+	rules: DropRules<List, Item>,
+	context: DropContext<List, Item>
+)
+{
+	const {source, target, item, intent} = context;
+	try
+	{
+		const from = rules.source?.(source, item);
+		if (from?.disabled ||
+			from?.allowedEffects?.includes(intent.effect) === false) return false;
+
+		const to = rules.target?.(target);
+		if (to?.disabled ||
+			to?.allowedEffects?.includes(intent.effect) === false) return false;
+
+		if (to?.allowedTypes &&
+			!acceptsType(rules, item, to.allowedTypes)) return false;
+
+		if (rules.validate && rules.validate(context) !== true) return false;
+
+		return {allowedTypes: to?.allowedTypes};
+	}
+	catch
+	{
+		return false;
+	}
+}
+
+
 /** Plan a single move or copy within or between lists in the current snapshot. */
 export function planDrop<List, Item>(
 	snapshot: readonly List[],
@@ -221,15 +275,25 @@ export function planDrop<List, Item>(
 				reason: "invalid-selection"};
 	}
 
-	if (effect === "copy")
+	const original = items[from];
+	if (original === undefined) return {ok: false,
+										reason: "stale-source"};
+
+	const {rules} = model;
+	if (effect === "copy" && !model.cloneItem) return {ok: false,
+											  reason: "forbidden"};
+
+	const permissions = rules && checkRules(rules,
+											{snapshot,
+											 source: source.list,
+											 target: target.list,
+											 item: original,
+											 intent});
+	if (permissions === false) return {ok: false,
+									   reason: "forbidden"};
+
+	if (effect === "copy" && model.cloneItem)
 	{
-		if (!model.cloneItem) return {ok: false,
-									  reason: "forbidden"};
-
-		const original = items[from];
-		if (original === undefined) return {ok: false,
-										  reason: "stale-source"};
-
 		let clone: Item;
 		try
 		{
@@ -249,6 +313,16 @@ export function planDrop<List, Item>(
 		{
 			return {ok: false,
 					reason: "invalid-copy"};
+		}
+
+		if (rules &&
+			permissions?.allowedTypes &&
+			!acceptsType(rules,
+						 clone,
+						 permissions.allowedTypes))
+		{
+			return {ok: false,
+					reason: "forbidden"};
 		}
 
 		const destination = targetItems.slice();

@@ -47,3 +47,12 @@ else
 	// @ts-expect-error Rejected transactions have no next state.
 	const rejected = result.next;
 }
+
+
+const asynchronous: DndModel<Lane, Card> = {
+	...model,
+	rules: {
+		// @ts-expect-error Drop validation must return a synchronous boolean.
+		validate: async () => true
+	}
+};

@@ -12,6 +12,7 @@ export interface DndModel<List, Item>
 						 items: readonly Item[]) => List;
 	/** Return a new subtree with fresh item and list IDs, leaving the template unchanged. */
 	readonly cloneItem?: (item: Item) => Item;
+	readonly rules?: DropRules<List, Item>;
 	readonly children?: {
 		readonly getLists: (item: Item) => readonly List[];
 		readonly withLists: (item: Item,
@@ -34,6 +35,40 @@ export interface DropIntent extends DragSelection
 	/** Zero-based insertion position in the target before source removal. */
 	readonly slot: number;
 	readonly effect: "move" | "copy";
+}
+
+
+export interface DropContext<List, Item>
+{
+	readonly snapshot: readonly List[];
+	readonly source: List;
+	readonly target: List;
+	readonly item: Item;
+	readonly intent: DropIntent;
+}
+
+
+export interface DropPermissions
+{
+	readonly disabled?: boolean;
+	readonly allowedEffects?: readonly DropIntent["effect"][];
+}
+
+
+export interface TargetPermissions extends DropPermissions
+{
+	readonly allowedTypes?: readonly string[];
+}
+
+
+export interface DropRules<List, Item>
+{
+	readonly getItemType?: (item: Item) => string | undefined;
+	readonly source?: (list: List,
+					   item: Item) => DropPermissions;
+	readonly target?: (list: List) => TargetPermissions;
+	/** Synchronous veto after built-in restrictions, before cloning or replacement. */
+	readonly validate?: (context: DropContext<List, Item>) => boolean;
 }
 
 

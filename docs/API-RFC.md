@@ -26,7 +26,7 @@ Verify this with a clean consumer install from packed artifacts before release.
 ## Core contracts under review
 
 [Core](../packages/core/src/index.ts) exports the types below and
-`planDrop(snapshot, intent, model)`. Step 2.5 supports moving or copying one
+`planDrop(snapshot, intent, model)`. Step 2.6 supports moving or copying one
 item or container within or between root and nested lists. Batches and
 `planDelete` remain planned.
 
@@ -96,8 +96,34 @@ the example is only suitable for flat data with no mutable children.
 Without a clone policy the planner returns `forbidden`. A thrown clone error,
 an ID collision or a change to the subtree shape returns `invalid-copy`
 before any list is replaced. Copying into the original container's own
-columns or descendants is rejected as `cycle`. A toolbox UI and enforced
-copy-only source restrictions are separate steps.
+columns or descendants is rejected as `cycle`. The toolbox UI is still planned.
+
+### Drop restrictions
+
+Set `model.rules` to restrict moves and copies. For example, a toolbox
+can offer only copies while a destination accepts only tasks.
+
+```ts
+const rules: DropRules<Lane, Card> = {
+    getItemType: (card) => card.type,
+    source: (list) => list.id === "tools" ? {allowedEffects: ["copy"]} : {},
+    target: (list) => list.id === "tasks" ? {allowedTypes: ["task"]} : {},
+    validate: ({target}) => !target.locked
+};
+```
+
+- The planner reads the current source list and item and the actual target
+  list, including nested columns. Either side can set `disabled: true`.
+  Both must permit the requested effect. The planner never substitutes one
+  effect for another. Browser modifier keys remain the DOM layer's concern.
+- Omitted allowlists impose no restriction. An empty array allows nothing.
+  A type restriction requires `getItemType` to return a matching string,
+  ignoring case. A copied item's type must also pass this check.
+- After structural and built-in checks, `validate` receives the current
+  snapshot, source, target, original item and intent. It must synchronously
+  return `true` to allow the drop. Keep all callbacks pure.
+  Rule failures and thrown rule errors return `forbidden`. The planner
+  checks rules before cloning or constructing any replacement lists.
 
 ## Controlled React example
 
