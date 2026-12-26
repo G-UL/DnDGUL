@@ -141,6 +141,23 @@ const rules: DropRules<Lane, Card> = {
   Rule failures and thrown rule errors return `forbidden`. The planner
   checks rules before cloning or constructing any replacement lists.
 
+## DOM controller contracts
+
+Step 3.1 defines [types](../packages/dom/src/index.ts) only. The proposed
+`createController(options)` factory and browser behavior will follow.
+
+- One `ControllerOptions` object covers all lists that can exchange items.
+  Read `getSnapshot()` again at drop time to catch edits during a drag.
+  `getSelection(listId, itemId)` supplies ordered IDs from that list and
+  defaults to the dragged item alone.
+- `DndController` registers existing list and item elements by stable IDs.
+  Lists default to vertical. Each registration returns its own cleanup
+  function so adapters can detach one element without disposing the scope.
+- `onStart` receives the session. `onPreview` receives an intent or `null`
+  to clear the marker. Only `onCommit` receives the next snapshot.
+  `onEnd` reports one outcome per started session, including cancellation
+  or the core rejection reason. Repeated cleanup must not repeat callbacks.
+
 ## Controlled React example
 
 The application owns one snapshot for all lists in a drag scope. In this sketch,

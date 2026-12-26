@@ -1,6 +1,11 @@
 {
 	"extends": "../../tsconfig.base.json",
+	"compilerOptions":
+	{
+		"paths": {"@dndgul/core": ["../core/src/index.ts"]}
+	},
 	"include": ["src",
 				"../../tests/types/strict.ts",
+				"../../tests/types/dom.ts",
 				"../../tests/types/browser.ts"]
 }

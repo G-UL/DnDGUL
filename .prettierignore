@@ -17,3 +17,4 @@ tests/e2e/fixtures.ts
 tools/check-pack.mjs
 packages/core/src/index.ts
 packages/core/src/plan-drop.ts
+packages/dom/src/index.ts
