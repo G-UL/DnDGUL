@@ -26,8 +26,8 @@ Verify this with a clean consumer install from packed artifacts before release.
 ## Core contracts under review
 
 [Core](../packages/core/src/index.ts) exports the types below and
-`planDrop(snapshot, intent, model)`. Step 2.3 supports moving one item
-within or between root lists. Nested targets, batches, copying and
+`planDrop(snapshot, intent, model)`. Step 2.4 supports moving one item
+or container within or between root and nested lists. Batches, copying and
 `planDelete` remain planned.
 
 - A snapshot is a read-only array of root lists. `DndModel<List, Item>`
@@ -44,8 +44,8 @@ within or between root lists. Nested targets, batches, copying and
   snapshot. Valid slots are integers from zero through the target list length.
   Dropping immediately before or after the selected item returns the original
   snapshot with `ok: true`. Callers can skip updates when `next === snapshot`.
-  An actual move replaces the root array and affected lists, preserving item
-  references and all other lists.
+  An actual move replaces the root array, affected lists and their ancestors.
+  The moved item and untouched branches retain their original references.
 
 ### Moving between root lists
 
@@ -57,6 +57,20 @@ The planner rejects a missing source item, an ambiguous source or target,
 and a target already containing the moved ID before calling `withItems`.
 Keep `withItems` pure. Its job is to construct each replacement list, while
 the caller publishes the complete snapshot.
+
+### Nested lists
+
+Supply `model.children.getLists(item)` to return the item's columns in order
+and an empty array for leaves. Implement `model.children.withLists(item, lists)`
+as a pure replacement that preserves the container ID and unrelated fields.
+Without these accessors, the planner sees only root lists.
+
+The planner resolves IDs against the original tree, then rebuilds affected
+paths from the bottom up. Moving a container preserves its entire subtree.
+Targeting any list inside that container returns `cycle` before replacements
+begin. Duplicate list or item IDs in a nested model are rejected as
+`invalid-selection`. The DOM layer will choose the deepest eligible target
+and pass its ID to the planner.
 
 ## Controlled React example
 
