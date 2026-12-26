@@ -14,7 +14,8 @@ interface LocatedList<List>
 /** Walk the original tree before any insertion or removal can shift a path. */
 function locateLists<List, Item>(
 	snapshot: readonly List[],
-	model: DndModel<List, Item>
+	model: DndModel<List, Item>,
+	collectItemIds: boolean
 )
 {
 	const queue: LocatedList<List>[] = snapshot.map((list) => ({list}));
@@ -35,7 +36,7 @@ function locateLists<List, Item>(
 		}
 
 		lists.set(id, current);
-		if (!model.children) continue;
+		if (!model.children && !collectItemIds) continue;
 
 		for (const item of model.getItems(current.list))
 		{
@@ -43,7 +44,7 @@ function locateLists<List, Item>(
 			if (itemIds.has(itemId)) return "invalid-selection";
 
 			itemIds.add(itemId);
-			for (const list of model.children.getLists(item))
+			for (const list of model.children?.getLists(item) ?? [])
 			{
 				queue.push({list,
 							parent: {node: current, itemId}});
@@ -51,7 +52,7 @@ function locateLists<List, Item>(
 		}
 	}
 
-	return lists;
+	return {lists, itemIds};
 }
 
 
@@ -101,7 +102,56 @@ function rebuild<List, Item>(
 }
 
 
-/** Plan a single move within or between lists in the current snapshot. */
+/** Check the clone against the snapshot and its own siblings before rebuilding. */
+function validCopy<List, Item>(
+	original: Item,
+	copy: Item,
+	model: DndModel<List, Item>,
+	itemIds: Set<Id>,
+	listIds: Set<Id>
+): boolean
+{
+	const pairs: [Item, Item][] = [[original, copy]];
+	for (const [source, clone] of pairs)
+	{
+		const id = model.getItemId(clone);
+		if (itemIds.has(id)) return false;
+
+		itemIds.add(id);
+		if (!model.children) continue;
+
+		const columns = model.children.getLists(source);
+		const copies = model.children.getLists(clone);
+		if (columns.length !== copies.length) return false;
+
+		for (const [index, column] of columns.entries())
+		{
+			const clonedColumn = copies[index];
+			if (clonedColumn === undefined) return false;
+
+			const listId = model.getListId(clonedColumn);
+			if (listIds.has(listId)) return false;
+
+			listIds.add(listId);
+			const items = model.getItems(column);
+			const clonedItems = model.getItems(clonedColumn);
+			if (items.length !== clonedItems.length) return false;
+
+			for (const [position, item] of items.entries())
+			{
+				const child = clonedItems[position];
+				if (child === undefined) return false;
+
+				pairs.push([item, child]);
+			}
+		}
+	}
+
+	return true;
+}
+
+
+/** Plan a single move or copy within or between lists in the current snapshot. */
 export function planDrop<List, Item>(
 	snapshot: readonly List[],
 	intent: DropIntent,
@@ -117,17 +167,20 @@ export function planDrop<List, Item>(
 				reason: "invalid-selection"};
 	}
 
-	const lists = locateLists(snapshot, model);
-	if (typeof lists === "string") return {ok: false,
-													 reason: lists};
+	const index = locateLists(snapshot,
+							  model,
+							  effect === "copy");
+	if (typeof index === "string") return {ok: false,
+										   reason: index};
 
+	const {lists} = index;
 	const source = lists.get(sourceListId);
 	const target = lists.get(targetListId);
 	if (!source) return {ok: false,
 								   reason: "stale-source"};
 	if (!target) return {ok: false,
 								   reason: "missing-target"};
-	if (effect !== "move") return {ok: false,
+	if (effect !== "move" && effect !== "copy") return {ok: false,
 											 reason: "forbidden"};
 
 	const items = model.getItems(source.list);
@@ -166,6 +219,48 @@ export function planDrop<List, Item>(
 	{
 		return {ok: false,
 				reason: "invalid-selection"};
+	}
+
+	if (effect === "copy")
+	{
+		if (!model.cloneItem) return {ok: false,
+									  reason: "forbidden"};
+
+		const original = items[from];
+		if (original === undefined) return {ok: false,
+										  reason: "stale-source"};
+
+		let clone: Item;
+		try
+		{
+			clone = model.cloneItem(original);
+		}
+		catch
+		{
+			return {ok: false,
+					reason: "invalid-copy"};
+		}
+
+		if (!validCopy(original,
+					   clone,
+					   model,
+					   index.itemIds,
+					   new Set(lists.keys())))
+		{
+			return {ok: false,
+					reason: "invalid-copy"};
+		}
+
+		const destination = targetItems.slice();
+		destination.splice(slot,
+						   0,
+						   clone);
+
+		return {ok: true,
+				next: rebuild(snapshot,
+							  model,
+							  lists,
+							  new Map([[target, destination]]))};
 	}
 
 	// Only a removal from the target itself can shift the insertion slot.

@@ -26,8 +26,8 @@ Verify this with a clean consumer install from packed artifacts before release.
 ## Core contracts under review
 
 [Core](../packages/core/src/index.ts) exports the types below and
-`planDrop(snapshot, intent, model)`. Step 2.4 supports moving one item
-or container within or between root and nested lists. Batches, copying and
+`planDrop(snapshot, intent, model)`. Step 2.5 supports moving or copying one
+item or container within or between root and nested lists. Batches and
 `planDelete` remain planned.
 
 - A snapshot is a read-only array of root lists. `DndModel<List, Item>`
@@ -42,7 +42,7 @@ or container within or between root and nested lists. Batches, copying and
 - `PlanResult<List>` exposes `next` on success and a `RejectionReason` on
   failure. The planner checks the source list and item against the current
   snapshot. Valid slots are integers from zero through the target list length.
-  Dropping immediately before or after the selected item returns the original
+  Moving immediately before or after the selected item returns the original
   snapshot with `ok: true`. Callers can skip updates when `next === snapshot`.
   An actual move replaces the root array, affected lists and their ancestors.
   The moved item and untouched branches retain their original references.
@@ -71,6 +71,33 @@ Targeting any list inside that container returns `cycle` before replacements
 begin. Duplicate list or item IDs in a nested model are rejected as
 `invalid-selection`. The DOM layer will choose the deepest eligible target
 and pass its ID to the planner.
+
+### Copying from a toolbox
+
+Represent the toolbox as a list in the snapshot. Request `effect: "copy"`
+to insert a new item at the exact target slot and keep the template in place.
+Even in the same list, a copy never adjusts the slot for removal.
+
+For a flat template, the caller can supply a preallocated ID for each drop.
+
+```ts
+const result = planDrop(snapshot, {...intent, effect: "copy"}, {
+    ...model,
+    cloneItem: (card) => ({...card, id: nextCardId})
+});
+```
+
+The planner calls `cloneItem` once with the selected item after checking the
+target. Return the entire subtree, preserving column and item order and
+assigning new IDs to every item and list. The callback controls how to copy
+application data and must leave the original untouched. The shallow copy in
+the example is only suitable for flat data with no mutable children.
+
+Without a clone policy the planner returns `forbidden`. A thrown clone error,
+an ID collision or a change to the subtree shape returns `invalid-copy`
+before any list is replaced. Copying into the original container's own
+columns or descendants is rejected as `cycle`. A toolbox UI and enforced
+copy-only source restrictions are separate steps.
 
 ## Controlled React example
 

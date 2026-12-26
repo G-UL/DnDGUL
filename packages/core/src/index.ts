@@ -10,6 +10,8 @@ export interface DndModel<List, Item>
 	/** Return a replacement list without modifying the original. */
 	readonly withItems: (list: List,
 						 items: readonly Item[]) => List;
+	/** Return a new subtree with fresh item and list IDs, leaving the template unchanged. */
+	readonly cloneItem?: (item: Item) => Item;
 	readonly children?: {
 		readonly getLists: (item: Item) => readonly List[];
 		readonly withLists: (item: Item,
