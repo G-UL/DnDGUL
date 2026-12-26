@@ -1,5 +1,4 @@
-import {planDrop,
-		type Id} from "@dndgul/core";
+import type {Id} from "@dndgul/core";
 import type {ControllerOptions,
 			 DndController,
 			 DragOutcome,
@@ -77,7 +76,7 @@ export function createController<List, Item>(
 	const lists = new Map<Id, HTMLElement>();
 	const items = new Map<Id, HTMLElement>();
 	const preview = createPreview(bindings,
-								  options.onPreview);
+								  options);
 	let disposed = false;
 	let sequence = 0;
 	let active: {element: HTMLElement,
@@ -155,19 +154,18 @@ export function createController<List, Item>(
 			const target = resolveDrop(this,
 									   bindings,
 									   event,
-									   session);
-			if (!target)
+									   session,
+									   options);
+			if (!target.ok)
 			{
 				transfer.dropEffect = "none";
 				outcome = {status: "rejected",
-						   reason: "invalid-slot"};
+						   reason: target.reason};
 				return ;
 			}
 
-			const {intent} = target;
-			const result = planDrop(options.getSnapshot(),
-									intent,
-									options.model);
+			const {intent} = target.hit;
+			const result = target.plan();
 			if (!result.ok)
 			{
 				transfer.dropEffect = "none";

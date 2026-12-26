@@ -11,7 +11,7 @@ must declare what it imports so its package also works outside the repository.
 
 | Workspace | Proposed package | Runtime dependencies | Public entry points |
 | --- | --- | --- | --- |
-| `packages/core` | `@dndgul/core` | None | `planDrop`, `planDelete`, model and result types |
+| `packages/core` | `@dndgul/core` | None | `prepareDrop`, `planDrop`, `planDelete`, model and result types |
 | `packages/dom` | `@dndgul/dom` | Core | `createController`, list and item registration, disposal |
 | `packages/vanilla` | `@dndgul/vanilla` | Core, DOM | `attachDnd` with update and dispose methods |
 | `packages/react` | `@dndgul/react` | Core, DOM and peer `react` | `useDnd` with list and item refs |
@@ -84,8 +84,14 @@ The planner resolves IDs against the original tree, then rebuilds affected
 paths from the bottom up. Moving a container preserves its entire subtree.
 Targeting any list inside that container returns `cycle` before replacements
 begin. Duplicate list or item IDs in a nested model are rejected as
-`invalid-selection`. The DOM layer will choose the deepest eligible target
-and pass its ID to the planner.
+`invalid-selection`.
+
+`prepareDrop(snapshot, intent, model)` runs the same structural and permission
+checks as `planDrop`. It returns either a rejection or `{ok: true, plan}`.
+Calling `plan()` builds the next snapshot and returns a `PlanResult`. Copies
+can still fail when the clone is validated. Use the prepared function only
+for that snapshot and intent. Prepare again after any change. Applications
+that need the result immediately can continue using `planDrop`.
 
 ### Copying from a toolbox
 
@@ -216,15 +222,27 @@ Ending the drag or disposing the controller also clears the preview.
 
 When the source permits both effects, Ctrl or Alt requests copy and the
 default is move. A single permitted source effect stays fixed. Previews
-are provisional. They neither clone items nor run the drop planner, and
-do not guarantee that the target will accept a drop.
+are provisional. They never clone items or build a replacement snapshot.
+
+### Nested targets
+
+Step 3.8 starts at the innermost registered list and checks its own
+insertion slot and permissions. If Core returns `forbidden`, the controller
+tries the nearest registered ancestor in the same scope, using that list's
+orientation and item positions. A cycle, missing target, stale selection or
+invalid slot stops the search. If no list qualifies, the marker clears.
+
+Nested previews call `prepareDrop`, so synchronous rules can run during
+hover. Keep them pure. Drop resolves the candidates again against one fresh
+snapshot and calls `plan()` only for the chosen list. A failed clone never
+retries on an ancestor. Each native event is handled once as it bubbles.
 
 ### Drop transaction
 
 Step 3.6 handles a native `drop` only for an active local session with
 the internal transfer marker. The controller takes the selection from
 the session, recalculates the slot and effect from the drop event, and
-calls `planDrop` with the latest snapshot. A previous preview is optional.
+uses Core's prepared plan for the latest snapshot. A previous preview is optional.
 
 On success, `onCommit({intent, next})` runs once. The application applies
 the whole snapshot and owns rendering. A rejected drop skips `onCommit`.

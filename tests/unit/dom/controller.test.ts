@@ -898,3 +898,191 @@ test(
 															  {status: "cancelled"});
 	}
 );
+
+
+type Folder = {id: number,
+			   columns?: readonly Column[]};
+type Column = {id: string,
+			   items: readonly Folder[]};
+
+
+function
+nested(disabled: string[] = [])
+{
+	const card = {id: 13};
+	const child = {id: "child",
+				   items: []};
+	const folder = {id: 3,
+					columns: [child]};
+	const snapshot = [{id: "root",
+					   items: [card,
+							   folder]}];
+	const onPreview = vi.fn();
+	const onCommit = vi.fn();
+	const onEnd = vi.fn();
+	const cloneItem = vi.fn((item: Folder) => ({id: item.id + 100}));
+	const withItems = vi.fn((list: Column, items: readonly Folder[]) => ({...list,
+																		  items}));
+	const controller = createController<Column, Folder>({
+		getSnapshot: () => snapshot,
+		onPreview,
+		onCommit,
+		onEnd,
+		model: {
+			getListId: list => list.id,
+			getItems: list => list.items,
+			getItemId: item => item.id,
+			withItems,
+			cloneItem,
+			children: {
+				getLists: item => item.columns ?? [],
+				withLists: (item, columns) => ({...item,
+												columns})
+			},
+			rules: {
+				target: list => ({disabled: disabled.includes(list.id)})
+			}
+		}
+	});
+	const item = Object.assign(element(),
+							   {getBoundingClientRect: () => ({top: 0,
+															   height: 20})});
+	const container = Object.assign(element(),
+									{getBoundingClientRect: () => ({top: 20,
+																	height: 80})});
+	const root = Object.assign(element(),
+							   {children: [item,
+										   container]});
+	Object.assign(container,
+				  {parentElement: root});
+	const target = Object.assign(element(),
+								 {children: [],
+								  parentElement: container});
+	controller.registerList(root,
+							"root");
+	controller.registerItem(item,
+							"root",
+							13);
+	controller.registerItem(container,
+							"root",
+							3);
+	controller.registerList(target,
+							"child");
+
+	return {controller,
+			item,
+			container,
+			target,
+			onPreview,
+			onCommit,
+			onEnd,
+			withItems,
+			cloneItem};
+}
+
+
+test(
+	"preview and commit to the deepest eligible list without rebuilding on hover",
+	() => {
+		const {controller, item, target, onPreview, onCommit, withItems} = nested();
+		start(item);
+		hover(target,
+			  90);
+		expect(onPreview).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({targetListId: "child",
+																				  slot: 0}));
+		expect(withItems).not.toHaveBeenCalled();
+		drop(target,
+			 90);
+		expect(onCommit).toHaveBeenCalledExactlyOnceWith({
+			intent: expect.objectContaining({targetListId: "child"}),
+			next: [{id: "root",
+					items: [{id: 3,
+							 columns: [{id: "child",
+										items: [{id: 13}]}]}]}]
+		});
+		controller.dispose();
+	}
+);
+test(
+	"skip a disabled child and measure the parent slot from its own items",
+	() => {
+		const {controller, item, target, onPreview, onCommit} = nested(["child"]);
+		start(item);
+		hover(target,
+			  90);
+		const intent = expect.objectContaining({targetListId: "root",
+												slot: 2});
+		expect(onPreview).toHaveBeenCalledExactlyOnceWith(intent);
+		drop(target,
+			 90);
+		expect(onCommit).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({intent}));
+		controller.dispose();
+	}
+);
+test(
+	"recheck permissions at drop and clone only for the final target",
+	() => {
+		const disabled: string[] = [];
+		const {controller, item, target, onCommit, cloneItem} = nested(disabled);
+		start(item);
+		hover(target,
+			  90,
+			  true);
+		expect(cloneItem).not.toHaveBeenCalled();
+		disabled.push("child");
+		drop(target,
+			 90,
+			 true);
+		expect(cloneItem).toHaveBeenCalledTimes(1);
+		expect(onCommit).toHaveBeenCalledExactlyOnceWith({
+			intent: expect.objectContaining({targetListId: "root",
+											 effect: "copy"}),
+			next: expect.any(Array)
+		});
+		controller.dispose();
+	}
+);
+test.each(["cycle",
+		   "forbidden"])(
+	"a nested %s has no preview and cannot commit through an ancestor",
+	(reason) => {
+		const disabled = reason === "cycle" ?
+						 [] :
+						 ["child", "root"];
+		const {controller, container, item, target, onPreview, onCommit, onEnd} = nested(disabled);
+		start(reason === "cycle" ?
+			  container :
+			  item);
+		expect(hover(target,
+					 90).dataTransfer.dropEffect).toBe("none");
+		expect(onPreview).not.toHaveBeenCalled();
+		drop(target,
+			 90);
+		expect(onCommit).not.toHaveBeenCalled();
+		expect(onEnd).toHaveBeenCalledExactlyOnceWith(expect.anything(),
+													  {status: "rejected",
+													   reason});
+		controller.dispose();
+	}
+);
+test(
+	"an invalid clone cannot retry the drop on a parent",
+	() => {
+		const {controller, item, target, cloneItem, onCommit, onEnd} = nested();
+		cloneItem.mockReturnValue({id: 13});
+		start(item);
+		hover(target,
+			  90,
+			  true);
+		expect(cloneItem).not.toHaveBeenCalled();
+		drop(target,
+			 90,
+			 true);
+		expect(cloneItem).toHaveBeenCalledTimes(1);
+		expect(onCommit).not.toHaveBeenCalled();
+		expect(onEnd).toHaveBeenCalledExactlyOnceWith(expect.anything(),
+													  {status: "rejected",
+													   reason: "invalid-copy"});
+		controller.dispose();
+	}
+);
