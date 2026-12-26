@@ -18,3 +18,5 @@ tools/check-pack.mjs
 packages/core/src/index.ts
 packages/core/src/plan-drop.ts
 packages/dom/src/index.ts
+packages/dom/src/controller.ts
+tests/unit/dom/controller.test.ts

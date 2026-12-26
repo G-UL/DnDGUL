@@ -143,8 +143,8 @@ const rules: DropRules<Lane, Card> = {
 
 ## DOM controller contracts
 
-Step 3.1 defines [types](../packages/dom/src/index.ts) only. The proposed
-`createController(options)` factory and browser behavior will follow.
+Step 3.2 adds [`createController(options)`](../packages/dom/src/controller.ts)
+and element registration. Native drag events and callbacks will follow.
 
 - One `ControllerOptions` object covers all lists that can exchange items.
   Read `getSnapshot()` again at drop time to catch edits during a drag.
@@ -153,6 +153,12 @@ Step 3.1 defines [types](../packages/dom/src/index.ts) only. The proposed
 - `DndController` registers existing list and item elements by stable IDs.
   Lists default to vertical. Each registration returns its own cleanup
   function so adapters can detach one element without disposing the scope.
+  Items can attach before their parent list and detach independently.
+- Within one controller, each element has one binding. List IDs and item IDs
+  each have their own namespace. Duplicate bindings throw without replacing
+  the original. Release a binding before reusing its element or ID. Repeated
+  cleanup is safe even after reuse. `dispose()` releases all registrations
+  and permanently closes the controller to new registrations.
 - `onStart` receives the session. `onPreview` receives an intent or `null`
   to clear the marker. Only `onCommit` receives the next snapshot.
   `onEnd` reports one outcome per started session, including cancellation

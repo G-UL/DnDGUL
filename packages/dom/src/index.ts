@@ -54,3 +54,6 @@ export interface DndController
 	/** Cancel the active session and release all registrations. Safe to repeat. */
 	readonly dispose: () => void;
 }
+
+
+export {createController} from "./controller.js";

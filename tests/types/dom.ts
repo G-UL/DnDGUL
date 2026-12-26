@@ -1,5 +1,6 @@
-import type {ControllerOptions,
-			 DndController} from "../../packages/dom/src/index";
+import {createController,
+		type ControllerOptions,
+		type DndController} from "../../packages/dom/src/index";
 
 
 type Card = {key: number};
@@ -9,7 +10,6 @@ type Lane = {name: string,
 
 declare const model: ControllerOptions<Lane, Card>["model"];
 declare const lanes: readonly Lane[];
-declare const controller: DndController;
 
 
 const options: ControllerOptions<Lane, Card> = {
@@ -46,6 +46,7 @@ const options: ControllerOptions<Lane, Card> = {
 };
 
 
+const controller: DndController = createController(options);
 const list = document.createElement("ul");
 const item = document.createElement("li");
 const releaseList = controller.registerList(list,

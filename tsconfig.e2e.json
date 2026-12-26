@@ -1,6 +1,11 @@
 {
 	"extends": "./tsconfig.base.json",
-	"compilerOptions": {"types": ["node"]},
+	"compilerOptions":
+	{
+		"types": ["node"],
+		"paths": {"@dndgul/core": ["./packages/core/src/index.ts"]}
+	},
 	"include": ["playwright.config.ts",
+				"tests/unit/dom/**/*.ts",
 				"tests/e2e/**/*.ts"]
 }
