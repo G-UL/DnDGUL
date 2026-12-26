@@ -1,7 +1,7 @@
 # DnDGUL
 Framework-independent drag-and-drop lists for Vanilla JavaScript, React and AngularJS, inspired by [angular-drag-and-drop-lists](https://github.com/marceljuenemann/angular-drag-and-drop-lists).
 
-Core supports moving or copying one item or container within or between lists through
+Core supports moving or copying ordered selections of items and containers through
 [`planDrop`](docs/API-RFC.md). The demo pages are still static placeholders.
 
 ## Quick start

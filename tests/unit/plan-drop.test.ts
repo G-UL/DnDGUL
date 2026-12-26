@@ -93,7 +93,7 @@ test.each([
 	{change: {itemIds: []},
 	 reason: "invalid-selection"},
 	{change: {itemIds: [4,
-						5]},
+						4]},
 	 reason: "invalid-selection"},
 	{change: {targetListId: "missing"},
 	 reason: "missing-target"},

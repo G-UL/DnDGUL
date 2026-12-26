@@ -5,6 +5,7 @@
 
 # Preserve hand-formatted declarations, alignment and spacing.
 tests/types/*.ts
+tests/unit/batch.test.ts
 tests/unit/copy.test.ts
 tests/unit/environment.test.ts
 tests/unit/plan-drop.test.ts

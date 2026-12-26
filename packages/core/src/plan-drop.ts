@@ -173,28 +173,41 @@ acceptsType<List, Item>(
 }
 
 
-/** Resolve permissions once per plan. Keep the target types for clone validation. */
+/** Check all originals before invoking the clone policy or rebuilding any list. */
 function
 checkRules<List, Item>(
 	rules: DropRules<List, Item>,
-	context: DropContext<List, Item>
+	context: Omit<DropContext<List, Item>, "item">,
+	selection: readonly Item[]
 )
 {
-	const {source, target, item, intent} = context;
+	const {source, target, intent} = context;
 	try
 	{
-		const from = rules.source?.(source, item);
-		if (from?.disabled ||
-			from?.allowedEffects?.includes(intent.effect) === false) return false;
-
 		const to = rules.target?.(target);
 		if (to?.disabled ||
 			to?.allowedEffects?.includes(intent.effect) === false) return false;
 
-		if (to?.allowedTypes &&
-			!acceptsType(rules, item, to.allowedTypes)) return false;
+		for (const item of selection)
+		{
+			const from = rules.source?.(source, item);
+			if (from?.disabled ||
+				from?.allowedEffects?.includes(intent.effect) === false) return false;
 
-		if (rules.validate && rules.validate(context) !== true) return false;
+			if (to?.allowedTypes &&
+				!acceptsType(rules,
+							 item,
+							 to.allowedTypes)) return false;
+		}
+
+		if (rules.validate)
+		{
+			for (const item of selection)
+			{
+				if (rules.validate({...context,
+									item}) !== true) return false;
+			}
+		}
 
 		return {allowedTypes: to?.allowedTypes};
 	}
@@ -205,7 +218,51 @@ checkRules<List, Item>(
 }
 
 
-/** Plan a single move or copy within or between lists in the current snapshot. */
+/** Reserve IDs across the entire batch, including every descendant. */
+function
+copySelection<List, Item>(
+	selection: readonly Item[],
+	model: DndModel<List, Item>,
+	itemIds: Set<Id>,
+	listIds: Set<Id>,
+	allowedTypes: readonly string[] | undefined
+): Item[] | "forbidden" | "invalid-copy"
+{
+	if (!model.cloneItem) return "forbidden";
+
+	const copies: Item[] = [];
+	for (const original of selection)
+	{
+		let clone: Item;
+		try
+		{
+			clone = model.cloneItem(original);
+		}
+		catch
+		{
+			return "invalid-copy";
+		}
+
+		if (!validCopy(original,
+					   clone,
+					   model,
+					   itemIds,
+					   listIds)) return "invalid-copy";
+
+		if (model.rules &&
+			allowedTypes &&
+			!acceptsType(model.rules,
+						 clone,
+						 allowedTypes)) return "forbidden";
+
+		copies.push(clone);
+	}
+
+	return copies;
+}
+
+
+/** Plan one atomic move or copy from a single source list. */
 export function planDrop<List, Item>(
 	snapshot: readonly List[],
 	intent: DropIntent,
@@ -213,9 +270,9 @@ export function planDrop<List, Item>(
 ): PlanResult<List>
 {
 	const {sourceListId, targetListId, itemIds, slot, effect} = intent;
-	const [itemId] = itemIds;
-	if (itemIds.length !== 1 ||
-		itemId === undefined)
+	const selected = new Set(itemIds);
+	if (!selected.size ||
+		selected.size !== itemIds.length)
 	{
 		return {ok: false,
 				reason: "invalid-selection"};
@@ -223,7 +280,8 @@ export function planDrop<List, Item>(
 
 	const index = locateLists(snapshot,
 							  model,
-							  effect === "copy");
+							  effect === "copy" ||
+							  1 < selected.size);
 	if (typeof index === "string") return {ok: false,
 										   reason: index};
 
@@ -231,29 +289,57 @@ export function planDrop<List, Item>(
 	const source = lists.get(sourceListId);
 	const target = lists.get(targetListId);
 	if (!source) return {ok: false,
-								   reason: "stale-source"};
+						 reason: "stale-source"};
+
 	if (!target) return {ok: false,
-								   reason: "missing-target"};
-	if (effect !== "move" && effect !== "copy") return {ok: false,
-											 reason: "forbidden"};
+						 reason: "missing-target"};
+
+	if (effect !== "move" &&
+		effect !== "copy") return {ok: false,
+								   reason: "forbidden"};
 
 	const items = model.getItems(source.list);
-	let from = -1;
-	for (const [index, item] of items.entries())
+	const byId = new Map<Id, Item>();
+	const remaining: Item[] = [];
+	let beforeSlot = 0;
+	for (const [position, item] of items.entries())
 	{
-		if (model.getItemId(item) !== itemId) continue;
-		if (from !== -1) return {ok: false,
-										   reason: "invalid-selection"};
-		from = index;
+		const id = model.getItemId(item);
+		if (!selected.has(id))
+		{
+			remaining.push(item);
+			continue;
+		}
+
+		if (byId.has(id)) return {ok: false,
+								  reason: "invalid-selection"};
+
+		byId.set(id, item);
+		if (position < slot) beforeSlot++;
 	}
 
-	if (from === -1) return {ok: false,
-									   reason: "stale-source"};
+	const selection: Item[] = [];
+	for (const id of itemIds)
+	{
+		const item = byId.get(id);
+		if (item === undefined)
+		{
+			// Mixed parents (including ancestor + descendant) cannot share a source.
+			const mixed = 1 < selected.size &&
+						  index.itemIds.has(id);
+			return {ok: false,
+					reason: mixed ?
+							"invalid-selection" :
+							"stale-source"};
+		}
+
+		selection.push(item);
+	}
 
 	for (let parent = target.parent; parent; parent = parent.node.parent)
 	{
-		if (parent.itemId === itemId) return {ok: false,
-														reason: "cycle"};
+		if (selected.has(parent.itemId)) return {ok: false,
+												 reason: "cycle"};
 	}
 
 	const sameList = source === target;
@@ -269,94 +355,61 @@ export function planDrop<List, Item>(
 	}
 
 	if (!sameList &&
-		targetItems.some((item) => model.getItemId(item) === itemId))
+		targetItems.some((item) => selected.has(model.getItemId(item))))
 	{
 		return {ok: false,
 				reason: "invalid-selection"};
 	}
 
-	const original = items[from];
-	if (original === undefined) return {ok: false,
-										reason: "stale-source"};
+	if (effect === "copy" &&
+		!model.cloneItem) return {ok: false,
+								  reason: "forbidden"};
 
-	const {rules} = model;
-	if (effect === "copy" && !model.cloneItem) return {ok: false,
-											  reason: "forbidden"};
-
-	const permissions = rules && checkRules(rules,
-											{snapshot,
-											 source: source.list,
-											 target: target.list,
-											 item: original,
-											 intent});
+	const permissions = model.rules && checkRules(model.rules,
+												  {snapshot,
+												   source: source.list,
+												   target: target.list,
+												   intent},
+												  selection);
 	if (permissions === false) return {ok: false,
 									   reason: "forbidden"};
 
-	if (effect === "copy" && model.cloneItem)
+	const inserted = effect === "copy" ?
+					 copySelection(selection,
+								   model,
+								   index.itemIds,
+								   new Set(lists.keys()),
+								   permissions?.allowedTypes) :
+					 selection;
+	if (typeof inserted === "string") return {ok: false,
+											  reason: inserted};
+
+	// Only selected items removed before the original boundary shift the slot.
+	const reorder = sameList &&
+					effect === "move";
+	const base = reorder ?
+				 remaining :
+				 targetItems;
+	const to = reorder ?
+			   slot - beforeSlot :
+			   slot;
+	const destination = base.slice(0,
+								   to).concat(inserted,
+											  base.slice(to));
+	if (reorder &&
+		destination.every((item, i) => Object.is(item,
+												 items[i])))
 	{
-		let clone: Item;
-		try
-		{
-			clone = model.cloneItem(original);
-		}
-		catch
-		{
-			return {ok: false,
-					reason: "invalid-copy"};
-		}
-
-		if (!validCopy(original,
-					   clone,
-					   model,
-					   index.itemIds,
-					   new Set(lists.keys())))
-		{
-			return {ok: false,
-					reason: "invalid-copy"};
-		}
-
-		if (rules &&
-			permissions?.allowedTypes &&
-			!acceptsType(rules,
-						 clone,
-						 permissions.allowedTypes))
-		{
-			return {ok: false,
-					reason: "forbidden"};
-		}
-
-		const destination = targetItems.slice();
-		destination.splice(slot,
-						   0,
-						   clone);
-
 		return {ok: true,
-				next: rebuild(snapshot,
-							  model,
-							  lists,
-							  new Map([[target, destination]]))};
+				next: snapshot};
 	}
 
-	// Only a removal from the target itself can shift the insertion slot.
-	const to = sameList &&
-			   from < slot ?
-			   slot - 1 :
-			   slot;
-	if (sameList && to === from) return {ok: true,
-										 next: snapshot};
+	const changes = new Map([[target,
+							  destination]]);
+	if (!sameList &&
+		effect === "move") changes.set(source,
+									   remaining);
 
-	const remaining = items.slice();
-	const moved = remaining.splice(from,
-								   1);
-	const destination = sameList ?
-						remaining :
-						targetItems.slice();
-	destination.splice(to,
-					   0,
-					   ...moved);
-
-	const changes = new Map([[source, remaining],
-							 [target, destination]]);
 	return {ok: true,
 			next: rebuild(snapshot,
 						  model,

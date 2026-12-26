@@ -26,9 +26,9 @@ Verify this with a clean consumer install from packed artifacts before release.
 ## Core contracts under review
 
 [Core](../packages/core/src/index.ts) exports the types below and
-`planDrop(snapshot, intent, model)`. Step 2.6 supports moving or copying one
-item or container within or between root and nested lists. Batches and
-`planDelete` remain planned.
+`planDrop(snapshot, intent, model)`. Step 2.7 supports moving or copying
+ordered selections within or between root and nested lists. `planDelete`
+remains planned.
 
 - A snapshot is a read-only array of root lists. `DndModel<List, Item>`
   reads application-specific IDs and items. Its `withItems` callback returns
@@ -42,10 +42,25 @@ item or container within or between root and nested lists. Batches and
 - `PlanResult<List>` exposes `next` on success and a `RejectionReason` on
   failure. The planner checks the source list and item against the current
   snapshot. Valid slots are integers from zero through the target list length.
-  Moving immediately before or after the selected item returns the original
+  A move that leaves every item in its original position returns the original
   snapshot with `ok: true`. Callers can skip updates when `next === snapshot`.
   An actual move replaces the root array, affected lists and their ancestors.
-  The moved item and untouched branches retain their original references.
+  Moved items and untouched branches retain their original references.
+
+### Ordered selections
+
+Pass a nonempty array of distinct `itemIds` from one source list. The planner
+inserts them together in the supplied order. For example, moving `[3, 1]`
+from A `[1, 2, 3, 4]` to slot 1 of B `[5, 6]` returns A `[2, 4]` and
+B `[5, 3, 1, 6]`. For a same-list move, the slot shifts left once for
+each selected item originally before it. Copy slots never shift.
+
+The result applies to the entire selection. Empty, duplicate or mixed-parent
+selections, including an ancestor and its descendant, return `invalid-selection`.
+A missing item returns `stale-source`. The target cannot be inside any
+selected container. The planner checks the target once, then the original
+items individually. Each validation receives the full selection in
+`intent.itemIds`. No list is replaced unless the whole batch passes.
 
 ### Moving between root lists
 
@@ -87,8 +102,9 @@ const result = planDrop(snapshot, {...intent, effect: "copy"}, {
 });
 ```
 
-The planner calls `cloneItem` once with the selected item after checking the
-target. Return the entire subtree, preserving column and item order and
+After all originals pass validation, the planner calls `cloneItem` once per
+item in selection order. Allocate distinct IDs across the entire batch.
+Return the entire subtree, preserving column and item order and
 assigning new IDs to every item and list. The callback controls how to copy
 application data and must leave the original untouched. The shallow copy in
 the example is only suitable for flat data with no mutable children.
