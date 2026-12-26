@@ -72,7 +72,7 @@ test.each([
 		expect(hitTest(list,
 					   bindings,
 					   {clientX: 300,
-						clientY})).toBe(slot);
+						clientY})?.slot).toBe(slot);
 	}
 );
 test.each([
@@ -87,7 +87,7 @@ test.each([
 		expect(hitTest(list,
 					   bindings,
 					   {clientX,
-						clientY: 0})).toBe(slot);
+						clientY: 0})?.slot).toBe(slot);
 	}
 );
 test(
@@ -116,7 +116,7 @@ test(
 		expect(hitTest(list,
 					   bindings,
 					   {clientX: 0,
-						clientY: 100})).toBe(1);
+						clientY: 100})?.slot).toBe(1);
 	}
 );
 test(
@@ -132,7 +132,7 @@ test(
 					  orientation: "vertical"});
 		expect(hitTest(list,
 					   bindings,
-					   pointer)).toBe(0);
+					   pointer)?.slot).toBe(0);
 		bindings.delete(list);
 		expect(hitTest(list,
 					   bindings,
@@ -146,7 +146,7 @@ test(
 		const pointer = {clientX: 0, clientY: 10};
 		expect(hitTest(list,
 					   bindings,
-					   pointer)).toBe(0);
+					   pointer)?.slot).toBe(0);
 		expect(measureSecond).not.toHaveBeenCalled();
 		measureFirst.mockReturnValue({top: -10,
 									  height: 21,
@@ -154,7 +154,7 @@ test(
 									  width: 60});
 		expect(hitTest(list,
 					   bindings,
-					   pointer)).toBe(1);
+					   pointer)?.slot).toBe(1);
 	}
 );
 test(
@@ -169,5 +169,19 @@ test(
 					   bindings,
 					   {clientX: 0,
 						clientY: 10})).toBeUndefined();
+	}
+);
+test.each([
+	{clientY: 0, edge: 10},
+	{clientY: 30, edge: 36},
+	{clientY: 90, edge: 81}
+])(
+	"place the preview at edge $edge for pointer position $clientY",
+	({clientY, edge}) => {
+		const {list, bindings} = layout("vertical");
+		expect(hitTest(list,
+					   bindings,
+					   {clientX: 0,
+						clientY})?.edge).toBe(edge);
 	}
 );

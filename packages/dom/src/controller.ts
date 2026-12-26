@@ -3,6 +3,7 @@ import type {ControllerOptions,
 			 DndController,
 			 DragSession} from "./index.js";
 import {createSession} from "./session.js";
+import {createPreview} from "./preview.js";
 
 
 export type Binding = | {readonly kind: "list",
@@ -22,6 +23,8 @@ export function createController<List, Item>(
 	const bindings = new Map<HTMLElement, Binding>();
 	const lists = new Map<Id, HTMLElement>();
 	const items = new Map<Id, HTMLElement>();
+	const preview = createPreview(bindings,
+								  options.onPreview);
 	let disposed = false;
 	let sequence = 0;
 	let active: {element: HTMLElement, session: DragSession} | undefined;
@@ -34,8 +37,36 @@ export function createController<List, Item>(
 
 		const {session} = active;
 		active = undefined;
-		options.onEnd?.(session,
-						{status: "cancelled"});
+		try
+		{
+			preview.clear();
+		}
+		finally
+		{
+			options.onEnd?.(session,
+							{status: "cancelled"});
+		}
+	}
+
+
+	function
+	over(this: HTMLElement,
+		 event: DragEvent)
+	{
+		if (!active ||
+			event.defaultPrevented) return ;
+
+		try
+		{
+			preview.over(this,
+						 event,
+						 active.session);
+		}
+		catch (error)
+		{
+			cancel();
+			throw error;
+		}
 	}
 
 
@@ -118,7 +149,15 @@ export function createController<List, Item>(
 	detach(element: HTMLElement,
 		   binding: Binding)
 	{
-		if (binding.kind !== "item") return ;
+		if (binding.kind === "list")
+		{
+			element.removeEventListener("dragover",
+										over);
+			element.removeEventListener("dragleave",
+										preview.leave);
+
+			return ;
+		}
 
 		element.removeEventListener("dragstart",
 									start);
@@ -146,7 +185,14 @@ export function createController<List, Item>(
 				   binding.itemId;
 		if (elements.has(id)) throw new Error(`Duplicate ${binding.kind} ID: ${id}`);
 
-		if (!isList)
+		if (isList)
+		{
+			element.addEventListener("dragover",
+									 over);
+			element.addEventListener("dragleave",
+									 preview.leave);
+		}
+		else
 		{
 			element.setAttribute("draggable",
 								 "true");
@@ -172,6 +218,7 @@ export function createController<List, Item>(
 			if (active && (active.element === element ||
 						   (isList &&
 							active.session.sourceListId === id))) cancel();
+			else if (active) preview.clear(binding.listId);
 		};
 	}
 
@@ -193,7 +240,7 @@ export function createController<List, Item>(
 
 			disposed = true;
 			for (const [element, binding] of bindings) detach(element,
-															 binding);
+															  binding);
 			bindings.clear();
 			lists.clear();
 			items.clear();

@@ -341,3 +341,175 @@ test(
 		}
 	}
 );
+
+
+function
+hover(list: HTMLElement,
+	  clientY: number,
+	  ctrlKey = false)
+{
+	const event = Object.assign(new Event("dragover",
+										  {cancelable: true}),
+								{clientY,
+								 ctrlKey,
+								 dataTransfer: {dropEffect: "none"}});
+	list.dispatchEvent(event);
+
+	return event;
+}
+
+
+test(
+	"preview changes only when the slot or effect changes and never commits",
+	() => {
+		const onPreview = vi.fn();
+		const cloneItem = vi.fn((item: number) => item + 100);
+		const {controller, options} = setup({onPreview,
+											 model: {...model,
+													 cloneItem}});
+		const item = Object.assign(element(),
+								   {getBoundingClientRect: () => ({top: 10,
+																   height: 20})});
+		const list = Object.assign(element(),
+								   {children: [item]});
+		controller.registerList(list,
+								"A");
+		controller.registerItem(item,
+								"A",
+								13);
+		expect(hover(list, 0).defaultPrevented).toBe(false);
+		start(item);
+		expect(hover(list, 10).defaultPrevented).toBe(true);
+		expect(hover(list, 15).dataTransfer.dropEffect).toBe("move");
+		expect(onPreview).toHaveBeenCalledTimes(1);
+		expect(onPreview).toHaveBeenCalledWith({sourceListId: "A",
+												itemIds: [13],
+												targetListId: "A",
+												slot: 0,
+												effect: "move"});
+		hover(list, 20);
+		expect(onPreview).toHaveBeenLastCalledWith(expect.objectContaining({slot: 1}));
+		expect(hover(list, 20, true).dataTransfer.dropEffect).toBe("copy");
+		expect(onPreview).toHaveBeenLastCalledWith(expect.objectContaining({effect: "copy"}));
+		item.dispatchEvent(new Event("dragend"));
+		controller.dispose();
+		expect(onPreview).toHaveBeenCalledTimes(4);
+		expect(onPreview).toHaveBeenLastCalledWith(null);
+		expect(cloneItem).not.toHaveBeenCalled();
+		expect(options.onCommit).not.toHaveBeenCalled();
+	}
+);
+test(
+	"leaving an empty target clears its preview without ending the session",
+	() => {
+		const onPreview = vi.fn();
+		const {controller, options} = setup({onPreview});
+		const item = element();
+		const target = Object.assign(element(),
+									 {children: [],
+									  contains: () => true});
+		controller.registerList(element(),
+								"A");
+		controller.registerItem(item,
+								"A",
+								13);
+		const release = controller.registerList(target,
+												"B");
+		start(item);
+		hover(target,
+			  40);
+		expect(onPreview).toHaveBeenCalledWith(expect.objectContaining({targetListId: "B",
+																	   slot: 0}));
+		target.dispatchEvent(Object.assign(new Event("dragleave"),
+										   {relatedTarget: {nodeType: 1}}));
+		expect(onPreview).toHaveBeenCalledTimes(1);
+		target.dispatchEvent(new Event("dragleave"));
+		target.dispatchEvent(new Event("dragleave"));
+		expect(onPreview).toHaveBeenCalledTimes(2);
+		expect(onPreview).toHaveBeenLastCalledWith(null);
+		hover(target,
+			  40);
+		release();
+		expect(hover(target,
+					 40).defaultPrevented).toBe(false);
+		expect(onPreview).toHaveBeenCalledTimes(4);
+		expect(onPreview).toHaveBeenLastCalledWith(null);
+		expect(options.onEnd).not.toHaveBeenCalled();
+		controller.dispose();
+	}
+);
+test(
+	"dispose clears an active preview exactly once before ending the session",
+	() => {
+		const calls: string[] = [];
+		const {controller} = setup({
+			onPreview: intent => calls.push(intent ?
+											"preview" :
+											"clear"),
+			onEnd: () => calls.push("end")
+		});
+		const list = Object.assign(element(),
+								   {children: []});
+		const item = element();
+		controller.registerList(list,
+								"A");
+		controller.registerItem(item,
+								"A",
+								13);
+		start(item);
+		hover(list,
+			  0);
+		controller.dispose();
+		controller.dispose();
+		expect(calls).toEqual(["preview",
+							   "clear",
+							   "end"]);
+	}
+);
+test(
+	"reuse a horizontal overlay outside the list and reposition it after scrolling",
+	() => {
+		const {controller} = setup();
+		const marker = {style: {},
+						setAttribute: vi.fn(),
+						remove: vi.fn()};
+		const append = vi.fn();
+		const rect = {top: 20,
+					  left: 40,
+					  width: 200,
+					  height: 60};
+		const target = Object.assign(element(),
+									 {children: [],
+									  getBoundingClientRect: () => rect,
+									  ownerDocument: {body: {append},
+													  createElement: () => marker}});
+		const item = element();
+		controller.registerList(element(),
+								"A");
+		controller.registerItem(item,
+								"A",
+								13);
+		controller.registerList(target,
+								"B",
+								"horizontal");
+		start(item);
+		for (const left of [40, 15])
+		{
+			rect.left = left;
+			target.dispatchEvent(Object.assign(new Event("dragover"),
+											   {clientX: 80,
+												dataTransfer: {}}));
+			expect(marker.style).toMatchObject({left: `${left - 1}px`,
+												top: "20px",
+												width: "2px",
+												height: "60px",
+												pointerEvents: "none"});
+		}
+
+		expect(append).toHaveBeenCalledExactlyOnceWith(marker);
+		expect(target.children).toHaveLength(0);
+		item.dispatchEvent(new Event("dragend"));
+		controller.dispose();
+		expect(marker.remove).toHaveBeenCalledTimes(1);
+	}
+);

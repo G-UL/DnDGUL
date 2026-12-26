@@ -33,7 +33,7 @@ export interface ControllerOptions<List, Item>
 	readonly getSelection?: (listId: Id,
 							 itemId: Id) => readonly Id[];
 	readonly onStart?: (session: DragSession) => void;
-	/** A null intent clears the marker without changing the model. */
+	/** Render a custom preview instead of the default line. Null clears it. */
 	readonly onPreview?: (intent: DropIntent | null) => void;
 	/** Called once for an accepted drop. */
 	readonly onCommit: (commit: DropCommit<List>) => void;

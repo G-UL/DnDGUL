@@ -144,8 +144,8 @@ const rules: DropRules<Lane, Card> = {
 ## DOM controller contracts
 
 [`createController(options)`](../packages/dom/src/controller.ts) manages
-native drag sessions. Step 3.4 adds internal hit testing. Preview and drop
-handlers will use it in subsequent steps.
+native drag sessions. Step 3.5 connects hit testing to drag previews.
+Drop validation and commits will follow.
 
 - One `ControllerOptions` object covers all lists that can exchange items.
   Read `getSnapshot()` again at drop time to catch edits during a drag.
@@ -170,8 +170,8 @@ handlers will use it in subsequent steps.
   A cancelled start after `onStart`, an uncommitted `dragend`, source
   detachment or disposal ends the session once with status `cancelled`.
   Starting a drag never changes the model.
-- Planned callbacks include `onPreview`, which receives an intent or `null`
-  to clear the marker. Only `onCommit` receives the next snapshot.
+- `onPreview` receives a proposed intent or `null` to clear the marker.
+  Only `onCommit` will receive the next snapshot.
   `onEnd` reports one outcome per started session, including cancellation
   or the core rejection reason. Repeated cleanup must not repeat callbacks.
 
@@ -186,6 +186,25 @@ Compare the pointer's viewport Y coordinate (X for horizontal lists) with
 each item's current midpoint. A pointer exactly on the midpoint selects
 the slot after that item. Empty lists have slot zero. Count dragged items
 in their original positions so Core can adjust same-list moves once.
+
+### Drop preview
+
+During an active drag, `dragover` on a registered list positions a line at
+the insertion boundary. The default `.dndgul-preview` overlay is attached
+to the document body and ignores pointer events. Set the CSS variable
+`--dndgul-preview-color` on the document root to customize its color.
+The line follows the current geometry on each dragover, including when
+the pointer stays in the same slot.
+
+Supply `onPreview` to render the marker yourself. It receives an intent
+when the target, slot or effect changes, and `null` when the preview
+clears. Leaving a list clears its preview and keeps the drag active.
+Ending the drag or disposing the controller also clears the preview.
+
+When the source permits both effects, Ctrl or Alt requests copy and the
+default is move. A single permitted source effect stays fixed. Previews
+are provisional. They neither clone items nor run the drop planner, and
+do not guarantee that the target will accept a drop.
 
 ## Controlled React example
 

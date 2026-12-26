@@ -25,7 +25,7 @@ export function hitTest(
 	list: Element,
 	bindings: ReadonlyMap<Element, Binding>,
 	pointer: Pick<DragEvent, "clientX" | "clientY">
-): number | undefined
+): {slot: number, edge: number | undefined} | undefined
 {
 	const target = bindings.get(list);
 	if (target?.kind !== "list") return ;
@@ -37,18 +37,31 @@ export function hitTest(
 	if (!Number.isFinite(position)) return ;
 
 	let slot = 0;
+	let edge: number | undefined;
 	for (const child of listItems(list,
 								  target.listId,
 								  bindings))
 	{
 		const rect = child.getBoundingClientRect();
-		const midpoint = horizontal ?
-						 rect.left + rect.width / 2 :
-						 rect.top + rect.height / 2;
-		if (position < midpoint) break;
+		const start = horizontal ?
+					  rect.left :
+					  rect.top;
+		const size = horizontal ?
+					 rect.width :
+					 rect.height;
+		if (position < start + size / 2)
+		{
+			// Center the marker in the gap without a second layout pass.
+			edge = edge === undefined ?
+				   start :
+				   (edge + start) / 2;
+			break;
+		}
 
+		edge = start + size;
 		slot++;
 	}
 
-	return slot;
+	return {slot,
+			edge};
 }
