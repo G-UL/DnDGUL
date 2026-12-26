@@ -9,19 +9,26 @@ type Lane = {id: string,
 			 items: readonly number[]};
 
 
+const model: ControllerOptions<Lane, number>["model"] = {
+	getListId: lane => lane.id,
+	getItems: lane => lane.items,
+	getItemId: item => item,
+	withItems: (lane, items) => ({...lane, items})
+};
+
+
 function
-setup()
+setup(overrides: Partial<ControllerOptions<Lane, number>> = {})
 {
 	const options: ControllerOptions<Lane, number> = {
-		model: {
-			getListId: lane => lane.id,
-			getItems: lane => lane.items,
-			getItemId: item => item,
-			withItems: (lane, items) => ({...lane, items})
-		},
-		getSnapshot: vi.fn(() => []),
+		model,
+		getSnapshot: vi.fn(() => [{id: "A",
+								   items: [13,
+										   14]}]),
+		onStart: vi.fn(),
 		onCommit: vi.fn(),
-		onEnd: vi.fn()
+		onEnd: vi.fn(),
+		...overrides
 	};
 
 	return {controller: createController(options),
@@ -29,11 +36,34 @@ setup()
 }
 
 
-// Registration only needs element identity. No browser globals in Vitest.
+// Use Node's event dispatch with just the attribute operations used by items.
 function
 element()
 {
-	return Object.freeze({}) as HTMLElement;
+	const attributes = new Map<string, string>();
+
+	return Object.assign(
+		new EventTarget(),
+		{getAttribute: (name: string) => attributes.get(name) ??
+										 null,
+		 setAttribute: (name: string, value: string) => attributes.set(name,
+																	   value),
+		 removeAttribute: (name: string) => attributes.delete(name)}
+	) as unknown as HTMLElement;
+}
+
+
+function
+start(item: HTMLElement)
+{
+	const dataTransfer = {effectAllowed: "uninitialized",
+						  setData: vi.fn()};
+	const event = Object.assign(new Event("dragstart",
+										  {cancelable: true}),
+								{dataTransfer});
+	item.dispatchEvent(event);
+
+	return event;
 }
 
 
@@ -63,8 +93,6 @@ test(
 		expect(options.onEnd).not.toHaveBeenCalled();
 	}
 );
-
-
 test(
 	"failed registrations reserve neither the new element nor the new ID",
 	() => {
@@ -84,8 +112,6 @@ test(
 		controller.dispose();
 	}
 );
-
-
 test(
 	"stale cleanup cannot remove a replacement using the same element and ID",
 	() => {
@@ -105,8 +131,6 @@ test(
 		controller.dispose();
 	}
 );
-
-
 test(
 	"disposal closes only its own controller and cleanup is safe to repeat",
 	() => {
@@ -128,5 +152,192 @@ test(
 		expect(() => other.registerList(element(),
 										"A")).toThrow("Duplicate list ID");
 		other.dispose();
+	}
+);
+test(
+	"dragend cancels once and a new drag gets a fresh session",
+	() => {
+		const {controller, options} = setup();
+		const item = element();
+		controller.registerList(element(),
+								"A");
+		controller.registerItem(item,
+								"A",
+								13);
+		const event = start(item);
+		expect(event.defaultPrevented).toBe(false);
+		expect(event.dataTransfer.effectAllowed).toBe("move");
+		expect(event.dataTransfer.setData).toHaveBeenCalledWith("application/x-dndgul",
+															   "internal");
+		expect(options.onStart).toHaveBeenCalledWith({sessionId: 1,
+													 sourceListId: "A",
+													 itemIds: [13],
+													 allowedEffects: ["move"]});
+		expect(start(item).defaultPrevented).toBe(true);
+		item.dispatchEvent(new Event("dragend"));
+		item.dispatchEvent(new Event("dragend"));
+		expect(options.onEnd).toHaveBeenCalledTimes(1);
+		expect(options.onEnd).toHaveBeenCalledWith(expect.objectContaining({sessionId: 1}),
+												   {status: "cancelled"});
+		start(item);
+		expect(options.onStart).toHaveBeenLastCalledWith(expect.objectContaining({sessionId: 2}));
+		controller.dispose();
+		expect(options.onEnd).toHaveBeenCalledTimes(2);
+		expect(options.onCommit).not.toHaveBeenCalled();
+	}
+);
+test(
+	"capture ordered IDs and intersect source permissions without cloning",
+	() => {
+		const selection = [14,
+						   13];
+		const cloneItem = vi.fn((item: number) => item + 100);
+		const {controller, options} = setup({
+			getSelection: () => selection,
+			model: {
+				...model,
+				cloneItem,
+				rules: {
+					source: (list, item) => item === 14 ?
+											{allowedEffects: ["copy"]} :
+											{}
+				}
+			}
+		});
+		const item = element();
+		controller.registerList(element(),
+								"A");
+		controller.registerItem(item,
+								"A",
+								13);
+		expect(start(item).dataTransfer.effectAllowed).toBe("copy");
+		selection.reverse();
+		expect(options.onStart).toHaveBeenCalledWith(expect.objectContaining({
+			itemIds: [14, 13],
+			allowedEffects: ["copy"]
+		}));
+		expect(cloneItem).not.toHaveBeenCalled();
+		controller.dispose();
+	}
+);
+test(
+	"resolve a nested source and check current permissions on every drag",
+	() => {
+		const child = {id: "A", items: [13]};
+		const source = vi.fn().mockReturnValueOnce(
+			{disabled: true}
+		).mockReturnValueOnce(
+			{allowedEffects: ["copy"]}
+		).mockImplementationOnce(
+			() => {throw new Error("disabled");}
+		).mockReturnValue({});
+		const {controller, options} = setup({
+			getSnapshot: () => [{id: "root",
+								 items: [1]}],
+			model: {
+				...model,
+				rules: {source},
+				children: {
+					getLists: item => item === 1 ?
+									  [child] :
+									  [],
+					withLists: item => item
+				}
+			}
+		});
+		const item = element();
+		controller.registerList(element(),
+								"A");
+		controller.registerItem(item,
+								"A",
+								13);
+		for (let attempt = 0; attempt < 3; attempt++)
+		{
+			expect(start(item).defaultPrevented).toBe(true);
+		}
+
+		expect(start(item).defaultPrevented).toBe(false);
+		expect(source).toHaveBeenCalledWith(child,
+											13);
+		expect(options.onStart).toHaveBeenCalledTimes(1);
+		controller.dispose();
+	}
+);
+test.each([
+	{ids: []},
+	{ids: [14]},
+	{ids: [13, 13]},
+	{ids: [13, 99]}
+])(
+	"reject invalid selection $ids before starting",
+	({ids}) => {
+		const {controller, options} = setup({getSelection: () => ids});
+		const item = element();
+		controller.registerList(element(),
+								"A");
+		controller.registerItem(item,
+								"A",
+								13);
+		expect(start(item).defaultPrevented).toBe(true);
+		controller.dispose();
+		expect(options.onStart).not.toHaveBeenCalled();
+		expect(options.onEnd).not.toHaveBeenCalled();
+	}
+);
+test(
+	"release restores the original attribute and removes drag listeners",
+	() => {
+		const {controller, options} = setup();
+		const item = element();
+		item.setAttribute("draggable",
+						  "false");
+		const release = controller.registerItem(item,
+												"A",
+												13);
+		expect(item.getAttribute("draggable")).toBe("true");
+		expect(start(item).defaultPrevented).toBe(true);
+		controller.registerList(element(),
+								"A");
+		start(item);
+		release();
+		expect(item.getAttribute("draggable")).toBe("false");
+		expect(start(item).defaultPrevented).toBe(false);
+		item.dispatchEvent(new Event("dragend"));
+		expect(options.onStart).toHaveBeenCalledTimes(1);
+		expect(options.onEnd).toHaveBeenCalledTimes(1);
+		controller.dispose();
+	}
+);
+test(
+	"a later dragstart veto ends the session without waiting for dragend",
+	() => {
+		vi.useFakeTimers();
+		try
+		{
+			const {controller, options} = setup();
+			const item = element();
+			const releaseList = controller.registerList(element(),
+														"A");
+			controller.registerItem(item,
+									"A",
+									13);
+			item.addEventListener("dragstart",
+								  event => event.preventDefault(),
+								  {once: true});
+			start(item);
+			vi.runAllTimers();
+			expect(options.onEnd).toHaveBeenCalledTimes(1);
+			expect(start(item).defaultPrevented).toBe(false);
+			releaseList();
+			controller.dispose();
+			vi.runAllTimers();
+			expect(item.getAttribute("draggable")).toBeNull();
+			expect(options.onEnd).toHaveBeenCalledTimes(2);
+			expect(options.onCommit).not.toHaveBeenCalled();
+		}
+		finally
+		{
+			vi.useRealTimers();
+		}
 	}
 );

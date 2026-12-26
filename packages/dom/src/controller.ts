@@ -1,6 +1,8 @@
 import type {Id} from "@dndgul/core";
 import type {ControllerOptions,
-			 DndController} from "./index.js";
+			 DndController,
+			 DragSession} from "./index.js";
+import {createSession} from "./session.js";
 
 
 type Binding = | {readonly kind: "list",
@@ -8,7 +10,8 @@ type Binding = | {readonly kind: "list",
 				  readonly orientation: "vertical" | "horizontal"}
 			   | {readonly kind: "item",
 				  readonly listId: Id,
-				  readonly itemId: Id};
+				  readonly itemId: Id,
+				  readonly draggable: string | null};
 
 
 /** Create one independent scope for lists that can exchange items. */
@@ -16,12 +19,115 @@ export function createController<List, Item>(
 	options: ControllerOptions<List, Item>
 ): DndController
 {
-	// Only drag sessions need the model and callbacks. Registration stays passive.
-	void options;
 	const bindings = new Map<HTMLElement, Binding>();
 	const lists = new Map<Id, HTMLElement>();
 	const items = new Map<Id, HTMLElement>();
 	let disposed = false;
+	let sequence = 0;
+	let active: {element: HTMLElement, session: DragSession} | undefined;
+
+
+	function
+	cancel()
+	{
+		if (!active) return ;
+
+		const {session} = active;
+		active = undefined;
+		options.onEnd?.(session,
+						{status: "cancelled"});
+	}
+
+
+	function
+	start(this: HTMLElement,
+		  event: DragEvent)
+	{
+		// A nested item's event also bubbles through its registered ancestors.
+		if (event.target !== this ||
+			event.defaultPrevented) return ;
+
+		const binding = bindings.get(this);
+		const transfer = event.dataTransfer;
+		if (!transfer ||
+			active ||
+			binding?.kind !== "item" ||
+			!lists.has(binding.listId)) return event.preventDefault();
+
+		let session: DragSession | undefined;
+		try
+		{
+			session = createSession(options,
+									binding.listId,
+									binding.itemId,
+									++sequence);
+			if (!session ||
+				bindings.get(this) !== binding ||
+				!lists.has(binding.listId)) return event.preventDefault();
+
+			transfer.effectAllowed = 1 < session.allowedEffects.length ?
+									 "copyMove" :
+									 session.allowedEffects.includes("copy") ?
+									 "copy" :
+									 "move";
+			// Keep application data local, including when dragging outside the page.
+			transfer.setData("application/x-dndgul",
+							 "internal");
+		}
+		catch
+		{
+			return event.preventDefault();
+		}
+
+		const current = {element: this, session};
+		active = current;
+		try
+		{
+			options.onStart?.(session);
+		}
+		catch (error)
+		{
+			event.preventDefault();
+			if (active === current) cancel();
+
+			throw error;
+		}
+
+		if (active !== current) return event.preventDefault();
+
+		// A later listener can veto dragstart, in which case dragend never fires.
+		setTimeout(
+			() => {
+				if (active === current &&
+					event.defaultPrevented) cancel();
+			},
+			0
+		);
+	}
+
+
+	function
+	end(event: DragEvent)
+	{
+		if (active &&
+			event.target === active.element) cancel();
+	}
+
+
+	function
+	detach(element: HTMLElement,
+		   binding: Binding)
+	{
+		if (binding.kind !== "item") return ;
+
+		element.removeEventListener("dragstart",
+									start);
+		element.removeEventListener("dragend",
+									end);
+		if (binding.draggable === null) element.removeAttribute("draggable");
+		else element.setAttribute("draggable",
+								  binding.draggable);
+	}
 
 
 	function
@@ -40,6 +146,16 @@ export function createController<List, Item>(
 				   binding.itemId;
 		if (elements.has(id)) throw new Error(`Duplicate ${binding.kind} ID: ${id}`);
 
+		if (!isList)
+		{
+			element.setAttribute("draggable",
+								 "true");
+			element.addEventListener("dragstart",
+									 start);
+			element.addEventListener("dragend",
+									 end);
+		}
+
 		bindings.set(element,
 					 binding);
 		elements.set(id,
@@ -48,8 +164,14 @@ export function createController<List, Item>(
 		return () => {
 			// An old cleanup must never unregister a replacement binding.
 			if (bindings.get(element) !== binding) return ;
+
 			bindings.delete(element);
 			elements.delete(id);
+			detach(element,
+				   binding);
+			if (active && (active.element === element ||
+						   (isList &&
+							active.session.sourceListId === id))) cancel();
 		};
 	}
 
@@ -64,14 +186,18 @@ export function createController<List, Item>(
 			register(element,
 					 {kind: "item",
 					  listId,
-					  itemId}),
+					  itemId,
+					  draggable: element.getAttribute("draggable")}),
 		dispose: () => {
 			if (disposed) return ;
 
 			disposed = true;
+			for (const [element, binding] of bindings) detach(element,
+															 binding);
 			bindings.clear();
 			lists.clear();
 			items.clear();
+			cancel();
 		}
 	};
 }

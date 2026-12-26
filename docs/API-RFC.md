@@ -143,8 +143,9 @@ const rules: DropRules<Lane, Card> = {
 
 ## DOM controller contracts
 
-Step 3.2 adds [`createController(options)`](../packages/dom/src/controller.ts)
-and element registration. Native drag events and callbacks will follow.
+Step 3.3 adds native drag sessions to
+[`createController(options)`](../packages/dom/src/controller.ts).
+Hit testing, previews and accepted drops will follow.
 
 - One `ControllerOptions` object covers all lists that can exchange items.
   Read `getSnapshot()` again at drop time to catch edits during a drag.
@@ -159,7 +160,17 @@ and element registration. Native drag events and callbacks will follow.
   the original. Release a binding before reusing its element or ID. Repeated
   cleanup is safe even after reuse. `dispose()` releases all registrations
   and permanently closes the controller to new registrations.
-- `onStart` receives the session. `onPreview` receives an intent or `null`
+- Registering an item sets `draggable="true"`. Cleanup restores the previous
+  attribute. At `dragstart`, the source list must be registered and the
+  selected IDs must be distinct, include the dragged item and belong to
+  that list in the current snapshot. The session captures their order and
+  the effects all selected items permit. Copy requires `cloneItem`.
+- `onStart` receives an immutable session with a controller-local ID.
+  The browser receives a fixed marker, never the application payload.
+  A cancelled start after `onStart`, an uncommitted `dragend`, source
+  detachment or disposal ends the session once with status `cancelled`.
+  Starting a drag never changes the model.
+- Planned callbacks include `onPreview`, which receives an intent or `null`
   to clear the marker. Only `onCommit` receives the next snapshot.
   `onEnd` reports one outcome per started session, including cancellation
   or the core rejection reason. Repeated cleanup must not repeat callbacks.
