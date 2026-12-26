@@ -13,7 +13,8 @@ const model: ControllerOptions<Lane, number>["model"] = {
 	getListId: lane => lane.id,
 	getItems: lane => lane.items,
 	getItemId: item => item,
-	withItems: (lane, items) => ({...lane, items})
+	withItems: (lane, items) => ({...lane,
+								  items})
 };
 
 
@@ -377,10 +378,13 @@ test(
 		controller.registerItem(item,
 								"A",
 								13);
-		expect(hover(list, 0).defaultPrevented).toBe(false);
+		expect(hover(list,
+					 0).defaultPrevented).toBe(false);
 		start(item);
-		expect(hover(list, 10).defaultPrevented).toBe(true);
-		expect(hover(list, 15).dataTransfer.dropEffect).toBe("move");
+		expect(hover(list,
+					 10).defaultPrevented).toBe(true);
+		expect(hover(list,
+					 15).dataTransfer.dropEffect).toBe("move");
 		expect(onPreview).toHaveBeenCalledTimes(1);
 		expect(onPreview).toHaveBeenCalledWith({sourceListId: "A",
 												itemIds: [13],
@@ -389,7 +393,9 @@ test(
 												effect: "move"});
 		hover(list, 20);
 		expect(onPreview).toHaveBeenLastCalledWith(expect.objectContaining({slot: 1}));
-		expect(hover(list, 20, true).dataTransfer.dropEffect).toBe("copy");
+		expect(hover(list,
+					 20,
+					 true).dataTransfer.dropEffect).toBe("copy");
 		expect(onPreview).toHaveBeenLastCalledWith(expect.objectContaining({effect: "copy"}));
 		item.dispatchEvent(new Event("dragend"));
 		controller.dispose();
@@ -511,5 +517,227 @@ test(
 		item.dispatchEvent(new Event("dragend"));
 		controller.dispose();
 		expect(marker.remove).toHaveBeenCalledTimes(1);
+	}
+);
+
+
+function
+drop(list: HTMLElement,
+	 clientY: number,
+	 ctrlKey = false,
+	 marker = "internal")
+{
+	const event = Object.assign(
+		new Event("drop",
+				  {cancelable: true}),
+		{clientY,
+		 ctrlKey,
+		 dataTransfer: {dropEffect: "none",
+						getData: (type: string) => type === "application/x-dndgul" ?
+												   marker :
+												   ""}}
+	);
+	list.dispatchEvent(event);
+
+	return event;
+}
+
+
+function
+board(overrides: Partial<ControllerOptions<Lane, number>> = {})
+{
+	const snapshot = [{id: "A", items: [13,
+										14]},
+					  {id: "B", items: [15]}];
+	const {controller, options} = setup({getSnapshot: () => snapshot,
+										 onPreview: vi.fn(),
+										 ...overrides});
+	const card = (top: number) => Object.assign(
+		element(),
+		{getBoundingClientRect: () => ({top,
+										height: 20})}
+	);
+	const item = card(0);
+	const second = card(20);
+	const third = card(0);
+	const source = Object.assign(element(),
+								 {children: [item,
+											 second]});
+	const target = Object.assign(element(),
+								 {children: [third]});
+	controller.registerList(source,
+							"A");
+	controller.registerList(target,
+							"B");
+	const release = controller.registerItem(item,
+											"A",
+											13);
+	controller.registerItem(second,
+							"A",
+							14);
+	controller.registerItem(third,
+							"B",
+							15);
+
+	return {controller,
+			options,
+			snapshot,
+			source,
+			target,
+			item,
+			release};
+}
+
+
+test(
+	"drop recalculates the slot and commits once even if rendering detaches the source",
+	() => {
+		const onCommit = vi.fn(() => release());
+		const {controller, options, snapshot, target, item, release} = board({onCommit});
+		start(item);
+		hover(target,
+			  0);
+		expect(options.onPreview).toHaveBeenCalledWith(expect.objectContaining({slot: 0}));
+		const event = drop(target,
+						   20);
+		expect(event.defaultPrevented).toBe(true);
+		expect(event.dataTransfer.dropEffect).toBe("move");
+		expect(onCommit).toHaveBeenCalledWith({
+			intent: {sourceListId: "A",
+					 itemIds: [13],
+					 targetListId: "B",
+					 slot: 1,
+					 effect: "move"},
+			next: [{id: "A",
+					items: [14]},
+				   {id: "B",
+					items: [15,
+							13]}]
+		});
+		expect(snapshot[0]?.items).toEqual([13,
+											14]);
+		expect(snapshot[1]?.items).toEqual([15]);
+		expect(options.onPreview).toHaveBeenLastCalledWith(null);
+		drop(target, 0);
+		item.dispatchEvent(new Event("dragend"));
+		controller.dispose();
+		expect(onCommit).toHaveBeenCalledTimes(1);
+		expect(options.onEnd).toHaveBeenCalledExactlyOnceWith(expect.anything(),
+															  {status: "committed"});
+	}
+);
+test(
+	"same-list moves leave source removal and slot adjustment to Core",
+	() => {
+		const {controller, options, source, item} = board();
+		start(item);
+		drop(source, 50);
+		expect(options.onCommit).toHaveBeenCalledWith({
+			intent: expect.objectContaining({slot: 2}),
+			next: [{id: "A",
+					items: [14,
+							13]},
+				   {id: "B",
+					items: [15]}]
+		});
+		controller.dispose();
+	}
+);
+test(
+	"copy an ordered selection using the modifier at drop time",
+	() => {
+		const cloneItem = vi.fn((id: number) => id + 100);
+		const {controller, options, target, item} = board({
+			model: {...model,
+					cloneItem},
+			getSelection: () => [14,
+								 13]
+		});
+		start(item);
+		hover(target,
+			  0);
+		expect(cloneItem).not.toHaveBeenCalled();
+		expect(drop(target,
+					0,
+					true).dataTransfer.dropEffect).toBe("copy");
+		expect(options.onCommit).toHaveBeenCalledWith({
+			intent: expect.objectContaining({effect: "copy",
+											 itemIds: [14,
+													   13]}),
+			next: [{id: "A",
+					items: [13,
+							14]},
+				   {id: "B",
+					items: [114,
+							113,
+							15]}]
+		});
+		expect(cloneItem).toHaveBeenCalledTimes(2);
+		controller.dispose();
+	}
+);
+test.each([
+	{reason: "stale-source",
+	 lists: [{id: "A",
+			  items: []},
+			 {id: "B",
+			  items: [15]}]},
+	{reason: "missing-target",
+	 lists: [{id: "A",
+			  items: [13]}]},
+	{reason: "invalid-slot",
+	 lists: [{id: "A",
+			  items: [13]},
+			 {id: "B",
+			  items: []}]},
+	{reason: "forbidden",
+	 lists: [{id: "A",
+			  items: [13]},
+			 {id: "B",
+			  items: [99]}]}
+])(
+	"revalidate the current snapshot and reject $reason without committing",
+	({reason, lists}) => {
+		let current = [{id: "A",
+						items: [13,
+								14]},
+					   {id: "B",
+						items: [15]}];
+		const {controller, options, target, item} = board({
+			getSnapshot: () => current,
+			model: {...model,
+					rules: {target: list => ({disabled: list.items.includes(99)})}}
+		});
+		start(item);
+		hover(target,
+			  20);
+		current = lists;
+		expect(drop(target,
+					20).dataTransfer.dropEffect).toBe("none");
+		item.dispatchEvent(new Event("dragend"));
+		controller.dispose();
+		expect(options.onCommit).not.toHaveBeenCalled();
+		expect(options.onPreview).toHaveBeenLastCalledWith(null);
+		expect(options.onEnd).toHaveBeenCalledExactlyOnceWith(expect.anything(),
+															  {status: "rejected",
+															   reason});
+	}
+);
+test(
+	"ignore external drops and transfers without a matching local session",
+	() => {
+		const {controller, options, target, item} = board();
+		expect(drop(target,
+					0).defaultPrevented).toBe(false);
+		start(item);
+		expect(drop(target,
+					0,
+					false,
+					"").defaultPrevented).toBe(false);
+		item.dispatchEvent(new Event("dragend"));
+		expect(options.onCommit).not.toHaveBeenCalled();
+		expect(options.onEnd).toHaveBeenCalledExactlyOnceWith(expect.anything(),
+															  {status: "cancelled"});
+		controller.dispose();
 	}
 );

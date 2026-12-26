@@ -144,8 +144,7 @@ const rules: DropRules<Lane, Card> = {
 ## DOM controller contracts
 
 [`createController(options)`](../packages/dom/src/controller.ts) manages
-native drag sessions. Step 3.5 connects hit testing to drag previews.
-Drop validation and commits will follow.
+native drag sessions, previews and drop transactions.
 
 - One `ControllerOptions` object covers all lists that can exchange items.
   Read `getSnapshot()` again at drop time to catch edits during a drag.
@@ -171,7 +170,7 @@ Drop validation and commits will follow.
   detachment or disposal ends the session once with status `cancelled`.
   Starting a drag never changes the model.
 - `onPreview` receives a proposed intent or `null` to clear the marker.
-  Only `onCommit` will receive the next snapshot.
+  Only `onCommit` receives the next snapshot.
   `onEnd` reports one outcome per started session, including cancellation
   or the core rejection reason. Repeated cleanup must not repeat callbacks.
 
@@ -205,6 +204,19 @@ When the source permits both effects, Ctrl or Alt requests copy and the
 default is move. A single permitted source effect stays fixed. Previews
 are provisional. They neither clone items nor run the drop planner, and
 do not guarantee that the target will accept a drop.
+
+### Drop transaction
+
+Step 3.6 handles a native `drop` only for an active local session with
+the internal transfer marker. The controller takes the selection from
+the session, recalculates the slot and effect from the drop event, and
+calls `planDrop` with the latest snapshot. A previous preview is optional.
+
+On success, `onCommit({intent, next})` runs once. The application applies
+the whole snapshot and owns rendering. A rejected drop skips `onCommit`.
+In both cases the controller clears the preview and reports the outcome
+through `onEnd`. Detaching elements during a commit or receiving a later
+`dragend` cannot repeat that transaction or delete the source.
 
 ## Controlled React example
 

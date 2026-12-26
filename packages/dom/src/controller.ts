@@ -1,9 +1,15 @@
-import type {Id} from "@dndgul/core";
+import {planDrop,
+		type Id} from "@dndgul/core";
 import type {ControllerOptions,
 			 DndController,
+			 DragOutcome,
 			 DragSession} from "./index.js";
 import {createSession} from "./session.js";
-import {createPreview} from "./preview.js";
+import {createPreview,
+		resolveDrop} from "./preview.js";
+
+
+const transferType = "application/x-dndgul";
 
 
 export type Binding = | {readonly kind: "list",
@@ -31,12 +37,9 @@ export function createController<List, Item>(
 
 
 	function
-	cancel()
+	finish(session: DragSession,
+		   outcome: DragOutcome)
 	{
-		if (!active) return ;
-
-		const {session} = active;
-		active = undefined;
 		try
 		{
 			preview.clear();
@@ -44,7 +47,73 @@ export function createController<List, Item>(
 		finally
 		{
 			options.onEnd?.(session,
-							{status: "cancelled"});
+							outcome);
+		}
+	}
+
+
+	function
+	cancel()
+	{
+		if (!active) return ;
+
+		const {session} = active;
+		active = undefined;
+		finish(session,
+			   {status: "cancelled"});
+	}
+
+
+	function
+	drop(this: HTMLElement,
+		 event: DragEvent)
+	{
+		const transfer = event.dataTransfer;
+		if (!active ||
+			event.defaultPrevented ||
+			!transfer ||
+			transfer.getData(transferType) !== "internal") return ;
+
+		// Claim the session before callbacks can rerender, dispose or dispatch dragend.
+		event.preventDefault();
+		const {session} = active;
+		active = undefined;
+		let outcome: DragOutcome = {status: "cancelled"};
+		try
+		{
+			const target = resolveDrop(this,
+									   bindings,
+									   event,
+									   session);
+			if (!target)
+			{
+				transfer.dropEffect = "none";
+				outcome = {status: "rejected",
+						   reason: "invalid-slot"};
+				return ;
+			}
+
+			const {intent} = target;
+			const result = planDrop(options.getSnapshot(),
+									intent,
+									options.model);
+			if (!result.ok)
+			{
+				transfer.dropEffect = "none";
+				outcome = {status: "rejected",
+						   reason: result.reason};
+				return ;
+			}
+
+			transfer.dropEffect = intent.effect;
+			options.onCommit({intent,
+							  next: result.next});
+			outcome = {status: "committed"};
+		}
+		finally
+		{
+			finish(session,
+				   outcome);
 		}
 	}
 
@@ -102,7 +171,7 @@ export function createController<List, Item>(
 									 "copy" :
 									 "move";
 			// Keep application data local, including when dragging outside the page.
-			transfer.setData("application/x-dndgul",
+			transfer.setData(transferType,
 							 "internal");
 		}
 		catch
@@ -155,6 +224,8 @@ export function createController<List, Item>(
 										over);
 			element.removeEventListener("dragleave",
 										preview.leave);
+			element.removeEventListener("drop",
+										drop);
 
 			return ;
 		}
@@ -191,6 +262,8 @@ export function createController<List, Item>(
 									 over);
 			element.addEventListener("dragleave",
 									 preview.leave);
+			element.addEventListener("drop",
+									 drop);
 		}
 		else
 		{

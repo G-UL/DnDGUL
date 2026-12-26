@@ -24,6 +24,41 @@ createMarker(document: Document)
 }
 
 
+/** Recompute from the current event for both preview and final drop. */
+export function resolveDrop(
+	list: HTMLElement,
+	bindings: ReadonlyMap<Element, Binding>,
+	event: DragEvent,
+	session: DragSession
+)
+{
+	const target = bindings.get(list);
+	if (target?.kind !== "list") return ;
+
+	const hit = hitTest(list,
+						bindings,
+						event);
+	if (!hit) return ;
+
+	const {sourceListId, itemIds, allowedEffects} = session;
+	const copy = allowedEffects.includes("copy") &&
+				 (!allowedEffects.includes("move") ||
+				  event.ctrlKey ||
+				  event.altKey);
+	const intent: DropIntent = Object.freeze({sourceListId,
+											  itemIds,
+											  targetListId: target.listId,
+											  slot: hit.slot,
+											  effect: copy ?
+													  "copy" :
+													  "move"});
+
+	return {intent,
+			edge: hit.edge,
+			horizontal: target.orientation === "horizontal"};
+}
+
+
 export function createPreview(
 	bindings: ReadonlyMap<Element, Binding>,
 	onPreview: ((intent: DropIntent | null) => void) | undefined
@@ -52,50 +87,38 @@ export function createPreview(
 		 event: DragEvent,
 		 session: DragSession)
 	{
-		const target = bindings.get(list);
-		if (target?.kind !== "list") return ;
-
-		const hit = hitTest(list,
-							bindings,
-							event);
-		if (!hit ||
+		const drop = resolveDrop(list,
+								 bindings,
+								 event,
+								 session);
+		if (!drop ||
 			!event.dataTransfer) return clear();
 
-		const {sourceListId, itemIds, allowedEffects} = session;
-		const copy = allowedEffects.includes("copy") &&
-					 (!allowedEffects.includes("move") ||
-					  event.ctrlKey ||
-					  event.altKey);
-		const effect = copy ?
-					   "copy" :
-					   "move";
+		const {intent, edge, horizontal} = drop;
+		const {targetListId, slot, effect} = intent;
 		event.preventDefault();
 		event.dataTransfer.dropEffect = effect;
-
-		const targetListId = target.listId;
-		const {slot, edge} = hit;
 		if (current?.targetListId !== targetListId ||
 			current.slot !== slot ||
 			current.effect !== effect)
 		{
-			current = Object.freeze({sourceListId,
-									 itemIds,
-									 targetListId,
-									 slot,
-									 effect});
+			current = intent;
 			onPreview?.(current);
 		}
 
 		if (onPreview) return ;
 
 		const rect = list.getBoundingClientRect();
-		const horizontal = target.orientation === "horizontal";
 		marker ??= createMarker(list.ownerDocument);
 		const {style} = marker;
 		style.left = `${horizontal ? (edge ?? rect.left) - 1 : rect.left}px`;
 		style.top = `${horizontal ? rect.top : (edge ?? rect.top) - 1}px`;
-		style.width = horizontal ? "2px" : `${rect.width}px`;
-		style.height = horizontal ? `${rect.height}px` : "2px";
+		style.width = horizontal ?
+					  "2px" :
+					  `${rect.width}px`;
+		style.height = horizontal ?
+					   `${rect.height}px` :
+					   "2px";
 	}
 
 
