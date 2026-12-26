@@ -1,8 +1,8 @@
 # DnDGUL
 Framework-independent drag-and-drop lists for Vanilla JavaScript, React and AngularJS, inspired by [angular-drag-and-drop-lists](https://github.com/marceljuenemann/angular-drag-and-drop-lists).
 
-Status: library builds and demo shells are available. The packages have no
-public operations yet, and the demo pages do not implement drag and drop.
+Core supports immutable single-item reordering within a root list through
+[`planDrop`](docs/API-RFC.md). The demo pages are still static placeholders.
 
 ## Quick start
 

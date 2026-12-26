@@ -25,8 +25,10 @@ Verify this with a clean consumer install from packed artifacts before release.
 
 ## Core contracts under review
 
-Step 2.1 exports types only from [core](../packages/core/src/index.ts).
-The planner functions below are proposed for later steps.
+[Core](../packages/core/src/index.ts) exports the types below and
+`planDrop(snapshot, intent, model)`. Step 2.2 supports moving one item
+within a root list. Cross-list moves, nested targets, batches, copying and
+`planDelete` remain planned.
 
 - A snapshot is a read-only array of root lists. `DndModel<List, Item>`
   reads application-specific IDs and items. Its `withItems` callback returns
@@ -38,7 +40,12 @@ The planner functions below are proposed for later steps.
   `DropIntent` adds a target, slot and move or copy effect. For example,
   moving 4 to the end of [4, 5, 6] uses slot 3 before removal.
 - `PlanResult<List>` exposes `next` on success and a `RejectionReason` on
-  failure. The planner will validate IDs and slot bounds at runtime.
+  failure. The planner checks the source list and item against the current
+  snapshot. Valid slots are integers from zero through the list length.
+  Dropping immediately before or after the selected item returns the original
+  snapshot with `ok: true`. Callers can skip updates when `next === snapshot`.
+  An actual move replaces the root array and affected list, preserving item
+  references and all other lists.
 
 ## Controlled React example
 
