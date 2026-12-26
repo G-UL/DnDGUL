@@ -1,6 +1,7 @@
 import {expect,
 		test,
 		vi} from "vitest";
+import {getEventListeners} from "node:events";
 import {createController,
 		type ControllerOptions} from "../../../packages/dom/src/index";
 
@@ -37,7 +38,7 @@ setup(overrides: Partial<ControllerOptions<Lane, number>> = {})
 }
 
 
-// Use Node's event dispatch with just the attribute operations used by items.
+// Use Node's event dispatch for the item, its document and the owning window.
 function
 element()
 {
@@ -45,7 +46,10 @@ element()
 
 	return Object.assign(
 		new EventTarget(),
-		{getAttribute: (name: string) => attributes.get(name) ??
+		{ownerDocument: Object.assign(new EventTarget(),
+									  {defaultView: new EventTarget(),
+									   hidden: false}),
+		 getAttribute: (name: string) => attributes.get(name) ??
 										 null,
 		 setAttribute: (name: string, value: string) => attributes.set(name,
 																	   value),
@@ -739,5 +743,158 @@ test(
 		expect(options.onEnd).toHaveBeenCalledExactlyOnceWith(expect.anything(),
 															  {status: "cancelled"});
 		controller.dispose();
+	}
+);
+
+
+function
+expectReleased(document: Document)
+{
+	expect(getEventListeners(document,
+							 "keydown")).toHaveLength(0);
+	expect(getEventListeners(document,
+							 "visibilitychange")).toHaveLength(0);
+	const view = document.defaultView;
+	if (!view) throw new Error("Missing test window");
+
+	expect(getEventListeners(view,
+							 "blur")).toHaveLength(0);
+	expect(getEventListeners(view,
+							 "pagehide")).toHaveLength(0);
+}
+
+
+test.each(["Escape",
+		   "blur",
+		   "pagehide",
+		   "visibilitychange"])(
+	"%s clears the preview and cancels once before the next drag",
+	(reason) => {
+		const {controller, options, item, target} = board();
+		const document = item.ownerDocument;
+		const view = document.defaultView;
+		if (!view) throw new Error("Missing test window");
+
+		expectReleased(document);
+		start(item);
+		hover(target,
+			  0);
+		if (reason === "Escape")
+		{
+			document.dispatchEvent(Object.assign(new Event("keydown"),
+												 {key: "Escape"}));
+		}
+		else if (reason === "visibilitychange")
+		{
+			Object.assign(document,
+						  {hidden: true});
+			document.dispatchEvent(new Event(reason));
+			Object.assign(document,
+						  {hidden: false});
+		}
+		else view.dispatchEvent(new Event(reason));
+
+		expectReleased(document);
+		expect(options.onPreview).toHaveBeenLastCalledWith(null);
+		expect(drop(target,
+					0).defaultPrevented).toBe(false);
+		item.dispatchEvent(new Event("dragend"));
+		expect(options.onCommit).not.toHaveBeenCalled();
+		expect(options.onEnd).toHaveBeenCalledExactlyOnceWith(expect.anything(),
+															  {status: "cancelled"});
+		expect(start(item).defaultPrevented).toBe(false);
+		drop(target,
+			 0);
+		expect(options.onCommit).toHaveBeenCalledTimes(1);
+		expectReleased(document);
+		controller.dispose();
+	}
+);
+test(
+	"other keys and a visible document leave the session active",
+	() => {
+		const {controller, options, item, target} = board();
+		const document = item.ownerDocument;
+		start(item);
+		document.dispatchEvent(Object.assign(new Event("keydown"),
+											 {key: "Control"}));
+		document.dispatchEvent(new Event("visibilitychange"));
+		expect(options.onEnd).not.toHaveBeenCalled();
+		drop(target,
+			 0);
+		expect(options.onCommit).toHaveBeenCalledTimes(1);
+		expectReleased(document);
+		controller.dispose();
+	}
+);
+test(
+	"dispose removes interruption listeners and the pending dragstart check",
+	() => {
+		vi.useFakeTimers();
+		try
+		{
+			const {controller, item} = board();
+			start(item);
+			expect(vi.getTimerCount()).toBe(1);
+			controller.dispose();
+			expectReleased(item.ownerDocument);
+			expect(vi.getTimerCount()).toBe(0);
+		}
+		finally
+		{
+			vi.useRealTimers();
+		}
+	}
+);
+test(
+	"a failed preview cleanup cancels the session and allows another drag",
+	() => {
+		const {controller, options, item, target} = board({
+			onPreview: intent => {
+				if (!intent) throw new Error("Preview cleanup failed");
+			}
+		});
+		start(item);
+		hover(target,
+			  0);
+		// Invoke directly because EventTarget reports listener errors asynchronously.
+		const [leave] = getEventListeners(target,
+										  "dragleave");
+		if (!leave) throw new Error("Missing dragleave listener");
+
+		expect(() => leave.call(target,
+								new Event("dragleave"))).toThrow("Preview cleanup failed");
+		expectReleased(item.ownerDocument);
+		expect(options.onEnd).toHaveBeenCalledExactlyOnceWith(expect.anything(),
+															  {status: "cancelled"});
+		expect(options.onCommit).not.toHaveBeenCalled();
+		expect(start(item).defaultPrevented).toBe(false);
+		controller.dispose();
+	}
+);
+test(
+	"a failed transfer read clears the preview and releases the session",
+	() => {
+		const {controller, options, item, target} = board();
+		start(item);
+		hover(target,
+			  0);
+		const [handleDrop] = getEventListeners(target,
+											   "drop");
+		if (!handleDrop) throw new Error("Missing drop listener");
+
+		const event = Object.assign(
+			new Event("drop"),
+			{dataTransfer: {getData: () => {throw new Error("Transfer unavailable");}}}
+		);
+		expect(() => handleDrop.call(target,
+									 event)).toThrow("Transfer unavailable");
+		expectReleased(item.ownerDocument);
+		expect(options.onPreview).toHaveBeenLastCalledWith(null);
+		expect(options.onCommit).not.toHaveBeenCalled();
+		item.dispatchEvent(new Event("dragend"));
+		controller.dispose();
+		expect(options.onEnd).toHaveBeenCalledExactlyOnceWith(expect.anything(),
+															  {status: "cancelled"});
 	}
 );

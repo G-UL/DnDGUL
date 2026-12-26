@@ -174,6 +174,20 @@ native drag sessions, previews and drop transactions.
   `onEnd` reports one outcome per started session, including cancellation
   or the core rejection reason. Repeated cleanup must not repeat callbacks.
 
+### Cancellation and cleanup
+
+The controller watches the source document only while a drag is active.
+Escape, window blur, a hidden document or `pagehide` cancels the session.
+The browser may handle Escape itself and send only `dragend`. Both paths
+clear the preview and report one cancellation without calling `onCommit`.
+Leaving a list alone clears its preview so the drag can continue elsewhere.
+
+The controller removes temporary listeners and the pending start check
+before invoking commit or end callbacks. A failed transfer read or an error
+while clearing a preview also releases the session and propagates the error.
+List and item registrations remain available for another drag until their
+cleanup functions run or the controller is disposed.
+
 ### Insertion slots
 
 For a registered list, [hit testing](../packages/dom/src/hit-test.ts) follows

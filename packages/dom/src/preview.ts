@@ -122,19 +122,6 @@ export function createPreview(
 	}
 
 
-	function
-	leave(this: HTMLElement,
-		  event: DragEvent)
-	{
-		if (event.relatedTarget &&
-			"nodeType" in event.relatedTarget &&
-			this.contains(event.relatedTarget as Node)) return ;
-
-		clear(bindings.get(this)?.listId);
-	}
-
-
 	return {over,
-			leave,
 			clear};
 }

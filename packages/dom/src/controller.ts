@@ -21,6 +21,53 @@ export type Binding = | {readonly kind: "list",
 						 readonly draggable: string | null};
 
 
+/** Listen only in the source document and only for the current drag. */
+function
+watchCancellation(document: Document,
+				  event: DragEvent,
+				  cancel: () => void)
+{
+	const view = document.defaultView;
+	const keydown = (key: KeyboardEvent) => {
+		if (key.key === "Escape") cancel();
+	};
+	const visibility = () => {
+		if (document.hidden) cancel();
+	};
+
+	document.addEventListener("keydown",
+							  keydown,
+							  true);
+	document.addEventListener("visibilitychange",
+							  visibility);
+	view?.addEventListener("blur",
+						   cancel);
+	view?.addEventListener("pagehide",
+						   cancel);
+
+	// A later listener can veto dragstart, in which case dragend never fires.
+	const timer = setTimeout(
+		() => {
+			if (event.defaultPrevented) cancel();
+		},
+		0
+	);
+
+	return () => {
+		clearTimeout(timer);
+		document.removeEventListener("keydown",
+									 keydown,
+									 true);
+		document.removeEventListener("visibilitychange",
+									 visibility);
+		view?.removeEventListener("blur",
+								  cancel);
+		view?.removeEventListener("pagehide",
+								  cancel);
+	};
+}
+
+
 /** Create one independent scope for lists that can exchange items. */
 export function createController<List, Item>(
 	options: ControllerOptions<List, Item>
@@ -33,7 +80,22 @@ export function createController<List, Item>(
 								  options.onPreview);
 	let disposed = false;
 	let sequence = 0;
-	let active: {element: HTMLElement, session: DragSession} | undefined;
+	let active: {element: HTMLElement,
+				 session: DragSession,
+				 cleanup: () => void} | undefined;
+
+
+	function
+	release()
+	{
+		if (!active) return ;
+
+		const {session, cleanup} = active;
+		active = undefined;
+		cleanup();
+
+		return session;
+	}
 
 
 	function
@@ -55,10 +117,9 @@ export function createController<List, Item>(
 	function
 	cancel()
 	{
-		if (!active) return ;
+		const session = release();
+		if (!session) return ;
 
-		const {session} = active;
-		active = undefined;
 		finish(session,
 			   {status: "cancelled"});
 	}
@@ -71,13 +132,23 @@ export function createController<List, Item>(
 		const transfer = event.dataTransfer;
 		if (!active ||
 			event.defaultPrevented ||
-			!transfer ||
-			transfer.getData(transferType) !== "internal") return ;
+			!transfer) return ;
+
+		try
+		{
+			if (transfer.getData(transferType) !== "internal") return ;
+		}
+		catch (error)
+		{
+			cancel();
+			throw error;
+		}
 
 		// Claim the session before callbacks can rerender, dispose or dispatch dragend.
 		event.preventDefault();
-		const {session} = active;
-		active = undefined;
+		const session = release();
+		if (!session) return ;
+
 		let outcome: DragOutcome = {status: "cancelled"};
 		try
 		{
@@ -140,6 +211,35 @@ export function createController<List, Item>(
 
 
 	function
+	clearPreview(listId: Id)
+	{
+		try
+		{
+			preview.clear(listId);
+		}
+		catch (error)
+		{
+			cancel();
+			throw error;
+		}
+	}
+
+
+	function
+	leave(this: HTMLElement,
+		  event: DragEvent)
+	{
+		if (!active ||
+			(event.relatedTarget &&
+			 "nodeType" in event.relatedTarget &&
+			 this.contains(event.relatedTarget as Node))) return ;
+
+		const binding = bindings.get(this);
+		if (binding) clearPreview(binding.listId);
+	}
+
+
+	function
 	start(this: HTMLElement,
 		  event: DragEvent)
 	{
@@ -179,7 +279,11 @@ export function createController<List, Item>(
 			return event.preventDefault();
 		}
 
-		const current = {element: this, session};
+		const current = {element: this,
+						 session,
+						 cleanup: watchCancellation(this.ownerDocument,
+													event,
+													cancel)};
 		active = current;
 		try
 		{
@@ -194,15 +298,6 @@ export function createController<List, Item>(
 		}
 
 		if (active !== current) return event.preventDefault();
-
-		// A later listener can veto dragstart, in which case dragend never fires.
-		setTimeout(
-			() => {
-				if (active === current &&
-					event.defaultPrevented) cancel();
-			},
-			0
-		);
 	}
 
 
@@ -223,7 +318,7 @@ export function createController<List, Item>(
 			element.removeEventListener("dragover",
 										over);
 			element.removeEventListener("dragleave",
-										preview.leave);
+										leave);
 			element.removeEventListener("drop",
 										drop);
 
@@ -261,7 +356,7 @@ export function createController<List, Item>(
 			element.addEventListener("dragover",
 									 over);
 			element.addEventListener("dragleave",
-									 preview.leave);
+									 leave);
 			element.addEventListener("drop",
 									 drop);
 		}
@@ -291,7 +386,7 @@ export function createController<List, Item>(
 			if (active && (active.element === element ||
 						   (isList &&
 							active.session.sourceListId === id))) cancel();
-			else if (active) preview.clear(binding.listId);
+			else if (active) clearPreview(binding.listId);
 		};
 	}
 
