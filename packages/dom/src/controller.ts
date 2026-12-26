@@ -5,13 +5,13 @@ import type {ControllerOptions,
 import {createSession} from "./session.js";
 
 
-type Binding = | {readonly kind: "list",
-				  readonly listId: Id,
-				  readonly orientation: "vertical" | "horizontal"}
-			   | {readonly kind: "item",
-				  readonly listId: Id,
-				  readonly itemId: Id,
-				  readonly draggable: string | null};
+export type Binding = | {readonly kind: "list",
+						 readonly listId: Id,
+						 readonly orientation: "vertical" | "horizontal"}
+					  | {readonly kind: "item",
+						 readonly listId: Id,
+						 readonly itemId: Id,
+						 readonly draggable: string | null};
 
 
 /** Create one independent scope for lists that can exchange items. */

@@ -143,9 +143,9 @@ const rules: DropRules<Lane, Card> = {
 
 ## DOM controller contracts
 
-Step 3.3 adds native drag sessions to
-[`createController(options)`](../packages/dom/src/controller.ts).
-Hit testing, previews and accepted drops will follow.
+[`createController(options)`](../packages/dom/src/controller.ts) manages
+native drag sessions. Step 3.4 adds internal hit testing. Preview and drop
+handlers will use it in subsequent steps.
 
 - One `ControllerOptions` object covers all lists that can exchange items.
   Read `getSnapshot()` again at drop time to catch edits during a drag.
@@ -174,6 +174,18 @@ Hit testing, previews and accepted drops will follow.
   to clear the marker. Only `onCommit` receives the next snapshot.
   `onEnd` reports one outcome per started session, including cancellation
   or the core rejection reason. Repeated cleanup must not repeat callbacks.
+
+### Insertion slots
+
+For a registered list, [hit testing](../packages/dom/src/hit-test.ts) follows
+rendered DOM order, including items inside wrappers. It skips decoration,
+other lists and their descendants. Render items in model order along one
+axis, top to bottom or left to right.
+
+Compare the pointer's viewport Y coordinate (X for horizontal lists) with
+each item's current midpoint. A pointer exactly on the midpoint selects
+the slot after that item. Empty lists have slot zero. Count dragged items
+in their original positions so Core can adjust same-list moves once.
 
 ## Controlled React example
 
