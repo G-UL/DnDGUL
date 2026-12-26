@@ -26,8 +26,8 @@ Verify this with a clean consumer install from packed artifacts before release.
 ## Core contracts under review
 
 [Core](../packages/core/src/index.ts) exports the types below and
-`planDrop(snapshot, intent, model)`. Step 2.2 supports moving one item
-within a root list. Cross-list moves, nested targets, batches, copying and
+`planDrop(snapshot, intent, model)`. Step 2.3 supports moving one item
+within or between root lists. Nested targets, batches, copying and
 `planDelete` remain planned.
 
 - A snapshot is a read-only array of root lists. `DndModel<List, Item>`
@@ -41,11 +41,22 @@ within a root list. Cross-list moves, nested targets, batches, copying and
   moving 4 to the end of [4, 5, 6] uses slot 3 before removal.
 - `PlanResult<List>` exposes `next` on success and a `RejectionReason` on
   failure. The planner checks the source list and item against the current
-  snapshot. Valid slots are integers from zero through the list length.
+  snapshot. Valid slots are integers from zero through the target list length.
   Dropping immediately before or after the selected item returns the original
   snapshot with `ok: true`. Callers can skip updates when `next === snapshot`.
-  An actual move replaces the root array and affected list, preserving item
+  An actual move replaces the root array and affected lists, preserving item
   references and all other lists.
+
+### Moving between root lists
+
+Moving 13 from A `[13]` into slot 1 of B `[1, 2]` produces A `[]` and
+B `[1, 13, 2]` in one `next` snapshot. Apply that snapshot once. Removing
+from A never shifts B's insertion slot. An empty target accepts only slot 0.
+
+The planner rejects a missing source item, an ambiguous source or target,
+and a target already containing the moved ID before calling `withItems`.
+Keep `withItems` pure. Its job is to construct each replacement list, while
+the caller publishes the complete snapshot.
 
 ## Controlled React example
 
