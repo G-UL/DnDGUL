@@ -23,6 +23,124 @@ installing the whole repository gets both demo environments. A React website
 installing only the React adapter should have no dependency on AngularJS.
 Verify this with a clean consumer install from packed artifacts before release.
 
+## Core contracts under review
+
+[Core](../packages/core/src/index.ts) exports the types below and
+`planDrop(snapshot, intent, model)`. Step 2.7 supports moving or copying
+ordered selections within or between root and nested lists. `planDelete`
+remains planned.
+
+- A snapshot is a read-only array of root lists. `DndModel<List, Item>`
+  reads application-specific IDs and items. Its `withItems` callback returns
+  a replacement list. Nested models supply both child accessors together
+  so the planner can rebuild an ancestor without mutating it.
+- An `Id` is a string or number. Keep item IDs unique across the snapshot
+  and list IDs unique across all levels. Moving an item preserves its ID.
+- `DragSelection` identifies an ordered batch from one source list.
+  `DropIntent` adds a target, slot and move or copy effect. For example,
+  moving 4 to the end of [4, 5, 6] uses slot 3 before removal.
+- `PlanResult<List>` exposes `next` on success and a `RejectionReason` on
+  failure. The planner checks the source list and item against the current
+  snapshot. Valid slots are integers from zero through the target list length.
+  A move that leaves every item in its original position returns the original
+  snapshot with `ok: true`. Callers can skip updates when `next === snapshot`.
+  An actual move replaces the root array, affected lists and their ancestors.
+  Moved items and untouched branches retain their original references.
+
+### Ordered selections
+
+Pass a nonempty array of distinct `itemIds` from one source list. The planner
+inserts them together in the supplied order. For example, moving `[3, 1]`
+from A `[1, 2, 3, 4]` to slot 1 of B `[5, 6]` returns A `[2, 4]` and
+B `[5, 3, 1, 6]`. For a same-list move, the slot shifts left once for
+each selected item originally before it. Copy slots never shift.
+
+The result applies to the entire selection. Empty, duplicate or mixed-parent
+selections, including an ancestor and its descendant, return `invalid-selection`.
+A missing item returns `stale-source`. The target cannot be inside any
+selected container. The planner checks the target once, then the original
+items individually. Each validation receives the full selection in
+`intent.itemIds`. No list is replaced unless the whole batch passes.
+
+### Moving between root lists
+
+Moving 13 from A `[13]` into slot 1 of B `[1, 2]` produces A `[]` and
+B `[1, 13, 2]` in one `next` snapshot. Apply that snapshot once. Removing
+from A never shifts B's insertion slot. An empty target accepts only slot 0.
+
+The planner rejects a missing source item, an ambiguous source or target,
+and a target already containing the moved ID before calling `withItems`.
+Keep `withItems` pure. Its job is to construct each replacement list, while
+the caller publishes the complete snapshot.
+
+### Nested lists
+
+Supply `model.children.getLists(item)` to return the item's columns in order
+and an empty array for leaves. Implement `model.children.withLists(item, lists)`
+as a pure replacement that preserves the container ID and unrelated fields.
+Without these accessors, the planner sees only root lists.
+
+The planner resolves IDs against the original tree, then rebuilds affected
+paths from the bottom up. Moving a container preserves its entire subtree.
+Targeting any list inside that container returns `cycle` before replacements
+begin. Duplicate list or item IDs in a nested model are rejected as
+`invalid-selection`. The DOM layer will choose the deepest eligible target
+and pass its ID to the planner.
+
+### Copying from a toolbox
+
+Represent the toolbox as a list in the snapshot. Request `effect: "copy"`
+to insert a new item at the exact target slot and keep the template in place.
+Even in the same list, a copy never adjusts the slot for removal.
+
+For a flat template, the caller can supply a preallocated ID for each drop.
+
+```ts
+const result = planDrop(snapshot, {...intent, effect: "copy"}, {
+    ...model,
+    cloneItem: (card) => ({...card, id: nextCardId})
+});
+```
+
+After all originals pass validation, the planner calls `cloneItem` once per
+item in selection order. Allocate distinct IDs across the entire batch.
+Return the entire subtree, preserving column and item order and
+assigning new IDs to every item and list. The callback controls how to copy
+application data and must leave the original untouched. The shallow copy in
+the example is only suitable for flat data with no mutable children.
+
+Without a clone policy the planner returns `forbidden`. A thrown clone error,
+an ID collision or a change to the subtree shape returns `invalid-copy`
+before any list is replaced. Copying into the original container's own
+columns or descendants is rejected as `cycle`. The toolbox UI is still planned.
+
+### Drop restrictions
+
+Set `model.rules` to restrict moves and copies. For example, a toolbox
+can offer only copies while a destination accepts only tasks.
+
+```ts
+const rules: DropRules<Lane, Card> = {
+    getItemType: (card) => card.type,
+    source: (list) => list.id === "tools" ? {allowedEffects: ["copy"]} : {},
+    target: (list) => list.id === "tasks" ? {allowedTypes: ["task"]} : {},
+    validate: ({target}) => !target.locked
+};
+```
+
+- The planner reads the current source list and item and the actual target
+  list, including nested columns. Either side can set `disabled: true`.
+  Both must permit the requested effect. The planner never substitutes one
+  effect for another. Browser modifier keys remain the DOM layer's concern.
+- Omitted allowlists impose no restriction. An empty array allows nothing.
+  A type restriction requires `getItemType` to return a matching string,
+  ignoring case. A copied item's type must also pass this check.
+- After structural and built-in checks, `validate` receives the current
+  snapshot, source, target, original item and intent. It must synchronously
+  return `true` to allow the drop. Keep all callbacks pure.
+  Rule failures and thrown rule errors return `forbidden`. The planner
+  checks rules before cloning or constructing any replacement lists.
+
 ## Controlled React example
 
 The application owns one snapshot for all lists in a drag scope. In this sketch,

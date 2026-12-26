@@ -5,8 +5,15 @@
 
 # Preserve hand-formatted declarations, alignment and spacing.
 tests/types/*.ts
+tests/unit/batch.test.ts
+tests/unit/copy.test.ts
 tests/unit/environment.test.ts
+tests/unit/plan-drop.test.ts
+tests/unit/restrictions.test.ts
+tests/unit/nested-moves.test.ts
 playwright.config.ts
 tests/e2e/examples.spec.ts
 tests/e2e/fixtures.ts
 tools/check-pack.mjs
+packages/core/src/index.ts
+packages/core/src/plan-drop.ts

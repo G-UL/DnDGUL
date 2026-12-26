@@ -91,7 +91,7 @@ Run `npm run format:check` to preview which files need formatting and
 `npm run format` to rewrite JavaScript and TypeScript. Prettier uses tabs,
 double quotes, semicolons and compact object braces. It collapses consecutive
 blank lines and joins some split declarations. See `.prettierignore` for the
-hand-formatted tests, Playwright configuration and package checker. The
+hand-formatted core files, tests, Playwright configuration and package checker. The
 scripts leave JSON and Markdown untouched.
 
 Vitest runs `tests/unit/**/*.test.ts` once in Node.js with `npm test`.
