@@ -24,3 +24,5 @@ packages/dom/src/preview.ts
 packages/dom/src/session.ts
 tests/unit/dom/controller.test.ts
 tests/unit/dom/hit-test.test.ts
+packages/vanilla/src/index.ts
+tests/unit/vanilla/attach-dnd.test.ts

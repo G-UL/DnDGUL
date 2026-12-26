@@ -250,6 +250,44 @@ In both cases the controller clears the preview and reports the outcome
 through `onEnd`. Detaching elements during a commit or receiving a later
 `dragend` cannot repeat that transaction or delete the source.
 
+## Vanilla JavaScript adapter
+
+Step 3.9 adds [`attachDnd`](../packages/vanilla/src/index.ts). Pass the
+controller options and a `lists` array describing the rendered elements.
+Use the same IDs as the model. Explicit bindings preserve the difference
+between numeric `13` and string `"13"` without parsing HTML attributes.
+
+In this example, the application's `render` function draws the board and
+returns its bindings. Each entry has `element`, `listId`, optional
+`orientation`, and an `items` array of `{element, itemId}` pairs.
+Include empty lists with `items: []`. Give each nested list its own entry
+and include only its own items.
+
+```js
+import { attachDnd } from '@dndgul/vanilla'
+
+function mountBoard(initial, model, render) {
+  let value = initial
+  const dnd = attachDnd({
+    model,
+    lists: render(value),
+    getSnapshot: () => value,
+    onCommit({ next }) {
+      value = next
+      dnd.update(render(value))
+    }
+  })
+  return dnd.dispose
+}
+```
+
+Call `update(lists)` with the complete set of bindings after each render.
+Unchanged registrations stay active. Removed or reassigned elements are
+released before replacements attach. Duplicate IDs or elements throw
+before existing bindings change. Call the returned cleanup function when
+the board unmounts. Disposal is safe to repeat and closes the adapter to
+further updates.
+
 ## Controlled React example
 
 The application owns one snapshot for all lists in a drag scope. In this sketch,
