@@ -17,7 +17,6 @@ test(
 		await expect(target.first()).toHaveText("A2");
 		await expect(page.locator("#moves")).toHaveText("1 move");
 		await expect(page.locator(".dndgul-preview")).toHaveCount(0);
-
 		await card.dragTo(page.locator('[data-item="B1"]'),
 						  {targetPosition: {x: 40,
 											y: 54}});
@@ -53,5 +52,78 @@ test(
 		await expect(page.locator("#A .id")).toHaveText("A1");
 		await expect(page.locator("#B li")).toHaveCount(9);
 		await expect(page.getByRole("status")).toHaveText("Moved A1 to List A, position 1.");
+	}
+);
+test(
+	"move Item 13 before Item 2 and edit the same item in its new column",
+	async ({page}) => {
+		await page.goto("/vanilla/");
+		await page.getByRole("link",
+							 {name: "Nested lists"}).click();
+		const item = page.getByRole("button",
+									{name: "Item 13",
+									 exact: true});
+		await item.click();
+		await item.dragTo(page.getByRole("button",
+										 {name: "Item 2",
+										  exact: true}),
+						  {targetPosition: {x: 30,
+											y: 6}});
+		await expect(page.locator("#left-1 button")).toHaveText(["Item 1",
+																"Item 13",
+																"Item 2"]);
+		await expect(page.locator("#left-3 li")).toHaveCount(0);
+		await page.getByLabel("Item number").fill("77");
+		await page.getByLabel("Item number").press("Enter");
+		await expect(page.locator("#left-1 button")).toHaveText(["Item 1",
+																"Item 77",
+																"Item 2"]);
+		await expect(page.locator('[data-item="item-13"] > button')).toHaveAttribute("aria-pressed",
+																					"true");
+		await expect(page.locator("#moves")).toHaveText("1 move");
+	}
+);
+test(
+	"move a whole container and keep both child columns",
+	async ({page}) => {
+		await page.goto("/vanilla/nested.html");
+		const container = page.getByRole("button",
+										 {name: "Container 3"});
+		await container.dragTo(page.getByRole("button",
+											  {name: "Item 4",
+											   exact: true}),
+							   {targetPosition: {x: 30,
+												 y: 8}});
+		await expect(page.locator("#A > li > button")).toHaveText(["Container 1",
+																   "Container 3",
+																   "Item 4",
+																   "Item 5",
+																   "Item 6"]);
+		await expect(page.locator("#A #left-3 button")).toHaveText("Item 13");
+		await expect(page.locator("#A #right-3 button")).toHaveText("Item 14");
+		await expect(page.locator("#right-2 li")).toHaveCount(0);
+		await expect(page.locator("#moves")).toHaveText("1 move");
+	}
+);
+test(
+	"move a selection without dragging and exclude descendant destinations",
+	async ({page}) => {
+		await page.setViewportSize({width: 360,
+									height: 800});
+		await page.goto("/vanilla/nested.html");
+		const destination = page.getByLabel("Destination");
+		await page.getByRole("button",
+							 {name: "Container 2"}).press("Enter");
+		await expect(destination.locator('option[value="left-3"]')).toHaveCount(0);
+		await expect(page.getByLabel("Item number")).toBeDisabled();
+		await destination.selectOption("A");
+		await page.getByRole("button",
+							 {name: "Move",
+							  exact: true}).press("Enter");
+		await expect(page.locator("#A #left-3 button")).toHaveText("Item 13");
+		await page.getByRole("button",
+							 {name: "Reset"}).click();
+		await expect(page.locator("#B #left-3 button")).toHaveText("Item 13");
+		await expect(page.locator("#moves")).toHaveText("0 moves");
 	}
 );

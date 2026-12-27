@@ -104,14 +104,17 @@ types while still running in Node. Core tests retain ES2022-only globals.
 Run `npm run dev` and open the local URL printed by Vite. The index links to
 `/vanilla/`, `/react/` and `/angularjs/`. In the
 [Vanilla JS demo](http://127.0.0.1:5173/vanilla/), drag A2 before B1 or
-use the arrow buttons. Reset restores both lists. The React and AngularJS
+use the arrow buttons. Reset restores both lists. In the
+[nested demo](http://127.0.0.1:5173/vanilla/nested.html), drag Item 13
+before Item 2 and change its number to 77. The selected item should update
+in Container 1, leaving its old column empty. The React and AngularJS
 pages are placeholders. Stop the server with Ctrl+C.
 
 `npm run build` runs two steps with Vite 8.4.5 and TypeScript.
 
 - `npm run build:libs` builds core, DOM and then the adapters. Each package's
   `dist/` contains the ESM entry, declarations and license notices.
-- `npm run build:examples` builds the four pages in `examples/dist/`.
+- `npm run build:examples` builds the five pages in `examples/dist/`.
   Vite resolves workspace imports to source so the examples and browser
   tests can run without a previous library build.
 

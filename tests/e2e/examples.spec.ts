@@ -21,11 +21,9 @@ for (const {name, path} of adapters)
 			await page.getByRole("link",
 								 {name,
 								  exact: true}).click();
-
 			await expect(page).toHaveURL(path);
 			await expect(page.getByRole("heading",
 										{level: 1})).toHaveText(name);
-
 			await page.getByRole("link",
 								 {name: "All examples"}).click();
 			await expect(page).toHaveURL("/");

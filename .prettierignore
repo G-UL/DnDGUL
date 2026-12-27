@@ -29,3 +29,5 @@ packages/vanilla/src/index.ts
 tests/unit/vanilla/attach-dnd.test.ts
 examples/shared/src/simple.ts
 examples/vanilla/src/main.ts
+examples/shared/src/nested.ts
+examples/vanilla/src/nested.ts

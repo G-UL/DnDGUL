@@ -44,7 +44,14 @@
 		<main class="wrap">
 			<div class="heading">
 				<div>
-					<p class="eyebrow">Simple lists</p>
+					<nav aria-label="Vanilla demos">
+						<a aria-current="page"
+						   href="./">
+							Simple lists
+						</a>
+
+						<a href="./nested.html">Nested lists</a>
+					</nav>
 					<h1>Vanilla JS</h1>
 				</div>
 
@@ -62,12 +69,18 @@
 			<div class="board">
 				<section>
 					<h2 id="title-A">List A <span id="count-A"></span></h2>
-					<ul id="A" aria-labelledby="title-A"></ul>
+
+					<ul aria-labelledby="title-A"
+						id="A">
+					</ul>
 				</section>
 
 				<section>
 					<h2 id="title-B">List B <span id="count-B"></span></h2>
-					<ul id="B" aria-labelledby="title-B"></ul>
+
+					<ul aria-labelledby="title-B"
+						id="B">
+					</ul>
 				</section>
 			</div>
 

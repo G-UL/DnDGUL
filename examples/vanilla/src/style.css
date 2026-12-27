@@ -110,12 +110,25 @@ a:hover
 }
 
 
-.eyebrow
+nav
 {
+	display: flex;
+	gap: 1rem;
+}
+
+
+nav a
+{
+	border-bottom: 2px solid transparent;
+	font-size: 0.875rem;
+	padding-bottom: 0.25rem;
+}
+
+
+nav a[aria-current]
+{
+	border-color: currentColor;
 	color: var(--accent);
-	font: 700 0.8rem monospace;
-	letter-spacing: 0.12em;
-	text-transform: uppercase;
 }
 
 

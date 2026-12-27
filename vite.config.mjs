@@ -21,6 +21,7 @@ export default defineConfig({
 			input: [
 				"index.html",
 				"vanilla/index.html",
+				"vanilla/nested.html",
 				"react/index.html",
 				"angularjs/index.html"
 			].map((page) => resolve(root, page))
