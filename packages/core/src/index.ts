@@ -85,4 +85,5 @@ export type PlanResult<List> = | {readonly ok: true; readonly next: readonly Lis
 							   | {readonly ok: false; readonly reason: RejectionReason};
 
 
-export {planDrop} from "./plan-drop.js";
+export {planDrop,
+		prepareDrop} from "./plan-drop.js";

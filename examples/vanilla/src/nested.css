@@ -1,0 +1,238 @@
+.nested .wrap
+{
+	width: min(72rem,
+			   94%);
+}
+
+
+.nested .heading
+{
+	margin-top: 1.5rem;
+}
+
+
+#editor
+{
+	align-items: center;
+	background: white;
+	border: 1px solid var(--border);
+	border-radius: 0.875rem;
+	display: grid;
+	gap: 1rem;
+	grid-template-columns: 1fr 7rem 2fr 1.5fr auto;
+	margin-top: 1.25rem;
+	padding: 1rem 1.25rem;
+}
+
+
+#selected
+{
+	color: var(--accent);
+	font-size: 1.05rem;
+}
+
+
+#editor label
+{
+	color: var(--muted);
+	font-size: 0.8rem;
+	font-weight: 600;
+	min-width: 0;
+}
+
+
+#editor input,
+#editor select,
+#editor button
+{
+	background: white;
+	border: 1px solid var(--border);
+	border-radius: 0.5rem;
+	color: var(--ink);
+	display: block;
+	font: 500 0.9375rem system-ui, sans-serif;
+	height: 2.5rem;
+	margin-top: 0.25rem;
+	padding: 0 0.625rem;
+	width: 100%;
+}
+
+
+#editor input:disabled
+{
+	background: #F3F5FA;
+}
+
+
+#editor button
+{
+	align-self: end;
+	background: var(--accent);
+	border: 0;
+	color: white;
+	font-weight: 600;
+	padding: 0 1.5rem;
+}
+
+
+#editor button:hover
+{
+	background: #3834B2;
+}
+
+
+.nested .board
+{
+	margin-top: 1.25rem;
+}
+
+
+.nested li
+{
+	display: block;
+	min-height: 0;
+	padding: 0;
+}
+
+
+.nested li + li
+{
+	margin-top: 0.5rem;
+}
+
+
+.nested li button
+{
+	color: var(--ink);
+	cursor: grab;
+	font-size: 0.9rem;
+	font-weight: 550;
+	height: auto;
+	justify-content: flex-start;
+	min-height: 2.625rem;
+	overflow-wrap: anywhere;
+	padding: 0.5rem 0.625rem;
+	text-align: left;
+	width: 100%;
+}
+
+
+.nested li button::before
+{
+	background: radial-gradient(circle,
+								#95A1B8 1.4px,
+								transparent 1.7px) 0 0 / 6px 6px;
+	content: "";
+	flex: none;
+	height: 18px;
+	margin-right: 0.5rem;
+	width: 12px;
+}
+
+
+.nested li button:hover
+{
+	background: var(--tint);
+}
+
+
+.nested li > button[aria-pressed="true"]
+{
+	background: var(--accent);
+	color: white;
+}
+
+
+.nested li button[aria-pressed="true"]::before
+{
+	filter: brightness(1.8);
+}
+
+
+.nested .container
+{
+	container-type: inline-size;
+	cursor: auto;
+}
+
+
+.nested .container > button:not([aria-pressed="true"])
+{
+	color: var(--tone);
+	font-weight: 700;
+}
+
+
+.columns
+{
+	display: grid;
+	gap: 0.5rem;
+	grid-template-columns: repeat(2,
+								  minmax(0,
+										 1fr));
+	padding: 0 0.5rem 0.5rem;
+}
+
+
+.columns ul
+{
+	background: #F3F5FA;
+	border: 1px dashed #C0C9DB;
+	border-radius: 0.625rem;
+	cursor: auto;
+	min-height: 3.5rem;
+	padding: 0.375rem;
+}
+
+
+.nested ul:empty::before
+{
+	content: "Drop here";
+	font-size: 0.85rem;
+	min-height: 2.625rem;
+}
+
+
+.columns ul:empty::before
+{
+	border: 0;
+}
+
+
+@container (max-width: 16rem)
+{
+	.columns
+	{
+		grid-template-columns: 1fr;
+	}
+}
+
+
+@media (max-width: 52rem)
+{
+	#editor
+	{
+		gap: 0.75rem;
+		grid-template-columns: 1fr 1fr;
+		padding: 0.875rem;
+	}
+
+	#editor button
+	{
+		grid-column: 1 / -1;
+	}
+}
+
+
+@media (max-width: 28rem)
+{
+	#editor label:has(#destination)
+	{
+		grid-column: 1 / -1;
+	}
+
+	#editor button
+	{
+		grid-column: auto;
+	}
+}

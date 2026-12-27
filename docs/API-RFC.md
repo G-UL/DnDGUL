@@ -11,7 +11,7 @@ must declare what it imports so its package also works outside the repository.
 
 | Workspace | Proposed package | Runtime dependencies | Public entry points |
 | --- | --- | --- | --- |
-| `packages/core` | `@dndgul/core` | None | `planDrop`, `planDelete`, model and result types |
+| `packages/core` | `@dndgul/core` | None | `prepareDrop`, `planDrop`, `planDelete`, model and result types |
 | `packages/dom` | `@dndgul/dom` | Core | `createController`, list and item registration, disposal |
 | `packages/vanilla` | `@dndgul/vanilla` | Core, DOM | `attachDnd` with update and dispose methods |
 | `packages/react` | `@dndgul/react` | Core, DOM and peer `react` | `useDnd` with list and item refs |
@@ -84,8 +84,14 @@ The planner resolves IDs against the original tree, then rebuilds affected
 paths from the bottom up. Moving a container preserves its entire subtree.
 Targeting any list inside that container returns `cycle` before replacements
 begin. Duplicate list or item IDs in a nested model are rejected as
-`invalid-selection`. The DOM layer will choose the deepest eligible target
-and pass its ID to the planner.
+`invalid-selection`.
+
+`prepareDrop(snapshot, intent, model)` runs the same structural and permission
+checks as `planDrop`. It returns either a rejection or `{ok: true, plan}`.
+Calling `plan()` builds the next snapshot and returns a `PlanResult`. Copies
+can still fail when the clone is validated. Use the prepared function only
+for that snapshot and intent. Prepare again after any change. Applications
+that need the result immediately can continue using `planDrop`.
 
 ### Copying from a toolbox
 
@@ -140,6 +146,147 @@ const rules: DropRules<Lane, Card> = {
   return `true` to allow the drop. Keep all callbacks pure.
   Rule failures and thrown rule errors return `forbidden`. The planner
   checks rules before cloning or constructing any replacement lists.
+
+## DOM controller contracts
+
+[`createController(options)`](../packages/dom/src/controller.ts) manages
+native drag sessions, previews and drop transactions.
+
+- One `ControllerOptions` object covers all lists that can exchange items.
+  Read `getSnapshot()` again at drop time to catch edits during a drag.
+  `getSelection(listId, itemId)` supplies ordered IDs from that list and
+  defaults to the dragged item alone.
+- `DndController` registers existing list and item elements by stable IDs.
+  Lists default to vertical. Each registration returns its own cleanup
+  function so adapters can detach one element without disposing the scope.
+  Items can attach before their parent list and detach independently.
+- Within one controller, each element has one binding. List IDs and item IDs
+  each have their own namespace. Duplicate bindings throw without replacing
+  the original. Release a binding before reusing its element or ID. Repeated
+  cleanup is safe even after reuse. `dispose()` releases all registrations
+  and permanently closes the controller to new registrations.
+- Registering an item sets `draggable="true"`. Cleanup restores the previous
+  attribute. At `dragstart`, the source list must be registered and the
+  selected IDs must be distinct, include the dragged item and belong to
+  that list in the current snapshot. The session captures their order and
+  the effects all selected items permit. Copy requires `cloneItem`.
+- `onStart` receives an immutable session with a controller-local ID.
+  The browser receives a fixed marker, never the application payload.
+  A cancelled start after `onStart`, an uncommitted `dragend`, source
+  detachment or disposal ends the session once with status `cancelled`.
+  Starting a drag never changes the model.
+- `onPreview` receives a proposed intent or `null` to clear the marker.
+  Only `onCommit` receives the next snapshot.
+  `onEnd` reports one outcome per started session, including cancellation
+  or the core rejection reason. Repeated cleanup must not repeat callbacks.
+
+### Cancellation and cleanup
+
+The controller watches the source document only while a drag is active.
+Escape, window blur, a hidden document or `pagehide` cancels the session.
+The browser may handle Escape itself and send only `dragend`. Both paths
+clear the preview and report one cancellation without calling `onCommit`.
+Leaving a list alone clears its preview so the drag can continue elsewhere.
+
+The controller removes temporary listeners and the pending start check
+before invoking commit or end callbacks. A failed transfer read or an error
+while clearing a preview also releases the session and propagates the error.
+List and item registrations remain available for another drag until their
+cleanup functions run or the controller is disposed.
+
+### Insertion slots
+
+For a registered list, [hit testing](../packages/dom/src/hit-test.ts) follows
+rendered DOM order, including items inside wrappers. It skips decoration,
+other lists and their descendants. Render items in model order along one
+axis, top to bottom or left to right.
+
+Compare the pointer's viewport Y coordinate (X for horizontal lists) with
+each item's current midpoint. A pointer exactly on the midpoint selects
+the slot after that item. Empty lists have slot zero. Count dragged items
+in their original positions so Core can adjust same-list moves once.
+
+### Drop preview
+
+During an active drag, `dragover` on a registered list positions a line at
+the insertion boundary. The default `.dndgul-preview` overlay is attached
+to the document body and ignores pointer events. Set the CSS variable
+`--dndgul-preview-color` on the document root to customize its color.
+The line follows the current geometry on each dragover, including when
+the pointer stays in the same slot.
+
+Supply `onPreview` to render the marker yourself. It receives an intent
+when the target, slot or effect changes, and `null` when the preview
+clears. Leaving a list clears its preview and keeps the drag active.
+Ending the drag or disposing the controller also clears the preview.
+
+When the source permits both effects, Ctrl or Alt requests copy and the
+default is move. A single permitted source effect stays fixed. Previews
+are provisional. They never clone items or build a replacement snapshot.
+
+### Nested targets
+
+Step 3.8 starts at the innermost registered list and checks its own
+insertion slot and permissions. If Core returns `forbidden`, the controller
+tries the nearest registered ancestor in the same scope, using that list's
+orientation and item positions. A cycle, missing target, stale selection or
+invalid slot stops the search. If no list qualifies, the marker clears.
+
+Nested previews call `prepareDrop`, so synchronous rules can run during
+hover. Keep them pure. Drop resolves the candidates again against one fresh
+snapshot and calls `plan()` only for the chosen list. A failed clone never
+retries on an ancestor. Each native event is handled once as it bubbles.
+
+### Drop transaction
+
+Step 3.6 handles a native `drop` only for an active local session with
+the internal transfer marker. The controller takes the selection from
+the session, recalculates the slot and effect from the drop event, and
+uses Core's prepared plan for the latest snapshot. A previous preview is optional.
+
+On success, `onCommit({intent, next})` runs once. The application applies
+the whole snapshot and owns rendering. A rejected drop skips `onCommit`.
+In both cases the controller clears the preview and reports the outcome
+through `onEnd`. Detaching elements during a commit or receiving a later
+`dragend` cannot repeat that transaction or delete the source.
+
+## Vanilla JavaScript adapter
+
+Step 3.9 adds [`attachDnd`](../packages/vanilla/src/index.ts). Pass the
+controller options and a `lists` array describing the rendered elements.
+Use the same IDs as the model. Explicit bindings preserve the difference
+between numeric `13` and string `"13"` without parsing HTML attributes.
+
+In this example, the application's `render` function draws the board and
+returns its bindings. Each entry has `element`, `listId`, optional
+`orientation`, and an `items` array of `{element, itemId}` pairs.
+Include empty lists with `items: []`. Give each nested list its own entry
+and include only its own items.
+
+```js
+import { attachDnd } from '@dndgul/vanilla'
+
+function mountBoard(initial, model, render) {
+  let value = initial
+  const dnd = attachDnd({
+    model,
+    lists: render(value),
+    getSnapshot: () => value,
+    onCommit({ next }) {
+      value = next
+      dnd.update(render(value))
+    }
+  })
+  return dnd.dispose
+}
+```
+
+Call `update(lists)` with the complete set of bindings after each render.
+Unchanged registrations stay active. Removed or reassigned elements are
+released before replacements attach. Duplicate IDs or elements throw
+before existing bindings change. Call the returned cleanup function when
+the board unmounts. Disposal is safe to repeat and closes the adapter to
+further updates.
 
 ## Controlled React example
 

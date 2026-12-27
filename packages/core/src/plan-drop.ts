@@ -3,7 +3,8 @@ import type {DndModel,
 			 DropIntent,
 			 DropRules,
 			 Id,
-			 PlanResult} from "./index.js";
+			 PlanResult,
+			 RejectionReason} from "./index.js";
 
 
 interface LocatedList<List>
@@ -262,12 +263,13 @@ copySelection<List, Item>(
 }
 
 
-/** Plan one atomic move or copy from a single source list. */
-export function planDrop<List, Item>(
+/** Check eligibility without cloning items or rebuilding lists. */
+export function prepareDrop<List, Item>(
 	snapshot: readonly List[],
 	intent: DropIntent,
 	model: DndModel<List, Item>
-): PlanResult<List>
+): | {readonly ok: true; readonly plan: () => PlanResult<List>}
+   | {readonly ok: false; readonly reason: RejectionReason}
 {
 	const {sourceListId, targetListId, itemIds, slot, effect} = intent;
 	const selected = new Set(itemIds);
@@ -374,45 +376,67 @@ export function planDrop<List, Item>(
 	if (permissions === false) return {ok: false,
 									   reason: "forbidden"};
 
-	const inserted = effect === "copy" ?
-					 copySelection(selection,
-								   model,
-								   index.itemIds,
-								   new Set(lists.keys()),
-								   permissions?.allowedTypes) :
-					 selection;
-	if (typeof inserted === "string") return {ok: false,
-											  reason: inserted};
+	const plan = (): PlanResult<List> => {
+		const inserted = effect === "copy" ?
+						 copySelection(selection,
+									   model,
+									   new Set(index.itemIds),
+									   new Set(lists.keys()),
+									   permissions?.allowedTypes) :
+						 selection;
+		if (typeof inserted === "string") return {ok: false,
+												  reason: inserted};
 
-	// Only selected items removed before the original boundary shift the slot.
-	const reorder = sameList &&
-					effect === "move";
-	const base = reorder ?
-				 remaining :
-				 targetItems;
-	const to = reorder ?
-			   slot - beforeSlot :
-			   slot;
-	const destination = base.slice(0,
-								   to).concat(inserted,
-											  base.slice(to));
-	if (reorder &&
-		destination.every((item, i) => Object.is(item,
-												 items[i])))
-	{
+		// Only selected items removed before the original boundary shift the slot.
+		const reorder = sameList &&
+						effect === "move";
+		const base = reorder ?
+					 remaining :
+					 targetItems;
+		const to = reorder ?
+				   slot - beforeSlot :
+				   slot;
+		const destination = base.slice(0,
+									   to).concat(inserted,
+												  base.slice(to));
+		if (reorder &&
+			destination.every((item, i) => Object.is(item,
+													 items[i])))
+		{
+			return {ok: true,
+					next: snapshot};
+		}
+
+		const changes = new Map([[target,
+								  destination]]);
+		if (!sameList &&
+			effect === "move") changes.set(source,
+										   remaining);
+
 		return {ok: true,
-				next: snapshot};
-	}
-
-	const changes = new Map([[target,
-							  destination]]);
-	if (!sameList &&
-		effect === "move") changes.set(source,
-									   remaining);
+				next: rebuild(snapshot,
+							  model,
+							  lists,
+							  changes)};
+	};
 
 	return {ok: true,
-			next: rebuild(snapshot,
-						  model,
-						  lists,
-						  changes)};
+			plan};
+}
+
+
+/** Plan one atomic move or copy from a single source list. */
+export function planDrop<List, Item>(
+	snapshot: readonly List[],
+	intent: DropIntent,
+	model: DndModel<List, Item>
+): PlanResult<List>
+{
+	const prepared = prepareDrop(snapshot,
+								 intent,
+								 model);
+
+	return prepared.ok ?
+		   prepared.plan() :
+		   prepared;
 }
