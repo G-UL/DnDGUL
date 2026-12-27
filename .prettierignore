@@ -5,6 +5,7 @@
 
 # Preserve hand-formatted declarations, alignment and spacing.
 tests/types/*.ts
+tests/types/react.tsx
 tests/unit/batch.test.ts
 tests/unit/copy.test.ts
 tests/unit/environment.test.ts
@@ -26,6 +27,7 @@ packages/dom/src/session.ts
 tests/unit/dom/controller.test.ts
 tests/unit/dom/hit-test.test.ts
 packages/vanilla/src/index.ts
+packages/react/src/index.ts
 tests/unit/vanilla/attach-dnd.test.ts
 examples/shared/src/simple.ts
 examples/vanilla/src/main.ts

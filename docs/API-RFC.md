@@ -288,23 +288,71 @@ before existing bindings change. Call the returned cleanup function when
 the board unmounts. Disposal is safe to repeat and closes the adapter to
 further updates.
 
-## Controlled React example
+## React installation and controlled data
 
-The application owns one snapshot for all lists in a drag scope. In this sketch,
-`model` supplies accessors for list IDs, ordered items, item IDs and child lists,
-plus an immutable list replacement function. Both lists use the same controller.
+Step 4.1 provides the [React types](../packages/react/src/index.ts)
+`UseDndOptions<List, Item>` and `DndBindings`. The runtime hook is still
+planned. All DnDGUL packages are private workspaces at version `0.0.0`.
+The public npm installation command is reserved for a future release.
+
+### Local installation
+
+Inside this repository, run `npm ci` once at the root. The demo declares
+React and React DOM 19.3.1. The adapter uses React as a peer (`^19.3.1`)
+so it shares the application's React instance. React DOM belongs to the
+application. The TypeScript demo also uses `@types/react@19.3.4` and
+`@types/react-dom@19.3.0`.
+
+To test the declarations in a separate React project, build and pack
+the three workspaces from the DnDGUL root. Use an empty directory for
+the archives.
+
+```sh
+npm run build:libs
+mkdir -p ../dndgul-packs
+npm pack -w packages/core -w packages/dom -w packages/react --pack-destination ../dndgul-packs
+```
+
+From a sibling React project with compatible React dependencies, install
+all three archives together so npm can resolve the local dependencies.
+
+```sh
+npm install ../dndgul-packs/dndgul-core-0.0.0.tgz ../dndgul-packs/dndgul-dom-0.0.0.tgz ../dndgul-packs/dndgul-react-0.0.0.tgz
+```
+
+### Proposed hook usage
+
+The application owns one snapshot for all lists. Field names are flexible.
+Here each lane has a unique name and a list of cards. Each card has a
+numeric key that stays unique across the board even when it moves.
+The following sketch requires the upcoming `useDnd` implementation.
 
 ```tsx
-import { useDnd } from '@dndgul/react'
+import { useState } from 'react'
+import { useDnd, type UseDndOptions } from '@dndgul/react'
 
-function Board({ lists, model, onChange }: BoardProps) {
-  const dnd = useDnd({ value: lists, model, onCommit: ({ next }) => onChange(next) })
+type Card = { key: number, title: string }
+type Lane = { name: string, cards: readonly Card[] }
 
-  return lists.map(list => (
-    <ul key={list.id} ref={dnd.listRef(list.id)}>
-      {list.items.map(item => (
-        <li key={item.id} ref={dnd.itemRef(list.id, item.id)}>
-          {item.label}
+const model: UseDndOptions<Lane, Card>['model'] = {
+  getListId: lane => lane.name,
+  getItems: lane => lane.cards,
+  getItemId: card => card.key,
+  withItems: (lane, cards) => ({ ...lane, cards })
+}
+
+function Board() {
+  const [value, setValue] = useState<readonly Lane[]>([
+    { name: 'A', cards: [{ key: 13, title: 'Review typography' }] },
+    { name: 'B', cards: [] }
+  ])
+  const dnd = useDnd({ value, model, onCommit: ({ next }) => setValue(next) })
+
+  return value.map(lane => (
+    <ul key={lane.name} ref={dnd.listRef(lane.name)} style={{ minHeight: 64 }}>
+      {lane.cards.map(card => (
+        <li key={card.key} ref={dnd.itemRef(lane.name, card.key)}>
+          {card.title}
         </li>
       ))}
     </ul>
