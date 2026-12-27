@@ -129,8 +129,13 @@ npm run test:e2e
 
 Playwright builds the examples and starts a temporary Vite preview on
 `127.0.0.1:4173`. Keep that port free. Each browser checks navigation from
-the index to each adapter page and back, plus Vanilla moves, reset and
-keyboard controls on a narrow screen. Import `test` and `expect` from
+the index to each adapter page and back. The [Vanilla suite](../tests/e2e/vanilla.spec.ts)
+covers first and last positions, cross-list moves, empty columns, reset,
+keyboard controls, moving containers and editing a moved item. It also checks
+that Escape, releasing outside the lists and dropping a container into its
+own descendant leave the board unchanged and remove the preview.
+
+Import `test` and `expect` from
 `./fixtures` in `tests/e2e/` so Firefox on macOS uses an isolated temporary
 home during the run. See [Playwright issue 42768](https://github.com/microsoft/playwright/issues/42768).
 
