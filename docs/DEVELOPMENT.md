@@ -102,14 +102,18 @@ so Node types stay out of the library workspaces. Unit tests in
 types while still running in Node. Core tests retain ES2022-only globals.
 
 Run `npm run dev` and open the local URL printed by Vite. The index links to
-`/vanilla/`, `/react/` and `/angularjs/`. These are static placeholders for
-the three adapters. Stop the server with Ctrl+C.
+`/vanilla/`, `/react/` and `/angularjs/`. In the
+[Vanilla JS demo](http://127.0.0.1:5173/vanilla/), drag A2 before B1 or
+use the arrow buttons. Reset restores both lists. The React and AngularJS
+pages are placeholders. Stop the server with Ctrl+C.
 
 `npm run build` runs two steps with Vite 8.4.5 and TypeScript.
 
 - `npm run build:libs` builds core, DOM and then the adapters. Each package's
   `dist/` contains the ESM entry, declarations and license notices.
 - `npm run build:examples` builds the four pages in `examples/dist/`.
+  Vite resolves workspace imports to source so the examples and browser
+  tests can run without a previous library build.
 
 ## Native browser tests
 
@@ -122,7 +126,8 @@ npm run test:e2e
 
 Playwright builds the examples and starts a temporary Vite preview on
 `127.0.0.1:4173`. Keep that port free. Each browser checks navigation from
-the index to each adapter page and back. Import `test` and `expect` from
+the index to each adapter page and back, plus Vanilla moves, reset and
+keyboard controls on a narrow screen. Import `test` and `expect` from
 `./fixtures` in `tests/e2e/` so Firefox on macOS uses an isolated temporary
 home during the run. See [Playwright issue 42768](https://github.com/microsoft/playwright/issues/42768).
 
