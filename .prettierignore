@@ -28,6 +28,8 @@ tests/unit/dom/controller.test.ts
 tests/unit/dom/hit-test.test.ts
 packages/vanilla/src/index.ts
 packages/react/src/index.ts
+packages/react/src/use-dnd.ts
+tests/unit/react/use-dnd.test.ts
 tests/unit/vanilla/attach-dnd.test.ts
 examples/shared/src/simple.ts
 examples/vanilla/src/main.ts

@@ -18,3 +18,6 @@ export interface DndBindings
 	readonly itemRef: (listId: Id,
 					   itemId: Id) => RefCallback<HTMLElement>;
 }
+
+
+export {useDnd} from "./use-dnd.js";

@@ -1,18 +1,12 @@
 import {useState} from "react";
-import type {DndBindings,
-			 UseDndOptions} from "../../packages/react/src/index";
+import {useDnd,
+		type UseDndOptions} from "../../packages/react/src/index";
 
 
 type Card = {readonly key: number,
 			 readonly title: string};
 type Lane = {readonly name: string,
 			 readonly cards: readonly Card[]};
-
-
-// Compile the proposed hook signature without exporting a runtime stub.
-declare function useDnd<List, Item>(
-	options: UseDndOptions<List, Item>
-): DndBindings;
 
 
 const model: UseDndOptions<Lane, Card>["model"] = {

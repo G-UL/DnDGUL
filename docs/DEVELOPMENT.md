@@ -98,8 +98,9 @@ Vitest runs `tests/unit/**/*.test.ts` once in Node.js with `npm test`.
 The first smoke test verifies that browser globals are absent. The root
 type check also checks the Vitest configuration and unit tests separately
 so Node types stay out of the library workspaces. Unit tests in
-`tests/unit/dom/` and `tests/unit/vanilla/` use the browser test TypeScript configuration for DOM
-types while still running in Node. Core tests retain ES2022-only globals.
+`tests/unit/dom/`, `tests/unit/vanilla/` and `tests/unit/react/` use the browser
+test TypeScript configuration for DOM types while still running in Node.
+Core tests retain ES2022-only globals.
 
 Run `npm run dev` and open the local URL printed by Vite. The index links to
 `/vanilla/`, `/react/` and `/angularjs/`. In the

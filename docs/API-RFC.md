@@ -290,9 +290,9 @@ further updates.
 
 ## React installation and controlled data
 
-Step 4.1 provides the [React types](../packages/react/src/index.ts)
-`UseDndOptions<List, Item>` and `DndBindings`. The runtime hook is still
-planned. All DnDGUL packages are private workspaces at version `0.0.0`.
+Step 4.2 exports [`useDnd`](../packages/react/src/use-dnd.ts) and the
+types `UseDndOptions<List, Item>` and `DndBindings` from `@dndgul/react`.
+All DnDGUL packages are private workspaces at version `0.0.0`.
 The public npm installation command is reserved for a future release.
 
 ### Local installation
@@ -303,7 +303,7 @@ so it shares the application's React instance. React DOM belongs to the
 application. The TypeScript demo also uses `@types/react@19.3.4` and
 `@types/react-dom@19.3.0`.
 
-To test the declarations in a separate React project, build and pack
+To try the hook in a separate React project, build and pack
 the three workspaces from the DnDGUL root. Use an empty directory for
 the archives.
 
@@ -320,12 +320,12 @@ all three archives together so npm can resolve the local dependencies.
 npm install ../dndgul-packs/dndgul-core-0.0.0.tgz ../dndgul-packs/dndgul-dom-0.0.0.tgz ../dndgul-packs/dndgul-react-0.0.0.tgz
 ```
 
-### Proposed hook usage
+### Controlled hook usage
 
 The application owns one snapshot for all lists. Field names are flexible.
 Here each lane has a unique name and a list of cards. Each card has a
 numeric key that stays unique across the board even when it moves.
-The following sketch requires the upcoming `useDnd` implementation.
+Give empty lists a minimum height so they remain reachable as drop targets.
 
 ```tsx
 import { useState } from 'react'
@@ -360,8 +360,14 @@ function Board() {
 }
 ```
 
-Refs register existing elements and release them on detach. React owns the
-children. Render the preview through an overlay or a React-rendered marker.
+Use one hook for all lists that exchange items. Refs register existing
+elements on attachment and release them on detach. The last detached ref
+disposes the controller. React owns the children. Each drop reads the latest
+committed `value` and passes the next snapshot to `onCommit`.
+
+Omit `onPreview` to use the default overlay. Supply it to render your own
+marker. Switching between those modes replaces the bindings and cancels
+an active drag. Updating the callback alone preserves the bindings.
 Keep the selected ID in application state and resolve it against the latest
 snapshot so editing a moved item updates its new location.
 
