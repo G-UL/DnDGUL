@@ -290,75 +290,10 @@ further updates.
 
 ## React installation and controlled data
 
-Step 4.2 exports [`useDnd`](../packages/react/src/use-dnd.ts) and the
+The adapter exports [`useDnd`](../packages/react/src/use-dnd.ts) and the
 types `UseDndOptions<List, Item>` and `DndBindings` from `@dndgul/react`.
-All DnDGUL packages are private workspaces at version `0.0.0`.
-The public npm installation command is reserved for a future release.
-
-### Local installation
-
-Inside this repository, run `npm ci` once at the root. The demo declares
-React and React DOM 19.3.1. The adapter uses React as a peer (`^19.3.1`)
-so it shares the application's React instance. React DOM belongs to the
-application. The TypeScript demo also uses `@types/react@19.3.4` and
-`@types/react-dom@19.3.0`.
-
-To try the hook in a separate React project, build and pack
-the three workspaces from the DnDGUL root. Use an empty directory for
-the archives.
-
-```sh
-npm run build:libs
-mkdir -p ../dndgul-packs
-npm pack -w packages/core -w packages/dom -w packages/react --pack-destination ../dndgul-packs
-```
-
-From a sibling React project with compatible React dependencies, install
-all three archives together so npm can resolve the local dependencies.
-
-```sh
-npm install ../dndgul-packs/dndgul-core-0.0.0.tgz ../dndgul-packs/dndgul-dom-0.0.0.tgz ../dndgul-packs/dndgul-react-0.0.0.tgz
-```
-
-### Controlled hook usage
-
-The application owns one snapshot for all lists. Field names are flexible.
-Here each lane has a unique name and a list of cards. Each card has a
-numeric key that stays unique across the board even when it moves.
-Give empty lists a minimum height so they remain reachable as drop targets.
-
-```tsx
-import { useState } from 'react'
-import { useDnd, type UseDndOptions } from '@dndgul/react'
-
-type Card = { key: number, title: string }
-type Lane = { name: string, cards: readonly Card[] }
-
-const model: UseDndOptions<Lane, Card>['model'] = {
-  getListId: lane => lane.name,
-  getItems: lane => lane.cards,
-  getItemId: card => card.key,
-  withItems: (lane, cards) => ({ ...lane, cards })
-}
-
-function Board() {
-  const [value, setValue] = useState<readonly Lane[]>([
-    { name: 'A', cards: [{ key: 13, title: 'Review typography' }] },
-    { name: 'B', cards: [] }
-  ])
-  const dnd = useDnd({ value, model, onCommit: ({ next }) => setValue(next) })
-
-  return value.map(lane => (
-    <ul key={lane.name} ref={dnd.listRef(lane.name)} style={{ minHeight: 64 }}>
-      {lane.cards.map(card => (
-        <li key={card.key} ref={dnd.itemRef(lane.name, card.key)}>
-          {card.title}
-        </li>
-      ))}
-    </ul>
-  ))
-}
-```
+See the [React guide](REACT.md) for local installation, the controlled
+data structure, a complete component and website integration.
 
 Use one hook for all lists that exchange items. Refs register existing
 elements on attachment and release them on detach. Mounted refs stay stable

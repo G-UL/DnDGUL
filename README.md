@@ -14,6 +14,12 @@ Search either side by ID or title, then drag any checked card to move
 the visible checked cards in its list together.
 The AngularJS page is still a placeholder.
 
+## Use React on your website
+
+Follow the [React guide](docs/REACT.md) to install local npm archives,
+connect your own data or embed the built live demos. The packages are
+private until release.
+
 ## Quick start
 
 From the repository root, start the Docker development service.
