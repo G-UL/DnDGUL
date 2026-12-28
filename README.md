@@ -5,7 +5,8 @@ Core supports moving or copying ordered selections of items and containers throu
 [`planDrop`](docs/API-RFC.md). Try reordering cards and moving them between
 lists in the [React demo](http://127.0.0.1:5173/react/) or the
 [Vanilla JS demo](http://127.0.0.1:5173/vanilla/) after starting Vite.
-The [nested demo](http://127.0.0.1:5173/vanilla/nested.html) lets you move
+The nested demos for [React](http://127.0.0.1:5173/react/nested.html) and
+[Vanilla JS](http://127.0.0.1:5173/vanilla/nested.html) let you move
 whole containers and edit items after moving them.
 The AngularJS page is still a placeholder.
 

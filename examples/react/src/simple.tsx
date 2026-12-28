@@ -1,3 +1,4 @@
+import {Heading} from "./heading";
 import {planDrop,
 		type DropIntent} from "@dndgul/core";
 import {useDnd} from "@dndgul/react";
@@ -154,27 +155,8 @@ export function SimpleLists()
 
 	return (
 		<>
-			<div className="heading">
-				<div>
-					<nav aria-label="React demos">
-						<a aria-current="page"
-						   href="./">
-							Simple lists
-						</a>
-					</nav>
-					<h1>React</h1>
-				</div>
-
-				<button id="reset"
-						onClick={reset}
-						type="button">
-					<svg aria-hidden="true"
-						 viewBox="0 0 24 24">
-						<path d="M4 4v6h6M4 10a8 8 0 1 1 1 7" />
-					</svg>
-					Reset
-				</button>
-			</div>
+			<Heading current="simple"
+					 reset={reset} />
 
 			<p>Drag a card to reorder it or move it between lists. You can also use the arrow buttons.</p>
 
