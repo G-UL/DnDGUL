@@ -1,4 +1,4 @@
-type Props = {current: "simple" | "nested",
+type Props = {current: "simple" | "nested" | "transfer",
 			  reset: () => void};
 
 
@@ -16,6 +16,11 @@ export function Heading({current, reset}: Props)
 					<a aria-current={current === "nested" ? "page" : undefined}
 					   href="./nested.html">
 						Nested lists
+					</a>
+
+					<a aria-current={current === "transfer" ? "page" : undefined}
+					   href="./transfer.html">
+						Transfer lists
 					</a>
 				</nav>
 				<h1>React</h1>

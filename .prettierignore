@@ -18,6 +18,7 @@ tests/e2e/react.spec.ts
 tests/e2e/examples.spec.ts
 tests/e2e/simple.spec.ts
 tests/e2e/nested.spec.ts
+tests/e2e/transfer.spec.ts
 tests/e2e/fixtures.ts
 tools/check-pack.mjs
 packages/core/src/index.ts
@@ -40,6 +41,7 @@ examples/react/src/main.tsx
 examples/react/src/simple.tsx
 examples/react/src/heading.tsx
 examples/react/src/nested.tsx
+examples/react/src/transfer.tsx
 examples/shared/src/simple.ts
 examples/vanilla/src/main.ts
 examples/shared/src/nested.ts

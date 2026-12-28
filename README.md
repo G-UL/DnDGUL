@@ -8,6 +8,8 @@ lists in the [React demo](http://127.0.0.1:5173/react/) or the
 The nested demos for [React](http://127.0.0.1:5173/react/nested.html) and
 [Vanilla JS](http://127.0.0.1:5173/vanilla/nested.html) let you move
 whole containers and edit items after moving them.
+The [React transfer demo](http://127.0.0.1:5173/react/transfer.html) moves
+one card or a whole list between Available and Selected.
 The AngularJS page is still a placeholder.
 
 ## Quick start

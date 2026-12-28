@@ -25,6 +25,7 @@ export default defineConfig({
 				"vanilla/nested.html",
 				"react/index.html",
 				"react/nested.html",
+				"react/transfer.html",
 				"angularjs/index.html"
 			].map((page) => resolve(root, page))
 		}

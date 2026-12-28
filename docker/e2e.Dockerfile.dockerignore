@@ -11,6 +11,7 @@
 !examples/*/index.html
 !examples/vanilla/nested.html
 !examples/react/nested.html
+!examples/react/transfer.html
 !examples/*/package.json
 !examples/*/tsconfig*.json
 !examples/*/src/**
