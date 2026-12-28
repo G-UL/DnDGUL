@@ -12,6 +12,7 @@ test.beforeAll(
 	async () => {
 		const result = await build({
 			configFile: false,
+			define: {"process.env.NODE_ENV": JSON.stringify("development")},
 			logLevel: "error",
 			resolve: {
 				alias: {"@dndgul/core": resolve("packages/core/src/index.ts"),
@@ -55,5 +56,44 @@ test(
 		await expect(page.locator("output")).toHaveText("forbidden locked");
 		await expect(page.locator("#A li")).toHaveText(["Edited"]);
 		await expect(page.locator("#B li")).toHaveCount(0);
+	}
+);
+test(
+	"StrictMode cancels one active drag on remount and the new board commits once",
+	async ({page}) => {
+		const remount = page.getByRole("button",
+									   {name: "Remount"});
+		await expect(remount).toHaveAttribute("data-attachments",
+											  "2");
+		const source = page.locator("#A li");
+		const target = page.locator("#B");
+		const marker = page.locator(".dndgul-preview");
+		const events = page.locator("output");
+		const previous = await source.elementHandle();
+		await source.hover();
+		const box = await target.boundingBox();
+		if (!box) throw new Error("List B is not visible");
+
+		const x = box.x + box.width / 2;
+		const y = box.y + box.height / 2;
+		await page.mouse.down();
+		await page.mouse.move(x,
+							  y,
+							  {steps: 12});
+		await page.mouse.move(x + 1,
+							  y);
+		await expect(marker).toBeVisible();
+
+		// Trigger React's unmount while the mouse is still held over list B.
+		await remount.dispatchEvent("click");
+		await expect(events).toHaveText("cancelled open");
+		await expect(marker).toHaveCount(0);
+		expect(await previous.getAttribute("draggable")).toBeNull();
+		await page.mouse.up();
+		await expect(source).toHaveText("Original");
+		await source.dragTo(target);
+		await expect(events).toHaveText("cancelled open, commit Edited, committed open");
+		await expect(page.locator("#B li")).toHaveText(["Edited"]);
+		await expect(marker).toHaveCount(0);
 	}
 );

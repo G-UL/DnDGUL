@@ -1,4 +1,5 @@
-import {useState} from "react";
+import {StrictMode,
+		useState} from "react";
 import {createRoot} from "react-dom/client";
 import {useDnd} from "../../packages/react/src/index";
 
@@ -10,7 +11,7 @@ type Lane = {name: string,
 
 
 function
-Board()
+Board({record}: {record: (event: string) => void})
 {
 	const [value, setValue] = useState<readonly Lane[]>([
 		{name: "A",
@@ -19,7 +20,6 @@ Board()
 		{name: "B",
 		 cards: []}
 	]);
-	const [events, setEvents] = useState<readonly string[]>([]);
 	const [lockOnStart, setLockOnStart] = useState(false);
 	const [locked, setLocked] = useState(false);
 	const title = value[0]?.cards[0]?.title;
@@ -44,16 +44,14 @@ Board()
 			setLocked(lockOnStart);
 		},
 		onCommit: ({next}) => {
-			setEvents(previous => [...previous,
-								   `commit ${title}`]);
+			record(`commit ${title}`);
 			setValue(next);
 		},
 		onEnd: (_, outcome) => {
 			const result = outcome.status === "rejected" ?
 						   outcome.reason :
 						   outcome.status;
-			setEvents(previous => [...previous,
-								   `${result} ${locked ? "locked" : "open"}`]);
+			record(`${result} ${locked ? "locked" : "open"}`);
 		}
 	});
 
@@ -85,10 +83,45 @@ Board()
 					</ul>
 				)
 			)}
+		</>
+	);
+}
+
+
+// A stable ref confirms that the development build replayed the initial attachment.
+function
+countAttachments(element: HTMLButtonElement | null)
+{
+	if (!element) return ;
+
+	element.dataset.attachments = String(Number(element.dataset.attachments ?? 0) + 1);
+}
+
+
+function
+Harness()
+{
+	const [generation, setGeneration] = useState(0);
+	const [events, setEvents] = useState<readonly string[]>([]);
+	const record = (event: string) => setEvents(previous => [...previous,
+															event]);
+
+	return (
+		<>
+			<button onClick={() => setGeneration(previous => previous + 1)}
+					ref={countAttachments}>
+				Remount
+			</button>
+			<Board key={generation}
+				   record={record} />
 			<output>{events.join(", ")}</output>
 		</>
 	);
 }
 
 
-createRoot(document.body).render(<Board/>);
+createRoot(document.body).render(
+	<StrictMode>
+		<Harness />
+	</StrictMode>
+);
