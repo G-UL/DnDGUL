@@ -367,6 +367,10 @@ stay the same. If you wrap a ref, return its cleanup function or forward
 `null` when React detaches the element. The last detached ref
 disposes the controller. React owns the children. Each drop reads the latest
 committed `value` and passes the next snapshot to `onCommit`.
+If a card changes during a drag, the move preserves the edit. If the latest
+model forbids the drop, `onEnd` reports the rejection and `onCommit` is
+skipped. Callbacks use the latest committed render, so inline handlers
+can read current application state.
 
 Omit `onPreview` to use the default overlay. Supply it to render your own
 marker. Switching between those modes replaces the bindings and cancels

@@ -3,6 +3,7 @@
 	"compilerOptions":
 	{
 		"types": ["node"],
+		"jsx": "react-jsx",
 		"paths": {"@dndgul/core": ["./packages/core/src/index.ts"],
 				  "@dndgul/dom": ["./packages/dom/src/index.ts"]}
 	},
@@ -10,5 +11,6 @@
 				"tests/unit/dom/**/*.ts",
 				"tests/unit/react/**/*.ts",
 				"tests/unit/vanilla/**/*.ts",
-				"tests/e2e/**/*.ts"]
+				"tests/e2e/**/*.ts",
+				"tests/e2e/**/*.tsx"]
 }
