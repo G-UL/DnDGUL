@@ -34,7 +34,29 @@
 }
 
 
-.transfers input
+.transfers input[type="search"]
+{
+	background: white;
+	border: 1px solid var(--border);
+	border-radius: 0.625rem;
+	color: var(--ink);
+	font: inherit;
+	font-size: 0.9375rem;
+	height: 2.625rem;
+	margin-bottom: 0.875rem;
+	min-width: 0;
+	padding: 0 0.75rem;
+	width: 100%;
+}
+
+
+.transfers .filtered:empty::before
+{
+	content: "No matching cards";
+}
+
+
+.transfers input[type="checkbox"]
 {
 	accent-color: var(--tone);
 	cursor: pointer;
@@ -67,8 +89,15 @@
 	font-size: 0.875rem;
 	font-weight: 600;
 	gap: 0.5rem;
-	height: 2.75rem;
+	min-height: 2.75rem;
+	padding: 0.5rem;
 	width: 9rem;
+}
+
+
+.bulk svg
+{
+	flex: none;
 }
 
 

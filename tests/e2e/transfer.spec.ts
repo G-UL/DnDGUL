@@ -178,3 +178,100 @@ test(
 		await expect(page.locator("#moves")).toHaveText("0 moves");
 	}
 );
+test(
+	"independent searches limit checked transfers and preserve hidden checks",
+	async ({page}) => {
+		await page.goto("/react/transfer.html");
+		const left = page.getByRole("searchbox",
+									{name: "Search Available"});
+		const right = page.getByRole("searchbox",
+									 {name: "Search Selected"});
+		const first = page.locator('[data-item="A1"] input');
+		await first.check();
+		await page.locator('[data-item="A2"] input').check();
+		await left.fill("  PALETTE ");
+		await right.fill("b3");
+		await expect(page.locator("#A .id")).toHaveText(["A2"]);
+		await expect(page.locator("#B .id")).toHaveText(["B3"]);
+		await expect(page.locator("#title-A span")).toHaveText("1 of 5");
+		await page.getByRole("button",
+							 {name: "Add (1)"}).press("Enter");
+		await expect(right).toBeFocused();
+		await expect(page.getByRole("status")).toContainText("hidden");
+		await expect(page.locator("#A li")).toHaveCount(0);
+		await expect(page.getByRole("button",
+									{name: "Add All Matches (0)"})).toBeDisabled();
+		await left.clear();
+		await expect(first).toBeChecked();
+		await expect(page.locator("#B .id")).toHaveText(["B3"]);
+		await right.clear();
+		await expect(page.locator("#B .id")).toHaveText([...selected,
+														 "A2"]);
+		await expect(page.locator("#moves")).toHaveText("1 move");
+	}
+);
+test(
+	"filtered bulk actions move only matches in order and reset clears both searches",
+	async ({page}) => {
+		await page.setViewportSize({width: 360,
+									height: 800});
+		await page.goto("/react/transfer.html");
+		const left = page.locator("#search-A");
+		const right = page.locator("#search-B");
+		await left.fill("p");
+		await right.fill("A");
+		await page.getByRole("button",
+							 {name: "Add All Matches (3)"}).click();
+		await expect(page.locator("#A li")).toHaveCount(0);
+		await right.fill("palette");
+		await page.getByRole("button",
+							 {name: "Remove All Matches (1)"}).click();
+		await expect(page.locator("#A .id")).toHaveText(["A2"]);
+		await right.clear();
+		await expect(page.locator("#B .id")).toHaveText([...selected,
+														 "A3",
+														 "A5"]);
+		await right.fill("missing");
+		await expect(page.getByRole("button",
+									{name: "Remove All Matches (0)"})).toBeDisabled();
+		await expect(page.locator("#moves")).toHaveText("2 moves");
+		await page.getByRole("button",
+							 {name: "Reset"}).click();
+		await expect(left).toHaveValue("");
+		await expect(right).toHaveValue("");
+		await expect(page.locator("#A .id")).toHaveText(available);
+		await expect(page.locator("#B .id")).toHaveText(selected);
+	}
+);
+test(
+	"filtered drops use visible neighbors without losing hidden cards",
+	async ({page}) => {
+		await page.goto("/react/transfer.html");
+		const left = page.locator("#search-A");
+		const right = page.locator("#search-B");
+		await left.fill("p");
+		await right.fill("B3");
+		await page.locator('[data-item="A5"]').dragTo(page.locator('[data-item="A2"]'),
+													  {targetPosition: {x: 40,
+																		y: 10}});
+		await expect(page.locator("#A .id")).toHaveText(["A5",
+														 "A2",
+														 "A3"]);
+		await page.locator('[data-item="A2"]').dragTo(page.locator('[data-item="B3"]'),
+													  {targetPosition: {x: 40,
+																		y: 10}});
+		await left.clear();
+		await right.clear();
+		await expect(page.locator("#A .id")).toHaveText(["A1",
+														 "A5",
+														 "A3",
+														 "A4"]);
+		await expect(page.locator("#B .id")).toHaveText(["B1",
+														 "B2",
+														 "A2",
+														 "B3",
+														 "B4",
+														 "B5"]);
+		await expect(page.locator("#moves")).toHaveText("2 moves");
+	}
+);

@@ -15,14 +15,37 @@ const labels = {A: "Available",
 				B: "Selected"};
 
 
+const emptySearch = {A: "",
+					 B: ""};
+
+
+function
+matches(card: Card,
+		query: string)
+{
+	const text = query.trim().toLowerCase();
+
+	return card.id.toLowerCase().includes(text) ||
+		   card.title.toLowerCase().includes(text);
+}
+
+
 export function TransferLists()
 {
 	const [lists, setLists] = useState(initialLists);
 	const [checked, setChecked] = useState<ReadonlySet<string>>(new Set());
+	const [search, setSearch] = useState(emptySearch);
 	const [moves, setMoves] = useState(0);
 	const [status, setStatus] = useState("Ready to transfer");
-	const available = lists.find(list => list.id === "A")!;
-	const selected = lists.find(list => list.id === "B")!;
+	const visible = lists.map(
+		list => search[list.id].trim() ?
+				simpleModel.withItems(list,
+									  list.items.filter(card => matches(card,
+																		search[list.id]))) :
+				list
+	);
+	const available = visible.find(list => list.id === "A")!;
+	const selected = visible.find(list => list.id === "B")!;
 	// Filter in list order, even when cards were checked in a different order.
 	const toAdd = available.items.filter(card => checked.has(card.id));
 	const toRemove = selected.items.filter(card => checked.has(card.id));
@@ -86,14 +109,49 @@ export function TransferLists()
 
 		setLists(next);
 		setMoves(previous => previous + 1);
-		setStatus(`Moved ${subject} to ${labels[target.id]}.`);
+		const moved = new Set(intent.itemIds);
+		const hidden = search[target.id].trim() &&
+					   target.items.some(card => moved.has(card.id) &&
+												 !matches(card,
+														  search[target.id]));
+		const message = `Moved ${subject} to ${labels[target.id]}.`;
+		setStatus(hidden ?
+				  `${message} Some moved cards were hidden by the destination search.` :
+				  message);
 	}
 
 
 	const dnd = useDnd({
-		value: lists,
+		value: visible,
 		model: simpleModel,
-		onCommit: commit,
+		onCommit: ({intent, next}) => {
+			if (!search.A.trim() &&
+				!search.B.trim()) return commit({intent,
+												 next});
+
+			if (next === visible)
+			{
+				setStatus("Order unchanged.");
+				return ;
+			}
+
+			// Hit testing counts visible rows. Anchor the drop in the complete list.
+			const target = lists.find(list => list.id === intent.targetListId)!;
+			const rows = visible.find(list => list.id === target.id)!.items;
+			const before = rows[intent.slot];
+			const last = rows.at(-1);
+			let slot = target.items.length;
+			if (before) slot = target.items.indexOf(before);
+			else if (last) slot = target.items.indexOf(last) + 1;
+
+			const drop = {...intent, slot};
+			const result = planDrop(lists,
+									drop,
+									simpleModel);
+			if (result.ok) commit({intent: drop,
+								   next: result.next});
+			else setStatus("Move rejected.");
+		},
 		onStart: ({itemIds}) => {
 			setStatus(`Dragging ${itemIds[0]}. Press Escape to cancel.`);
 		},
@@ -119,7 +177,7 @@ export function TransferLists()
 		const intent: DropIntent = {sourceListId: source.id,
 									itemIds: cards.map(card => card.id),
 									targetListId: target.id,
-									slot: target.items.length,
+									slot: lists.find(list => list.id === target.id)!.items.length,
 									effect: "move"};
 		const result = planDrop(lists,
 								intent,
@@ -136,6 +194,7 @@ export function TransferLists()
 		focus.current = mode === "all" ?
 						`[data-source="${target.id}"]` :
 						`[data-item="${CSS.escape(first.id)}"] ${control}`;
+		if (!matches(first, search[target.id])) focus.current = `#search-${target.id}`;
 		commit({intent,
 				next: result.next});
 	}
@@ -145,6 +204,7 @@ export function TransferLists()
 	reset()
 	{
 		setLists(initialLists);
+		setSearch(emptySearch);
 		setChecked(new Set());
 		setMoves(0);
 		setStatus("Original order restored.");
@@ -155,6 +215,8 @@ export function TransferLists()
 	column(source: Lane,
 		   target: Lane)
 	{
+		const total = lists.find(list => list.id === source.id)!.items.length;
+		const query = search[source.id];
 		const action = source.id === "A" ?
 					   "Add" :
 					   "Remove";
@@ -162,10 +224,26 @@ export function TransferLists()
 		return (
 			<section>
 				<h2 id={`title-${source.id}`}>
-					{labels[source.id]} <span>{source.items.length}</span>
+					{labels[source.id]}
+					<span aria-live="polite">
+						{query.trim() ?
+						 `${source.items.length} of ${total}` :
+						 total}
+					</span>
 				</h2>
 
+				<input aria-label={`Search ${labels[source.id]}`}
+					   id={`search-${source.id}`}
+					   onChange={event => setSearch({...search,
+													 [source.id]: event.target.value})}
+					   placeholder="Search by ID or title"
+					   type="search"
+					   value={query} />
+
 				<ul aria-labelledby={`title-${source.id}`}
+					className={query.trim() ?
+							   "filtered" :
+							   undefined}
 					id={source.id}
 					ref={dnd.listRef(source.id)}>
 					{
@@ -228,7 +306,9 @@ export function TransferLists()
 													available.items,
 													"all")}
 							type="button">
-						Add All
+						{search.A.trim() ?
+						 `Add All Matches (${available.items.length})` :
+						 "Add All"}
 						<svg aria-hidden="true"
 							 viewBox="0 0 24 24">
 							<path d="m5 6 6 6-6 6m8-12 6 6-6 6" />
@@ -236,7 +316,10 @@ export function TransferLists()
 					</button>
 
 					<button disabled={!toAdd.length}
-							onClick={() => transfer(available, selected, toAdd, "checked")}
+							onClick={() => transfer(available,
+													selected,
+													toAdd,
+													"checked")}
 							type="button">
 						Add ({toAdd.length})
 						<svg aria-hidden="true"
@@ -269,7 +352,9 @@ export function TransferLists()
 							 viewBox="0 0 24 24">
 							<path d="m19 6-6 6 6 6m-8-12-6 6 6 6" />
 						</svg>
-						Remove All
+						{search.B.trim() ?
+						 `Remove All Matches (${selected.items.length})` :
+						 "Remove All"}
 					</button>
 				</div>
 

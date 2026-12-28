@@ -113,9 +113,12 @@ before Item 2 and change its number to 77. The selected item should update
 in Container 1, leaving its old column empty. In the
 [React transfer demo](http://127.0.0.1:5173/react/transfer.html), click a card
 or press Space on its checkbox. Add and Remove move the checked cards
-in list order. Add All and Remove All move the entire source list.
-Each batch counts as one move. Only transferred cards lose their checks. Reset restores
-the original two lists. The AngularJS page is a placeholder. Stop the server with Ctrl+C.
+in list order. Search each list independently by card ID or title.
+While filtering, Add and Remove act on visible checks, and Add All Matches
+and Remove All Matches move every visible card on their respective sides.
+Hidden checks return when you clear the search. Each batch counts as one
+move. A destination search can hide incoming cards. Reset clears searches
+and checks and restores the original lists. The AngularJS page is a placeholder. Stop the server with Ctrl+C.
 
 `npm run build` runs two steps with Vite 8.4.5 and TypeScript.
 
