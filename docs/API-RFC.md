@@ -361,7 +361,10 @@ function Board() {
 ```
 
 Use one hook for all lists that exchange items. Refs register existing
-elements on attachment and release them on detach. The last detached ref
+elements on attachment and release them on detach. Mounted refs stay stable
+across rerenders while the list ID and orientation or item ID and parent
+stay the same. If you wrap a ref, return its cleanup function or forward
+`null` when React detaches the element. The last detached ref
 disposes the controller. React owns the children. Each drop reads the latest
 committed `value` and passes the next snapshot to `onCommit`.
 

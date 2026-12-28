@@ -1,16 +1,10 @@
-import type {Id} from "@dndgul/core";
-import {createController,
-		type DndController} from "@dndgul/dom";
+import {createController} from "@dndgul/dom";
 import {useLayoutEffect,
 		useMemo,
-		useRef,
-		type RefCallback} from "react";
+		useRef} from "react";
 import type {DndBindings,
 			 UseDndOptions} from "./index.js";
-
-
-type Registration = {owner: Id,
-					 ref: RefCallback<HTMLElement>};
+import {createRefs} from "./refs.js";
 
 
 function
@@ -19,11 +13,6 @@ createBindings<List, Item>(
 	customPreview: boolean
 ): DndBindings
 {
-	const lists = new Map<Id, Registration>();
-	const items = new Map<Id, Registration>();
-	let controller: DndController | undefined;
-
-
 	function
 	connect()
 	{
@@ -41,63 +30,7 @@ createBindings<List, Item>(
 		});
 	}
 
-
-	function
-	bind(registry: Map<Id, Registration>,
-		 id: Id,
-		 owner: Id,
-		 register: (scope: DndController, element: HTMLElement) => () => void)
-	{
-		const existing = registry.get(id);
-		if (existing?.owner === owner) return existing.ref;
-
-		// Cache only attached refs. Abandoned renders must not register elements.
-		const ref: RefCallback<HTMLElement> = element => {
-			if (!element) return ;
-
-			controller ??= connect();
-			const release = register(controller,
-									 element);
-			const registration = {owner,
-								  ref};
-			registry.set(id,
-						 registration);
-
-			return () => {
-				if (registry.get(id) !== registration) return ;
-
-				registry.delete(id);
-				if (!lists.size &&
-					!items.size)
-				{
-					const scope = controller;
-					controller = undefined;
-					scope?.dispose();
-				}
-				else release();
-			};
-		};
-
-		return ref;
-	}
-
-
-	return {
-		listRef: (listId, orientation = "vertical") =>
-			bind(lists,
-				 listId,
-				 orientation,
-				 (scope, element) => scope.registerList(element,
-														listId,
-														orientation)),
-		itemRef: (listId, itemId) =>
-			bind(items,
-				 itemId,
-				 listId,
-				 (scope, element) => scope.registerItem(element,
-														listId,
-														itemId))
-	};
+	return createRefs(connect);
 }
 
 
