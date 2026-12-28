@@ -10,7 +10,8 @@ The nested demos for [React](http://127.0.0.1:5173/react/nested.html) and
 whole containers and edit items after moving them.
 The [React transfer demo](http://127.0.0.1:5173/react/transfer.html) moves
 one card, checked cards or a whole list between Available and Selected.
-Search either side by ID or title to transfer just the matching cards.
+Search either side by ID or title, then drag any checked card to move
+the visible checked cards in its list together.
 The AngularJS page is still a placeholder.
 
 ## Quick start

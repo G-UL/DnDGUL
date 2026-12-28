@@ -113,7 +113,12 @@ before Item 2 and change its number to 77. The selected item should update
 in Container 1, leaving its old column empty. In the
 [React transfer demo](http://127.0.0.1:5173/react/transfer.html), click a card
 or press Space on its checkbox. Add and Remove move the checked cards
-in list order. Search each list independently by card ID or title.
+in list order. Drag any checked card to move the visible checked cards in
+its list together. Dragging an unchecked card or using an arrow moves one
+card. Reordering keeps the checks. Transferring clears the moved cards’
+checks. Press Escape to cancel a drag without changing the selection.
+
+Search each list independently by card ID or title.
 While filtering, Add and Remove act on visible checks, and Add All Matches
 and Remove All Matches move every visible card on their respective sides.
 Hidden checks return when you clear the search. Each batch counts as one

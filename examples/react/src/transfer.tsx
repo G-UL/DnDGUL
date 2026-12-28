@@ -1,5 +1,6 @@
 import {planDrop,
-		type DropIntent} from "@dndgul/core";
+		type DropIntent,
+		type Id} from "@dndgul/core";
 import {useDnd} from "@dndgul/react";
 import {useLayoutEffect,
 		useRef,
@@ -34,6 +35,7 @@ export function TransferLists()
 {
 	const [lists, setLists] = useState(initialLists);
 	const [checked, setChecked] = useState<ReadonlySet<string>>(new Set());
+	const [dragging, setDragging] = useState<ReadonlySet<Id>>(new Set());
 	const [search, setSearch] = useState(emptySearch);
 	const [moves, setMoves] = useState(0);
 	const [status, setStatus] = useState("Ready to transfer");
@@ -124,16 +126,26 @@ export function TransferLists()
 	const dnd = useDnd({
 		value: visible,
 		model: simpleModel,
-		onCommit: ({intent, next}) => {
-			if (!search.A.trim() &&
-				!search.B.trim()) return commit({intent,
-												 next});
+		getSelection: (listId, itemId) => {
+			if (!checked.has(String(itemId))) return [itemId];
 
+			const batch = listId === available.id ?
+						  toAdd :
+						  toRemove;
+
+			return batch.map(card => card.id);
+		},
+		onCommit: ({intent, next}) => {
+			// A no-op returns the visible snapshot, even with both searches empty.
 			if (next === visible)
 			{
 				setStatus("Order unchanged.");
 				return ;
 			}
+
+			if (!search.A.trim() &&
+				!search.B.trim()) return commit({intent,
+												 next});
 
 			// Hit testing counts visible rows. Anchor the drop in the complete list.
 			const target = lists.find(list => list.id === intent.targetListId)!;
@@ -153,9 +165,14 @@ export function TransferLists()
 			else setStatus("Move rejected.");
 		},
 		onStart: ({itemIds}) => {
-			setStatus(`Dragging ${itemIds[0]}. Press Escape to cancel.`);
+			const subject = itemIds.length === 1 ?
+							itemIds[0] :
+							`${itemIds.length} cards`;
+			setDragging(new Set(itemIds));
+			setStatus(`Dragging ${subject}. Press Escape to cancel.`);
 		},
 		onEnd: (_, outcome) => {
+			setDragging(new Set());
 			if (outcome.status === "cancelled") setStatus("Move cancelled.");
 			if (outcome.status === "rejected") setStatus("Move rejected.");
 		}
@@ -249,7 +266,9 @@ export function TransferLists()
 					{
 						source.items.map(
 							card => (
-								<li data-item={card.id}
+								<li data-dragging={dragging.has(card.id) ||
+												   undefined}
+									data-item={card.id}
 									key={card.id}
 									ref={dnd.itemRef(source.id,
 													 card.id)}>
@@ -291,7 +310,7 @@ export function TransferLists()
 			<Heading current="transfer"
 					 reset={reset} />
 
-			<p>Click cards to check them, then choose Add or Remove. Drag a card or use its arrow to move it individually.</p>
+			<p>Drag a checked card to move all visible checks in its list, or use Add and Remove. Drag an unchecked card or use an arrow to move one card.</p>
 
 			<div className="board"
 				 ref={board}>
