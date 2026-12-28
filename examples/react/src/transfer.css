@@ -4,6 +4,53 @@
 }
 
 
+.transfers li
+{
+	padding: 0;
+}
+
+
+.transfers li:has(:checked)
+{
+	background: var(--tint);
+	border-color: var(--tone);
+}
+
+
+.transfers li label
+{
+	align-items: center;
+	align-self: stretch;
+	cursor: pointer;
+	display: flex;
+	flex: 1;
+	padding: 0.55rem 0 0.55rem 0.55rem;
+}
+
+
+.transfers .grip
+{
+	cursor: grab;
+}
+
+
+.transfers input
+{
+	accent-color: var(--tone);
+	cursor: pointer;
+	flex: none;
+	height: 1.125rem;
+	margin: 0 0.625rem 0 0;
+	width: 1.125rem;
+}
+
+
+.transfers .transfer
+{
+	margin-right: 0.55rem;
+}
+
+
 .bulk
 {
 	align-self: center;
@@ -25,7 +72,7 @@
 }
 
 
-.bulk button:first-child:enabled
+.bulk button:nth-child(2):enabled
 {
 	background: var(--accent);
 	border-color: var(--accent);
@@ -33,7 +80,7 @@
 }
 
 
-.bulk button:first-child:enabled:hover
+.bulk button:nth-child(2):enabled:hover
 {
 	background: #3834B2;
 }

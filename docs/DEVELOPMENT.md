@@ -111,9 +111,10 @@ use the arrow buttons. Reset restores both lists. In either nested demo
 [Vanilla JS](http://127.0.0.1:5173/vanilla/nested.html)), drag Item 13
 before Item 2 and change its number to 77. The selected item should update
 in Container 1, leaving its old column empty. In the
-[React transfer demo](http://127.0.0.1:5173/react/transfer.html), use Add All
-to append the available cards to Selected in order. Remove All returns
-every card to Available. Each batch counts as one move. Reset restores
+[React transfer demo](http://127.0.0.1:5173/react/transfer.html), click a card
+or press Space on its checkbox. Add and Remove move the checked cards
+in list order. Add All and Remove All move the entire source list.
+Each batch counts as one move. Only transferred cards lose their checks. Reset restores
 the original two lists. The AngularJS page is a placeholder. Stop the server with Ctrl+C.
 
 `npm run build` runs two steps with Vite 8.4.5 and TypeScript.
