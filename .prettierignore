@@ -16,6 +16,7 @@ playwright.config.ts
 tests/e2e/controlled.tsx
 tests/e2e/react.spec.ts
 tests/e2e/examples.spec.ts
+tests/e2e/simple.spec.ts
 tests/e2e/vanilla.spec.ts
 tests/e2e/fixtures.ts
 tools/check-pack.mjs
@@ -35,6 +36,8 @@ packages/react/src/use-dnd.ts
 tests/unit/react/refs.test.ts
 tests/unit/react/use-dnd.test.ts
 tests/unit/vanilla/attach-dnd.test.ts
+examples/react/src/main.tsx
+examples/react/src/simple.tsx
 examples/shared/src/simple.ts
 examples/vanilla/src/main.ts
 examples/shared/src/nested.ts

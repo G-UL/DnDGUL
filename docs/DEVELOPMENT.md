@@ -104,12 +104,13 @@ Core tests retain ES2022-only globals.
 
 Run `npm run dev` and open the local URL printed by Vite. The index links to
 `/vanilla/`, `/react/` and `/angularjs/`. In the
+[React demo](http://127.0.0.1:5173/react/) or the
 [Vanilla JS demo](http://127.0.0.1:5173/vanilla/), drag A2 before B1 or
 use the arrow buttons. Reset restores both lists. In the
 [nested demo](http://127.0.0.1:5173/vanilla/nested.html), drag Item 13
 before Item 2 and change its number to 77. The selected item should update
-in Container 1, leaving its old column empty. The React and AngularJS
-pages are placeholders. Stop the server with Ctrl+C.
+in Container 1, leaving its old column empty. The AngularJS page
+is a placeholder. Stop the server with Ctrl+C.
 
 `npm run build` runs two steps with Vite 8.4.5 and TypeScript.
 
