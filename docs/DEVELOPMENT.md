@@ -120,6 +120,9 @@ Stop the server with Ctrl+C.
 
 ### AngularJS workspace
 
+For local npm installation and a complete two-list board using custom data,
+see the [AngularJS guide](ANGULARJS.md).
+
 The [AngularJS simple list demo](../examples/angularjs/src/main.ts) uses
 strict dependency injection and the same cards as Vanilla JS and React.
 AngularJS renders the lists with `ng-repeat` and tracks each card by ID.
@@ -189,6 +192,15 @@ the changes. Assign the new lists in `onCommit` before returning. No manual
 Both directives release the previous binding when their inputs change or
 AngularJS destroys the element or its scope. Destroying the board scope
 disposes the controller. Call `vm.controller.dispose()` to release it earlier.
+
+Run the adapter and demo checks from the repository root. The browser
+filter matches the AngularJS lifecycle tests and the AngularJS cases in
+the shared simple, nested and transfer suites.
+
+```sh
+npm test -- tests/unit/angularjs
+docker compose run --build --rm e2e npm run test:e2e -- --grep angularjs
+```
 
 [AngularJS support ended in January 2022](https://docs.angularjs.org/).
 `npm audit` reports high-severity issues in `angular` with no available fix.

@@ -6,6 +6,7 @@
 				  "@dndgul/dom": ["../dom/src/index.ts"]}
 	},
 	"include": ["src",
+				"../../tests/types/angularjs.ts",
 				"../../tests/types/strict.ts",
 				"../../tests/types/browser.ts"]
 }

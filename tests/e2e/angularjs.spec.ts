@@ -7,6 +7,34 @@ import {expect,
 		test} from "./fixtures";
 
 
+test(
+	"ng-repeat releases replaced rows and rebinds the same card after reset",
+	async ({page}) => {
+		await page.goto("/angularjs/");
+		const card = page.locator('[data-item="A2"]');
+		const original = await card.elementHandle();
+		await card.getByRole("button",
+							 {name: "Move A2 to List B"}).click();
+		await expect(page.locator("#B .id").last()).toHaveText("A2");
+		expect(await original.getAttribute("draggable")).toBeNull();
+
+		const moved = await card.elementHandle();
+		await page.getByRole("button",
+							 {name: "Reset"}).click();
+		await expect(page.locator("#A .id").nth(1)).toHaveText("A2");
+		expect(await moved.getAttribute("draggable")).toBeNull();
+		await expect(card).toHaveAttribute("draggable",
+										   "true");
+		await card.dragTo(page.locator('[data-item="B1"]'),
+						  {targetPosition: {x: 40,
+											y: 10}});
+		await expect(page.locator("#B .id").first()).toHaveText("A2");
+		await expect(card).toHaveCount(1);
+		await expect(page.locator("#moves")).toHaveText("1 move");
+	}
+);
+
+
 for (const destroy of ["scope", "element"])
 {
 	test(

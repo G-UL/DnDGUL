@@ -15,13 +15,18 @@ to move the visible checked cards together. Use Add or Remove to append
 those cards to the other list.
 See [Transfer lists](docs/DEVELOPMENT.md#transfer-lists) for keyboard controls
 and an example of dropping cards into a filtered list.
-The [AngularJS examples](docs/DEVELOPMENT.md#angularjs-workspace) are for local legacy development.
 
 ## Use React on your website
 
 Follow the [React guide](docs/REACT.md) to install local npm archives,
 connect your own data or embed the built live demos. The packages are
 private until release.
+
+## Try AngularJS locally
+
+The [AngularJS guide](docs/ANGULARJS.md) shows how to install local archives,
+connect your own data and move cards between two lists. AngularJS 1.8.3 is
+end of life and has unresolved security advisories. Use trusted local fixtures.
 
 ## Quick start
 
