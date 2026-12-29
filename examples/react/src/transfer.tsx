@@ -1,6 +1,5 @@
-import {planDrop,
-		type DropIntent,
-		type Id} from "@dndgul/core";
+import type {DropIntent,
+			 Id} from "@dndgul/core";
 import {useDnd} from "@dndgul/react";
 import {useLayoutEffect,
 		useRef,
@@ -9,26 +8,17 @@ import {initialLists,
 		simpleModel,
 		type Card,
 		type Lane} from "../../shared/src/simple";
+import {checkedCards,
+		dragMessage,
+		dragSelection,
+		emptySearch,
+		filterLists,
+		labels,
+		matches,
+		planTransfer,
+		resolveTransferDrop,
+		transferMessage} from "../../shared/src/transfer";
 import {Heading} from "./heading";
-
-
-const labels = {A: "Available",
-				B: "Selected"};
-
-
-const emptySearch = {A: "",
-					 B: ""};
-
-
-function
-matches(card: Card,
-		query: string)
-{
-	const text = query.trim().toLowerCase();
-
-	return card.id.toLowerCase().includes(text) ||
-		   card.title.toLowerCase().includes(text);
-}
 
 
 export function TransferLists()
@@ -39,18 +29,14 @@ export function TransferLists()
 	const [search, setSearch] = useState(emptySearch);
 	const [moves, setMoves] = useState(0);
 	const [status, setStatus] = useState("Ready to transfer");
-	const visible = lists.map(
-		list => search[list.id].trim() ?
-				simpleModel.withItems(list,
-									  list.items.filter(card => matches(card,
-																		search[list.id]))) :
-				list
-	);
+	const visible = filterLists(lists,
+								search);
 	const available = visible.find(list => list.id === "A")!;
 	const selected = visible.find(list => list.id === "B")!;
-	// Filter in list order, even when cards were checked in a different order.
-	const toAdd = available.items.filter(card => checked.has(card.id));
-	const toRemove = selected.items.filter(card => checked.has(card.id));
+	const toAdd = checkedCards(available,
+							   checked);
+	const toRemove = checkedCards(selected,
+								  checked);
 	const board = useRef<HTMLDivElement>(null);
 	const focus = useRef<string | null>(null);
 
@@ -93,10 +79,6 @@ export function TransferLists()
 		}
 
 		const target = next.find(list => list.id === intent.targetListId)!;
-		const count = intent.itemIds.length;
-		const subject = count === 1 ?
-						intent.itemIds[0] :
-						`${count} cards`;
 		if (intent.sourceListId !== intent.targetListId)
 		{
 			setChecked(
@@ -111,65 +93,29 @@ export function TransferLists()
 
 		setLists(next);
 		setMoves(previous => previous + 1);
-		const moved = new Set(intent.itemIds);
-		const hidden = search[target.id].trim() &&
-					   target.items.some(card => moved.has(card.id) &&
-												 !matches(card,
-														  search[target.id]));
-		const message = `Moved ${subject} to ${labels[target.id]}.`;
-		setStatus(hidden ?
-				  `${message} Some moved cards were hidden by the destination search.` :
-				  message);
+		setStatus(transferMessage(intent,
+								  target,
+								  search[target.id]));
 	}
 
 
 	const dnd = useDnd({
 		value: visible,
 		model: simpleModel,
-		getSelection: (listId, itemId) => {
-			if (!checked.has(String(itemId))) return [itemId];
-
-			const batch = listId === available.id ?
-						  toAdd :
-						  toRemove;
-
-			return batch.map(card => card.id);
-		},
-		onCommit: ({intent, next}) => {
-			// A no-op returns the visible snapshot, even with both searches empty.
-			if (next === visible)
-			{
-				setStatus("Order unchanged.");
-				return ;
-			}
-
-			if (!search.A.trim() &&
-				!search.B.trim()) return commit({intent,
-												 next});
-
-			// Hit testing counts visible rows. Anchor the drop in the complete list.
-			const target = lists.find(list => list.id === intent.targetListId)!;
-			const rows = visible.find(list => list.id === target.id)!.items;
-			const before = rows[intent.slot];
-			const last = rows.at(-1);
-			let slot = target.items.length;
-			if (before) slot = target.items.indexOf(before);
-			else if (last) slot = target.items.indexOf(last) + 1;
-
-			const drop = {...intent, slot};
-			const result = planDrop(lists,
-									drop,
-									simpleModel);
-			if (result.ok) commit({intent: drop,
-								   next: result.next});
+		getSelection: (listId, itemId) => dragSelection(visible,
+													   checked,
+													   listId,
+													   itemId),
+		onCommit: drop => {
+			const result = resolveTransferDrop(lists,
+											   visible,
+											   drop);
+			if (result) commit(result);
 			else setStatus("Move rejected.");
 		},
 		onStart: ({itemIds}) => {
-			const subject = itemIds.length === 1 ?
-							itemIds[0] :
-							`${itemIds.length} cards`;
 			setDragging(new Set(itemIds));
-			setStatus(`Dragging ${subject}. Press Escape to cancel.`);
+			setStatus(dragMessage(itemIds));
 		},
 		onEnd: (_, outcome) => {
 			setDragging(new Set());
@@ -190,16 +136,11 @@ export function TransferLists()
 		const first = cards[0];
 		if (!first) return ;
 
-		// Plan the entire batch against one snapshot before updating either list.
-		const intent: DropIntent = {sourceListId: source.id,
-									itemIds: cards.map(card => card.id),
-									targetListId: target.id,
-									slot: lists.find(list => list.id === target.id)!.items.length,
-									effect: "move"};
-		const result = planDrop(lists,
-								intent,
-								simpleModel);
-		if (!result.ok)
+		const result = planTransfer(lists,
+									source.id,
+									target.id,
+									cards);
+		if (!result)
 		{
 			setStatus("Move rejected.");
 			return ;
@@ -212,8 +153,7 @@ export function TransferLists()
 						`[data-source="${target.id}"]` :
 						`[data-item="${CSS.escape(first.id)}"] ${control}`;
 		if (!matches(first, search[target.id])) focus.current = `#search-${target.id}`;
-		commit({intent,
-				next: result.next});
+		commit(result);
 	}
 
 
@@ -310,7 +250,7 @@ export function TransferLists()
 			<Heading current="transfer"
 					 reset={reset} />
 
-			<p>Drag a checked card to move all visible checks in its list, or use Add and Remove. Drag an unchecked card or use an arrow to move one card.</p>
+			<p>Drag a checked card to move all visible checked cards in its list, or use Add and Remove. Drag an unchecked card or use an arrow to move one card.</p>
 
 			<div className="board"
 				 ref={board}>
@@ -334,7 +274,8 @@ export function TransferLists()
 						</svg>
 					</button>
 
-					<button disabled={!toAdd.length}
+					<button className="primary"
+							disabled={!toAdd.length}
 							onClick={() => transfer(available,
 													selected,
 													toAdd,

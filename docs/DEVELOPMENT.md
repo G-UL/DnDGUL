@@ -110,26 +110,50 @@ use the arrow buttons. Reset restores both lists. In either nested demo
 ([React](http://127.0.0.1:5173/react/nested.html) or
 [Vanilla JS](http://127.0.0.1:5173/vanilla/nested.html)), drag Item 13
 before Item 2 and change its number to 77. The selected item should update
-in Container 1, leaving its old column empty. In the
-[React transfer demo](http://127.0.0.1:5173/react/transfer.html), click a card
-or press Space on its checkbox. Add and Remove move the checked cards
-in list order. Drag any checked card to move the visible checked cards in
-its list together. Dragging an unchecked card or using an arrow moves one
-card. Reordering keeps the checks. Transferring clears the moved cards’
-checks. Press Escape to cancel a drag without changing the selection.
+in Container 1, leaving its old column empty.
 
-Search each list independently by card ID or title.
-While filtering, Add and Remove act on visible checks, and Add All Matches
-and Remove All Matches move every visible card on their respective sides.
-Hidden checks return when you clear the search. Each batch counts as one
-move. A destination search can hide incoming cards. Reset clears searches
-and checks and restores the original lists. The AngularJS page is a placeholder. Stop the server with Ctrl+C.
+The AngularJS page is a placeholder. Stop the server with Ctrl+C.
+
+### Transfer lists
+
+Open [Vanilla JS](http://127.0.0.1:5173/vanilla/transfer.html) or
+[React](http://127.0.0.1:5173/react/transfer.html). Both start with five
+cards in Available and five in Selected. Add moves cards to Selected.
+Remove returns cards to Available. Each successful batch counts as one move.
+
+| Action | Result |
+| --- | --- |
+| Click a card or press Space on its checkbox | Toggle its check. Each list has its own count. |
+| Click Add or Remove | Append visible checked cards in their current list order. |
+| Click Add All or Remove All | Append the whole source list. During a search, the button shows the number of matches and moves only those matches. |
+| Drag a checked card | Move all visible checked cards in that list together. |
+| Drag an unchecked card or click a card’s arrow | Move that card alone. |
+| Press Escape during a drag | Cancel the move and keep the order and checks. |
+| Reset | Restore both lists and clear searches, checks and the move count. |
+
+Search either list by ID or title. Clearing the search reveals hidden
+checks. Reordering keeps checks. Crossing between lists clears checks on
+the moved cards only.
+
+**Try a filtered drop.** Search Selected for `B2`. Drag A1 onto the lower
+half of B2. The count becomes **1 of 6** because A1 does not match the
+search. Clear the search to see B1, B2, A1, B3, B4, B5. If the destination
+has no matches, dropping there appends after all hidden cards.
+
+The [Vanilla implementation](../examples/vanilla/src/transfer.ts) and
+[React implementation](../examples/react/src/transfer.tsx) use the same
+[transfer helpers](../examples/shared/src/transfer.ts). They keep the full
+lists in application state and give the drag adapter the visible rows.
+`resolveTransferDrop` maps the visible insertion position back to the full
+list before committing. Saving the filtered rows directly would lose hidden cards.
+
+### Build outputs
 
 `npm run build` runs two steps with Vite 8.4.5 and TypeScript.
 
 - `npm run build:libs` builds core, DOM and then the adapters. Each package's
   `dist/` contains the ESM entry, declarations and license notices.
-- `npm run build:examples` builds the five pages in `examples/dist/`.
+- `npm run build:examples` builds the example pages in `examples/dist/`.
   Vite resolves workspace imports to source so the examples and browser
   tests can run without a previous library build.
 
@@ -150,6 +174,16 @@ Together they cover first and last positions, cross-list moves, empty columns, r
 keyboard controls, moving containers and editing a moved item. They also check
 that Escape, releasing outside the lists and dropping a container into its
 own descendant leave the board unchanged and remove the preview.
+
+The [transfer suite](../tests/e2e/transfer.spec.ts) runs identical scenarios
+for both adapters, including filtered drops and retrying after cancellation.
+To run only these checks in Docker, use the following command from the root.
+
+```sh
+docker compose run --build --rm e2e npm run test:e2e -- tests/e2e/transfer.spec.ts
+```
+
+For native development, run `npm run test:e2e -- tests/e2e/transfer.spec.ts`.
 
 Import `test` and `expect` from
 `./fixtures` in `tests/e2e/` so Firefox on macOS uses an isolated temporary

@@ -43,6 +43,8 @@ examples/react/src/heading.tsx
 examples/react/src/nested.tsx
 examples/react/src/transfer.tsx
 examples/shared/src/simple.ts
+examples/shared/src/transfer.ts
+examples/vanilla/src/transfer.ts
 examples/vanilla/src/main.ts
 examples/shared/src/nested.ts
 examples/vanilla/src/nested.ts

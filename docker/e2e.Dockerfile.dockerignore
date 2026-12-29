@@ -10,6 +10,7 @@
 !examples/style.css
 !examples/*/index.html
 !examples/vanilla/nested.html
+!examples/vanilla/transfer.html
 !examples/react/nested.html
 !examples/react/transfer.html
 !examples/*/package.json
