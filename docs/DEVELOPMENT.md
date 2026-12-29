@@ -215,7 +215,7 @@ Reset restores both lists and clears the move count.
 | Click a card or press Space on its checkbox | Toggle its check. Each list has its own count. |
 | Click Add or Remove | Append visible checked cards in their current list order. |
 | Click Add All or Remove All | Append the whole source list. During a search, the button shows the number of matches and moves only those matches. |
-| Drag a checked card | Vanilla JS and React move all visible checked cards in that list together. AngularJS moves the dragged card alone. |
+| Drag a checked card | Move all visible checked cards in that list together, in list order. |
 | Drag an unchecked card or click a card’s arrow | Move that card alone. |
 | Press Escape during a drag | Cancel the move and keep the order and checks. |
 | Reset | Restore both lists and clear searches, checks and the move count. |
@@ -266,8 +266,8 @@ that Escape, releasing outside the lists and dropping a container into its
 own descendant leave the board unchanged and remove the preview.
 
 The [transfer suite](../tests/e2e/transfer.spec.ts) checks bulk moves, empty
-lists, keyboard focus, selection and filtered drops across all three adapters.
-Vanilla JS and React also cover group drags and retrying after cancellation.
+lists, keyboard focus, selection, filtered drops, group drags and retrying
+after cancellation across all three adapters.
 To run only these checks in Docker, use the following command from the root.
 
 ```sh

@@ -74,7 +74,7 @@
 				</button>
 			</div>
 
-			<p>Check cards and use Add or Remove to move them together. Search either list to limit the batch. Drag or use an arrow to move one card.</p>
+			<p>Drag a checked card to move all visible checked cards in its list, or use Add and Remove. Drag an unchecked card or use an arrow to move one card.</p>
 
 			<div class="board">
 				<section ng-repeat-start="list in vm.visible track by list.id">
@@ -103,6 +103,8 @@
 							dnd-controller="vm.controller"
 							dnd-draggable="card.id"
 							dnd-list-id="list.id"
+							ng-attr-data-dragging="{{vm.dragging.has(card.id) ||
+													 undefined}}"
 							ng-repeat="card in list.items track by card.id">
 							<label>
 								<span aria-hidden="true"

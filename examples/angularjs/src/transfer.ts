@@ -2,13 +2,15 @@ import angular,
 	   {type IScope} from "angular";
 import {createDndController,
 		registerDnd} from "@dndgul/angularjs";
-import type {DropIntent} from "@dndgul/core";
+import type {DropIntent,
+			 Id} from "@dndgul/core";
 import {initialLists,
 		simpleModel,
 		type Card,
 		type Lane} from "../../shared/src/simple";
 import {checkedCards,
 		dragMessage,
+		dragSelection,
 		emptySearch,
 		filterLists,
 		labels,
@@ -27,6 +29,7 @@ TransferController($scope: IScope)
 		visible: initialLists,
 		search: {...emptySearch},
 		checked: new Set<string>(),
+		dragging: new Set<Id>(),
 		labels,
 		actions: {A: "Add",
 				  B: "Remove"},
@@ -45,6 +48,12 @@ TransferController($scope: IScope)
 			{
 				model: simpleModel,
 				getSnapshot: (): readonly Lane[] => vm.visible,
+				getSelection: (listId, itemId): readonly Id[] => {
+					return dragSelection(vm.visible,
+										 vm.checked,
+										 listId,
+										 itemId);
+				},
 				onCommit: drop => {
 					const result = resolveTransferDrop(vm.lists,
 													   vm.visible,
@@ -53,9 +62,11 @@ TransferController($scope: IScope)
 					else vm.status = "Move rejected.";
 				},
 				onStart: ({itemIds}) => {
+					vm.dragging = new Set(itemIds);
 					vm.status = dragMessage(itemIds);
 				},
 				onEnd: (_, outcome) => {
+					vm.dragging.clear();
 					if (outcome.status === "cancelled") vm.status = "Move cancelled.";
 					if (outcome.status === "rejected") vm.status = "Move rejected.";
 				}

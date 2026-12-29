@@ -300,16 +300,6 @@ for (const adapter of ["vanilla", "react", "angularjs"])
 					await expect(page.locator("#moves")).toHaveText("1 move");
 				}
 			);
-		}
-	);
-}
-
-
-for (const adapter of ["vanilla", "react"])
-{
-	test.describe(
-		adapter,
-		() => {
 			test(
 				"a destination with no matches appends the group after all hidden cards",
 				async ({page}) => {
