@@ -1,4 +1,6 @@
 import type {IAngularStatic} from "angular";
+import {resolve} from "node:path";
+import {build} from "vite";
 import type {DndController} from "@dndgul/dom";
 import {expect,
 		test} from "./fixtures";
@@ -13,21 +15,28 @@ for (const destroy of ["scope", "element"])
 			await expect(page.locator("#version")).toHaveText("1.8.3");
 			const calls = await page.evaluate(
 				destroy => {
-					const angular = (window as Window & {angular: IAngularStatic}).angular;
+					const angular = (window as Window &
+									 {angular: IAngularStatic}).angular;
 					const injector = angular.element(document.querySelector("main")!).injector();
 					const compile = injector.get("$compile");
 					const root = injector.get("$rootScope");
 					const events: unknown[] = [];
 					const row = document.createElement("li");
-					row.setAttribute("dnd-controller", "controller");
-					row.setAttribute("dnd-list-id", "listId");
-					row.setAttribute("dnd-draggable", "itemId");
+					row.setAttribute("dnd-controller",
+									 "controller");
+					row.setAttribute("dnd-list-id",
+									 "listId");
+					row.setAttribute("dnd-draggable",
+									 "itemId");
 					const controller: Pick<DndController, "registerItem"> = {
-						registerItem(element, listId, itemId)
+						registerItem(element,
+									 listId,
+									 itemId)
 						{
 							events.push([element === row,
 										 listId,
 										 itemId]);
+
 							return () => events.push("release");
 						}
 					};
@@ -68,3 +77,94 @@ for (const destroy of ["scope", "element"])
 		}
 	);
 }
+test(
+	"dnd-list changes orientation and releases the target when its scope is destroyed",
+	async ({page}) => {
+		// Exercise the real controller without adding a test board to the demo.
+		const result = await build({
+			configFile: false,
+			logLevel: "error",
+			resolve: {alias: {"@dndgul/core": resolve("packages/core/src/index.ts")}},
+			build: {
+				write: false,
+				lib: {entry: resolve("packages/dom/src/index.ts"),
+					  name: "testDom",
+					  formats: ["iife"]}
+			}
+		});
+		const bundle = Array.isArray(result) ? result[0] : result;
+		if (!bundle ||
+			!("output" in bundle)) throw new Error("Missing DOM test bundle");
+
+		await page.goto("/angularjs/");
+		await expect(page.locator("#version")).toHaveText("1.8.3");
+		await page.addScriptTag({content: bundle.output[0].code});
+		await page.evaluate(
+			() => {
+				const {angular, testDom} = window as unknown as {
+					angular: IAngularStatic,
+					testDom: typeof import("@dndgul/dom")
+				};
+				const injector = angular.element(document.querySelector("main")!).injector();
+				const root = injector.get("$rootScope");
+				const output = document.createElement("output");
+				const lists = [{id: 0,
+								items: [13]},
+							   {id: 1,
+								items: [14]}];
+				const controller = testDom.createController<typeof lists[number], number>({
+					model: {
+						getListId: list => list.id,
+						getItems: list => list.items,
+						getItemId: id => id,
+						withItems: (list, items) => ({...list,
+													  items: [...items]})
+					},
+					getSnapshot: () => lists,
+					onCommit: ({intent}) => output.append(String(intent.slot))
+				});
+				const board = document.createElement("section");
+				board.innerHTML = `
+					<ul dnd-controller="controller" dnd-list="0">
+						<li dnd-controller="controller" dnd-list-id="0" dnd-draggable="13">Source</li>
+					</ul>
+					<ul dnd-controller="controller" dnd-list="1" dnd-orientation="axis">
+						<li dnd-controller="controller" dnd-list-id="1" dnd-draggable="14"
+							style="width: 180px; height: 60px">Target</li>
+					</ul>
+					<button ng-click="axis = 'horizontal'">Horizontal</button>
+					<button ng-click="destroy()">Destroy target</button>`;
+				document.body.append(board,
+									 output);
+				const scope = root.$new();
+				const target = scope.$new();
+				Object.assign(scope,
+							  {controller,
+							   destroy: () => target.$destroy()});
+				const compile = injector.get("$compile");
+				const listsOnPage = board.querySelectorAll("ul");
+				compile(listsOnPage[0]!)(scope);
+				compile(listsOnPage[1]!)(target);
+				for (const button of board.querySelectorAll("button")) compile(button)(scope);
+				root.$digest();
+			}
+		);
+		const source = page.getByText("Source",
+									  {exact: true});
+		const target = page.getByText("Target",
+									  {exact: true});
+		const output = page.locator("output");
+		// Below the vertical midpoint but left of the horizontal midpoint.
+		const drop = () => source.dragTo(target,
+										 {targetPosition: {x: 20,
+														   y: 45}});
+		await drop();
+		await expect(output).toHaveText("1");
+		await page.getByText("Horizontal").click();
+		await drop();
+		await expect(output).toHaveText("10");
+		await page.getByText("Destroy target").click();
+		await drop();
+		await expect(output).toHaveText("10");
+	}
+);

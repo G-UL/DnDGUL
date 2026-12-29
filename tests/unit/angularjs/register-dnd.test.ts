@@ -40,8 +40,10 @@ test(
 		expect(registerDnd(first)).toBe(name);
 		expect(first.module(name)).toBe(original);
 		expect(original.directive).toHaveBeenCalledWith("dndDraggable",
-													   expect.any(Function));
-		expect(original.directive).toHaveBeenCalledOnce();
+														expect.any(Function));
+		expect(original.directive).toHaveBeenCalledWith("dndList",
+														expect.any(Function));
+		expect(original.directive).toHaveBeenCalledTimes(2);
 		expect(registerDnd(second)).toBe(name);
 		expect(second.module(name)).not.toBe(original);
 	}

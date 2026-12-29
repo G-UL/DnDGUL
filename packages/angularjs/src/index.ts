@@ -1,6 +1,7 @@
 import type {IAngularStatic,
 			 IModule} from "angular";
-import {draggable} from "./draggable.js";
+import {draggable,
+		list} from "./directives.js";
 
 
 const name = "dndgul";
@@ -25,6 +26,8 @@ export function registerDnd(angular: Pick<IAngularStatic, "module">): "dndgul"
 									   []);
 		adapter.directive("dndDraggable",
 						  draggable);
+		adapter.directive("dndList",
+						  list);
 		registered.add(adapter);
 		return name;
 	}
