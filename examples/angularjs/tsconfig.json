@@ -1,5 +1,11 @@
 {
 	"extends": "../../tsconfig.base.json",
+	"compilerOptions":
+	{
+		"paths": {"@dndgul/angularjs": ["../../packages/angularjs/src/index.ts"],
+				  "@dndgul/core": ["../../packages/core/src/index.ts"],
+				  "@dndgul/dom": ["../../packages/dom/src/index.ts"]}
+	},
 	"include": ["src",
 				"../../tests/types/strict.ts",
 				"../../tests/types/browser.ts"]

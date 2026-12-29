@@ -112,7 +112,21 @@ use the arrow buttons. Reset restores both lists. In either nested demo
 before Item 2 and change its number to 77. The selected item should update
 in Container 1, leaving its old column empty.
 
-The AngularJS page is a placeholder. Stop the server with Ctrl+C.
+Stop the server with Ctrl+C.
+
+### AngularJS workspace
+
+The [AngularJS preview](http://127.0.0.1:5173/angularjs/) displays the
+loaded runtime version. Drag-and-drop directives are still pending.
+The example installs `angular` 1.8.3 directly. The adapter declares it as
+a peer so an existing application supplies its own instance. Both workspaces
+use `@types/angular` 1.8.10 for development. npm may hoist these packages
+to the root during a workspace install.
+
+[AngularJS support ended in January 2022](https://docs.angularjs.org/).
+`npm audit` reports high-severity issues in `angular` with no available fix.
+Keep this preview local and use trusted fixtures only. The React and
+Vanilla JS examples do not load AngularJS.
 
 ### Transfer lists
 
