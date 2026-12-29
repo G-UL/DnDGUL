@@ -5,6 +5,8 @@
 
 # Preserve hand-formatted declarations, alignment and spacing.
 packages/angularjs/src/index.ts
+packages/angularjs/src/draggable.ts
+tests/e2e/angularjs.spec.ts
 examples/angularjs/src/main.ts
 tests/unit/angularjs/register-dnd.test.ts
 tests/types/*.ts

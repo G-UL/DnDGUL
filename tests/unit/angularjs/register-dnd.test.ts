@@ -15,7 +15,8 @@ runtime()
 			(name: string, requires?: string[]) => {
 				if (requires) modules.set(name,
 										  {name,
-										   requires} as IModule);
+										   requires,
+										   directive: vi.fn()} as unknown as IModule);
 
 				const current = modules.get(name);
 				if (!current) throw new Error("[$injector:nomod] Module unavailable");
@@ -38,6 +39,9 @@ test(
 		expect(original.requires).toEqual([]);
 		expect(registerDnd(first)).toBe(name);
 		expect(first.module(name)).toBe(original);
+		expect(original.directive).toHaveBeenCalledWith("dndDraggable",
+													   expect.any(Function));
+		expect(original.directive).toHaveBeenCalledOnce();
 		expect(registerDnd(second)).toBe(name);
 		expect(second.module(name)).not.toBe(original);
 	}

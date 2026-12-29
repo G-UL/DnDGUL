@@ -1,5 +1,6 @@
 import type {IAngularStatic,
 			 IModule} from "angular";
+import {draggable} from "./draggable.js";
 
 
 const name = "dndgul";
@@ -20,7 +21,11 @@ export function registerDnd(angular: Pick<IAngularStatic, "module">): "dndgul"
 		if (!(error instanceof Error) ||
 			!error.message.startsWith("[$injector:nomod]")) throw error;
 
-		registered.add(angular.module(name, []));
+		const adapter = angular.module(name,
+									   []);
+		adapter.directive("dndDraggable",
+						  draggable);
+		registered.add(adapter);
 		return name;
 	}
 

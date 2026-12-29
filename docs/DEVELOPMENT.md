@@ -118,7 +118,7 @@ Stop the server with Ctrl+C.
 
 The [AngularJS preview](http://127.0.0.1:5173/angularjs/) displays the
 loaded runtime version through an AngularJS binding with strict dependency
-injection enabled. Drag-and-drop directives are still pending.
+injection enabled. The preview does not yet include a drop target.
 The example installs `angular` 1.8.3 directly. The adapter declares it as
 a peer so an existing application supplies its own instance. Both workspaces
 use `@types/angular` 1.8.10 for development. npm may hoist these packages
@@ -136,6 +136,24 @@ const app = angular.module("preview", [registerDnd(angular)]);
 
 Repeated calls reuse the same module. If another module already owns the
 name `dndgul`, registration throws and leaves that module intact.
+
+Use `dnd-draggable` on a row with a stable item ID. All three attributes
+take AngularJS expressions. Use `card.id` directly to preserve numeric IDs.
+
+```html
+<li ng-repeat="card in list.items track by card.id"
+    dnd-controller="vm.controller"
+    dnd-list-id="list.id"
+    dnd-draggable="card.id">
+    <span ng-bind="card.title"></span>
+</li>
+```
+
+`vm.controller` is a shared `DndController` from `@dndgul/dom`. Register the
+source list with the same controller before dragging. The directive releases
+the previous registration when the controller or either ID changes, and
+cleans up when AngularJS destroys the row or its scope. The application
+owns the shared controller and disposes it when the board is destroyed.
 
 [AngularJS support ended in January 2022](https://docs.angularjs.org/).
 `npm audit` reports high-severity issues in `angular` with no available fix.
