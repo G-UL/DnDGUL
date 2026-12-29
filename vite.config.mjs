@@ -23,6 +23,7 @@ export default defineConfig({
 				"index.html",
 				"vanilla/index.html",
 				"vanilla/nested.html",
+				"vanilla/transfer.html",
 				"react/index.html",
 				"react/nested.html",
 				"react/transfer.html",

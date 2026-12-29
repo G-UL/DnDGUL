@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta content="width=device-width, initial-scale=1"
+			  name="viewport">
+		<title>Transfer lists · Vanilla JS · DnDGUL</title>
+		<link href="../shared/src/style.css"
+			  rel="stylesheet">
+		<link href="../shared/src/transfer.css"
+			  rel="stylesheet">
+		<script src="./src/transfer.ts"
+				type="module">
+		</script>
+	</head>
+
+	<body class="transfers">
+		<header>
+			<div class="wrap">
+				<strong>
+					<svg aria-hidden="true"
+						 height="32"
+						 viewBox="0
+								  0
+								  32
+								  32"
+						 width="32">
+						<rect fill="#4946D8"
+							  height="32"
+							  rx="9"
+							  width="32" />
+						<path d="M8
+								 9h11M13
+								 16h11M8
+								 23h11"
+							  stroke="white"
+							  stroke-linecap="round"
+							  stroke-width="3.5" />
+					</svg>
+					DnDGUL
+				</strong>
+
+				<a href="../"><span aria-hidden="true">←</span> All examples</a>
+			</div>
+		</header>
+
+		<main class="wrap">
+			<div class="heading">
+				<div>
+					<nav aria-label="Vanilla demos">
+						<a href="./">Simple lists</a>
+
+						<a href="./nested.html">Nested lists</a>
+
+						<a aria-current="page"
+						   href="./transfer.html">
+							Transfer lists
+						</a>
+					</nav>
+					<h1>Vanilla JS</h1>
+				</div>
+
+				<button id="reset">
+					<svg aria-hidden="true"
+						 viewBox="0 0 24 24">
+						<path d="M4 4v6h6M4 10a8 8 0 1 1 1 7" />
+					</svg>
+					Reset
+				</button>
+			</div>
+
+			<p>Drag a card or use its arrow to move it. Remove All returns every selected card to Available.</p>
+
+			<div class="board">
+				<section>
+					<h2 id="title-A">Available <span id="count-A"></span></h2>
+
+					<ul aria-labelledby="title-A"
+						id="A">
+					</ul>
+				</section>
+
+				<div class="bulk">
+					<button class="primary"
+							data-source="A">
+						Add All
+						<svg aria-hidden="true"
+							 viewBox="0 0 24 24">
+							<path d="m5 6 6 6-6 6m8-12 6 6-6 6" />
+						</svg>
+					</button>
+
+					<button data-source="B">
+						<svg aria-hidden="true"
+							 viewBox="0 0 24 24">
+							<path d="m19 6-6 6 6 6m-8-12-6 6 6 6" />
+						</svg>
+						Remove All
+					</button>
+				</div>
+
+				<section>
+					<h2 id="title-B">Selected <span id="count-B"></span></h2>
+
+					<ul aria-labelledby="title-B"
+						id="B">
+					</ul>
+				</section>
+			</div>
+
+			<footer>
+				<span id="status"
+					  role="status">
+					Ready to transfer
+				</span>
+
+				<span id="moves">0 moves</span>
+			</footer>
+		</main>
+
+		<template id="card">
+			<li>
+				<div class="card-body">
+					<span aria-hidden="true"
+						  class="grip">
+					</span>
+
+					<span class="id"></span>
+
+					<span class="title"></span>
+				</div>
+
+				<button class="transfer">
+					<svg aria-hidden="true"
+						 viewBox="0 0 24 24">
+						<path d="M4 12h16m-7-7 7 7-7 7" />
+					</svg>
+				</button>
+			</li>
+		</template>
+	</body>
+</html>

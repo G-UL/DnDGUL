@@ -8,6 +8,8 @@ lists in the [React demo](http://127.0.0.1:5173/react/) or the
 The nested demos for [React](http://127.0.0.1:5173/react/nested.html) and
 [Vanilla JS](http://127.0.0.1:5173/vanilla/nested.html) let you move
 whole containers and edit items after moving them.
+In the [Vanilla JS transfer demo](http://127.0.0.1:5173/vanilla/transfer.html),
+drag a card, use its arrow or move a whole list with Add All and Remove All.
 The [React transfer demo](http://127.0.0.1:5173/react/transfer.html) moves
 one card, checked cards or a whole list between Available and Selected.
 Search either side by ID or title, then drag any checked card to move

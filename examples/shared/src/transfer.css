@@ -25,7 +25,8 @@
 }
 
 
-.transfers li label
+.transfers li label,
+.transfers .card-body
 {
 	align-items: center;
 	align-self: stretch;
@@ -36,6 +37,7 @@
 }
 
 
+.transfers .card-body,
 .transfers .grip
 {
 	cursor: grab;
@@ -109,7 +111,7 @@
 }
 
 
-.bulk button:nth-child(2):enabled
+.bulk .primary:enabled
 {
 	background: var(--accent);
 	border-color: var(--accent);
@@ -117,7 +119,7 @@
 }
 
 
-.bulk button:nth-child(2):enabled:hover
+.bulk .primary:enabled:hover
 {
 	background: #3834B2;
 }

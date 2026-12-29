@@ -9,11 +9,9 @@ import {initialLists,
 		simpleModel,
 		type Card,
 		type Lane} from "../../shared/src/simple";
+import {labels,
+		planTransfer} from "../../shared/src/transfer";
 import {Heading} from "./heading";
-
-
-const labels = {A: "Available",
-				B: "Selected"};
 
 
 const emptySearch = {A: "",
@@ -190,16 +188,11 @@ export function TransferLists()
 		const first = cards[0];
 		if (!first) return ;
 
-		// Plan the entire batch against one snapshot before updating either list.
-		const intent: DropIntent = {sourceListId: source.id,
-									itemIds: cards.map(card => card.id),
-									targetListId: target.id,
-									slot: lists.find(list => list.id === target.id)!.items.length,
-									effect: "move"};
-		const result = planDrop(lists,
-								intent,
-								simpleModel);
-		if (!result.ok)
+		const result = planTransfer(lists,
+									source.id,
+									target.id,
+									cards);
+		if (!result)
 		{
 			setStatus("Move rejected.");
 			return ;
@@ -212,8 +205,7 @@ export function TransferLists()
 						`[data-source="${target.id}"]` :
 						`[data-item="${CSS.escape(first.id)}"] ${control}`;
 		if (!matches(first, search[target.id])) focus.current = `#search-${target.id}`;
-		commit({intent,
-				next: result.next});
+		commit(result);
 	}
 
 
@@ -334,7 +326,8 @@ export function TransferLists()
 						</svg>
 					</button>
 
-					<button disabled={!toAdd.length}
+					<button className="primary"
+							disabled={!toAdd.length}
 							onClick={() => transfer(available,
 													selected,
 													toAdd,
