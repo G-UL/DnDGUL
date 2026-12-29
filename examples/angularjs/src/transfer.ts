@@ -7,9 +7,14 @@ import {initialLists,
 		simpleModel,
 		type Card,
 		type Lane} from "../../shared/src/simple";
-import {dragMessage,
+import {checkedCards,
+		dragMessage,
+		emptySearch,
+		filterLists,
 		labels,
+		matches,
 		planTransfer,
+		resolveTransferDrop,
 		transferMessage} from "../../shared/src/transfer";
 
 
@@ -19,20 +24,34 @@ TransferController($scope: IScope)
 	const vm = {
 		version: angular.version.full,
 		lists: initialLists,
+		visible: initialLists,
+		search: {...emptySearch},
+		checked: new Set<string>(),
 		labels,
 		actions: {A: "Add",
 				  B: "Remove"},
 		moves: 0,
 		status: "Ready to transfer",
 		list,
+		refresh,
+		count,
+		toggle,
+		batch,
+		allLabel,
 		transfer,
 		reset,
 		controller: createDndController<Lane, Card>(
 			$scope,
 			{
 				model: simpleModel,
-				getSnapshot: (): readonly Lane[] => vm.lists,
-				onCommit: commit,
+				getSnapshot: (): readonly Lane[] => vm.visible,
+				onCommit: drop => {
+					const result = resolveTransferDrop(vm.lists,
+													   vm.visible,
+													   drop);
+					if (result) commit(result);
+					else vm.status = "Move rejected.";
+				},
 				onStart: ({itemIds}) => {
 					vm.status = dragMessage(itemIds);
 				},
@@ -48,7 +67,53 @@ TransferController($scope: IScope)
 	function
 	list(id: Lane["id"]): Lane
 	{
-		return vm.lists.find(lane => lane.id === id)!;
+		return vm.visible.find(lane => lane.id === id)!;
+	}
+
+
+	function
+	refresh()
+	{
+		vm.visible = filterLists(vm.lists,
+								 vm.search);
+	}
+
+
+	function
+	count(lane: Lane)
+	{
+		const total = vm.lists.find(source => source.id === lane.id)!.items.length;
+
+		return vm.search[lane.id].trim() ?
+			   `${lane.items.length} of ${total}` :
+			   String(total);
+	}
+
+
+	function
+	toggle(id: string)
+	{
+		if (vm.checked.has(id)) vm.checked.delete(id);
+		else vm.checked.add(id);
+	}
+
+
+	function
+	batch(source: Lane["id"])
+	{
+		return checkedCards(list(source),
+							vm.checked);
+	}
+
+
+	function
+	allLabel(source: Lane["id"])
+	{
+		const label = `${vm.actions[source]} All`;
+
+		return vm.search[source].trim() ?
+			   `${label} Matches (${list(source).items.length})` :
+			   label;
 	}
 
 
@@ -63,27 +128,39 @@ TransferController($scope: IScope)
 		}
 
 		const target = next.find(lane => lane.id === intent.targetListId)!;
+		if (intent.sourceListId !== intent.targetListId)
+		{
+			for (const id of intent.itemIds) vm.checked.delete(String(id));
+		}
+
 		vm.lists = next;
+		refresh();
 		vm.moves++;
 		vm.status = transferMessage(intent,
 									target,
-									"");
+									vm.search[target.id]);
 	}
 
 
 	function
 	transfer(source: Lane["id"],
-			 card?: Card)
+			 choice: Card | "all" | "checked")
 	{
 		const target = source === "A" ?
 					   "B" :
 					   "A";
+		const cards = choice === "all" ?
+					  list(source).items :
+					  choice === "checked" ?
+					  batch(source) :
+					  [choice];
+		const first = cards[0];
+		if (!first) return ;
+
 		const result = planTransfer(vm.lists,
 									source,
 									target,
-									card ?
-									[card] :
-									list(source).items);
+									cards);
 		if (!result)
 		{
 			vm.status = "Move rejected.";
@@ -94,10 +171,15 @@ TransferController($scope: IScope)
 		commit(result);
 
 		// ng-click finishes its digest before the new row or bulk button receives focus.
-		const selector = card ?
-						 `[data-item="${CSS.escape(card.id)}"] .transfer` :
-						 `[data-source="${target}"]`;
-		queueMicrotask(() => document.querySelector<HTMLButtonElement>(selector)?.focus());
+		const control = choice === "checked" ?
+						"input" :
+						".transfer";
+		let selector = choice === "all" ?
+					   `[data-source="${target}"]` :
+					   `[data-item="${CSS.escape(first.id)}"] ${control}`;
+		if (!matches(first, vm.search[target])) selector = `#search-${target}`;
+
+		queueMicrotask(() => document.querySelector<HTMLElement>(selector)?.focus());
 	}
 
 
@@ -105,6 +187,9 @@ TransferController($scope: IScope)
 	reset()
 	{
 		vm.lists = initialLists;
+		vm.search = {...emptySearch};
+		vm.checked.clear();
+		refresh();
 		vm.moves = 0;
 		vm.status = "Original order restored.";
 	}

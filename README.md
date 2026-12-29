@@ -10,7 +10,8 @@ Core supports moving or copying ordered selections of items and containers throu
 | Move containers and edit items after moving them | [Nested lists](http://127.0.0.1:5173/vanilla/nested.html) | [Nested lists](http://127.0.0.1:5173/react/nested.html) | [Nested lists](http://127.0.0.1:5173/angularjs/nested.html) |
 | Move one card or transfer a whole list | [Transfer lists](http://127.0.0.1:5173/vanilla/transfer.html) | [Transfer lists](http://127.0.0.1:5173/react/transfer.html) | [Transfer lists](http://127.0.0.1:5173/angularjs/transfer.html) |
 
-Vanilla JS and React also support search and moving checked cards together.
+All three transfer demos support search and moving checked cards with Add and
+Remove. Vanilla JS and React also support dragging checked cards together.
 See [Transfer lists](docs/DEVELOPMENT.md#transfer-lists) for keyboard controls
 and an example of dropping cards into a filtered list.
 The [AngularJS examples](docs/DEVELOPMENT.md#angularjs-workspace) are for local legacy development.

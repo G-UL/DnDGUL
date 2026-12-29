@@ -208,14 +208,14 @@ and press Enter. Focus follows the card.
 moves cards in the opposite direction. Each batch counts as one move.
 Reset restores both lists and clears the move count.
 
-#### Search and selection in Vanilla JS and React
+#### Search and selection
 
 | Action | Result |
 | --- | --- |
 | Click a card or press Space on its checkbox | Toggle its check. Each list has its own count. |
 | Click Add or Remove | Append visible checked cards in their current list order. |
 | Click Add All or Remove All | Append the whole source list. During a search, the button shows the number of matches and moves only those matches. |
-| Drag a checked card | Move all visible checked cards in that list together. |
+| Drag a checked card | Vanilla JS and React move all visible checked cards in that list together. AngularJS moves the dragged card alone. |
 | Drag an unchecked card or click a card’s arrow | Move that card alone. |
 | Press Escape during a drag | Cancel the move and keep the order and checks. |
 | Reset | Restore both lists and clear searches, checks and the move count. |
@@ -229,8 +229,9 @@ half of B2. The count becomes **1 of 6** because A1 does not match the
 search. Clear the search to see B1, B2, A1, B3, B4, B5. If the destination
 has no matches, dropping there appends after all hidden cards.
 
-The [Vanilla implementation](../examples/vanilla/src/transfer.ts) and
-[React implementation](../examples/react/src/transfer.tsx) use the same
+The [Vanilla JS](../examples/vanilla/src/transfer.ts),
+[React](../examples/react/src/transfer.tsx) and
+[AngularJS](../examples/angularjs/src/transfer.ts) demos use the same
 [transfer helpers](../examples/shared/src/transfer.ts). They keep the full
 lists in application state and give the drag adapter the visible rows.
 `resolveTransferDrop` maps the visible insertion position back to the full
@@ -265,8 +266,8 @@ that Escape, releasing outside the lists and dropping a container into its
 own descendant leave the board unchanged and remove the preview.
 
 The [transfer suite](../tests/e2e/transfer.spec.ts) checks bulk moves, empty
-lists and keyboard focus across all three adapters. Vanilla JS and React
-also cover selection, filtered drops and retrying after cancellation.
+lists, keyboard focus, selection and filtered drops across all three adapters.
+Vanilla JS and React also cover group drags and retrying after cancellation.
 To run only these checks in Docker, use the following command from the root.
 
 ```sh

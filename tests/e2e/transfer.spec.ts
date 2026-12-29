@@ -100,16 +100,6 @@ for (const adapter of ["vanilla", "react", "angularjs"])
 					await expect(page.locator("#moves")).toHaveText("2 moves");
 				}
 			);
-		}
-	);
-}
-
-
-for (const adapter of ["vanilla", "react"])
-{
-	test.describe(
-		adapter,
-		() => {
 			test(
 				"row clicks, checkboxes and Space toggle independent batches in list order",
 				async ({page}) => {
@@ -310,6 +300,16 @@ for (const adapter of ["vanilla", "react"])
 					await expect(page.locator("#moves")).toHaveText("1 move");
 				}
 			);
+		}
+	);
+}
+
+
+for (const adapter of ["vanilla", "react"])
+{
+	test.describe(
+		adapter,
+		() => {
 			test(
 				"a destination with no matches appends the group after all hidden cards",
 				async ({page}) => {
