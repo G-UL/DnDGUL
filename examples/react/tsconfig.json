@@ -1,6 +1,12 @@
 {
 	"extends": "../../tsconfig.base.json",
-	"compilerOptions": { "jsx": "react-jsx" },
+	"compilerOptions":
+	{
+		"jsx": "react-jsx",
+		"paths": {"@dndgul/core": ["../../packages/core/src/index.ts"],
+				  "@dndgul/dom": ["../../packages/dom/src/index.ts"],
+				  "@dndgul/react": ["../../packages/react/src/index.ts"]}
+	},
 	"include": ["src",
 				"../../tests/types/strict.ts",
 				"../../tests/types/browser.ts"]

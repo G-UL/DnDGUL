@@ -8,5 +8,6 @@
 	"include": ["vitest.config.mts",
 				"tests/unit/**/*.ts"],
 	"exclude": ["tests/unit/dom",
+				"tests/unit/react",
 				"tests/unit/vanilla"]
 }

@@ -288,32 +288,28 @@ before existing bindings change. Call the returned cleanup function when
 the board unmounts. Disposal is safe to repeat and closes the adapter to
 further updates.
 
-## Controlled React example
+## React installation and controlled data
 
-The application owns one snapshot for all lists in a drag scope. In this sketch,
-`model` supplies accessors for list IDs, ordered items, item IDs and child lists,
-plus an immutable list replacement function. Both lists use the same controller.
+The adapter exports [`useDnd`](../packages/react/src/use-dnd.ts) and the
+types `UseDndOptions<List, Item>` and `DndBindings` from `@dndgul/react`.
+See the [React guide](REACT.md) for local installation, the controlled
+data structure, a complete component and website integration.
 
-```tsx
-import { useDnd } from '@dndgul/react'
+Use one hook for all lists that exchange items. Refs register existing
+elements on attachment and release them on detach. Mounted refs stay stable
+across rerenders while the list ID and orientation or item ID and parent
+stay the same. If you wrap a ref, return its cleanup function or forward
+`null` when React detaches the element. The last detached ref
+disposes the controller. React owns the children. Each drop reads the latest
+committed `value` and passes the next snapshot to `onCommit`.
+If a card changes during a drag, the move preserves the edit. If the latest
+model forbids the drop, `onEnd` reports the rejection and `onCommit` is
+skipped. Callbacks use the latest committed render, so inline handlers
+can read current application state.
 
-function Board({ lists, model, onChange }: BoardProps) {
-  const dnd = useDnd({ value: lists, model, onCommit: ({ next }) => onChange(next) })
-
-  return lists.map(list => (
-    <ul key={list.id} ref={dnd.listRef(list.id)}>
-      {list.items.map(item => (
-        <li key={item.id} ref={dnd.itemRef(list.id, item.id)}>
-          {item.label}
-        </li>
-      ))}
-    </ul>
-  ))
-}
-```
-
-Refs register existing elements and release them on detach. React owns the
-children. Render the preview through an overlay or a React-rendered marker.
+Omit `onPreview` to use the default overlay. Supply it to render your own
+marker. Switching between those modes replaces the bindings and cancels
+an active drag. Updating the callback alone preserves the bindings.
 Keep the selected ID in application state and resolve it against the latest
 snapshot so editing a moved item updates its new location.
 

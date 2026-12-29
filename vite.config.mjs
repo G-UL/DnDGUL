@@ -12,6 +12,7 @@ export default defineConfig({
 		alias: {
 			"@dndgul/core": resolve(root, "../packages/core/src/index.ts"),
 			"@dndgul/dom": resolve(root, "../packages/dom/src/index.ts"),
+			"@dndgul/react": resolve(root, "../packages/react/src/index.ts"),
 			"@dndgul/vanilla": resolve(root, "../packages/vanilla/src/index.ts")
 		}
 	},
@@ -23,6 +24,8 @@ export default defineConfig({
 				"vanilla/index.html",
 				"vanilla/nested.html",
 				"react/index.html",
+				"react/nested.html",
+				"react/transfer.html",
 				"angularjs/index.html"
 			].map((page) => resolve(root, page))
 		}

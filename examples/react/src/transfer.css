@@ -1,0 +1,154 @@
+.transfers .board
+{
+	grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+}
+
+
+.transfers li
+{
+	padding: 0;
+}
+
+
+.transfers li:has(:checked)
+{
+	background: var(--tint);
+	border-color: var(--tone);
+}
+
+
+.transfers li[data-dragging]
+{
+	border-color: var(--tone);
+	border-style: dashed;
+	opacity: 0.65;
+}
+
+
+.transfers li label
+{
+	align-items: center;
+	align-self: stretch;
+	cursor: pointer;
+	display: flex;
+	flex: 1;
+	padding: 0.55rem 0 0.55rem 0.55rem;
+}
+
+
+.transfers .grip
+{
+	cursor: grab;
+}
+
+
+.transfers input[type="search"]
+{
+	background: white;
+	border: 1px solid var(--border);
+	border-radius: 0.625rem;
+	color: var(--ink);
+	font: inherit;
+	font-size: 0.9375rem;
+	height: 2.625rem;
+	margin-bottom: 0.875rem;
+	min-width: 0;
+	padding: 0 0.75rem;
+	width: 100%;
+}
+
+
+.transfers .filtered:empty::before
+{
+	content: "No matching cards";
+}
+
+
+.transfers input[type="checkbox"]
+{
+	accent-color: var(--tone);
+	cursor: pointer;
+	flex: none;
+	height: 1.125rem;
+	margin: 0 0.625rem 0 0;
+	width: 1.125rem;
+}
+
+
+.transfers .transfer
+{
+	margin-right: 0.55rem;
+}
+
+
+.bulk
+{
+	align-self: center;
+	display: grid;
+	gap: 0.75rem;
+}
+
+
+.bulk button
+{
+	background: white;
+	border: 1px solid var(--border);
+	color: var(--ink);
+	font-size: 0.875rem;
+	font-weight: 600;
+	gap: 0.5rem;
+	min-height: 2.75rem;
+	padding: 0.5rem;
+	width: 9rem;
+}
+
+
+.bulk svg
+{
+	flex: none;
+}
+
+
+.bulk button:nth-child(2):enabled
+{
+	background: var(--accent);
+	border-color: var(--accent);
+	color: white;
+}
+
+
+.bulk button:nth-child(2):enabled:hover
+{
+	background: #3834B2;
+}
+
+
+.bulk button:disabled
+{
+	background: #EEF0F7;
+	color: var(--muted);
+}
+
+
+@media (max-width: 52rem)
+{
+	.transfers .board
+	{
+		grid-template-columns: 1fr;
+	}
+
+	.bulk
+	{
+		grid-template-columns: repeat(2, 1fr);
+	}
+
+	.bulk button
+	{
+		width: 100%;
+	}
+
+	.bulk svg
+	{
+		transform: rotate(90deg);
+	}
+}

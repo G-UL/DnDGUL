@@ -98,17 +98,32 @@ Vitest runs `tests/unit/**/*.test.ts` once in Node.js with `npm test`.
 The first smoke test verifies that browser globals are absent. The root
 type check also checks the Vitest configuration and unit tests separately
 so Node types stay out of the library workspaces. Unit tests in
-`tests/unit/dom/` and `tests/unit/vanilla/` use the browser test TypeScript configuration for DOM
-types while still running in Node. Core tests retain ES2022-only globals.
+`tests/unit/dom/`, `tests/unit/vanilla/` and `tests/unit/react/` use the browser
+test TypeScript configuration for DOM types while still running in Node.
+Core tests retain ES2022-only globals.
 
 Run `npm run dev` and open the local URL printed by Vite. The index links to
 `/vanilla/`, `/react/` and `/angularjs/`. In the
+[React demo](http://127.0.0.1:5173/react/) or the
 [Vanilla JS demo](http://127.0.0.1:5173/vanilla/), drag A2 before B1 or
-use the arrow buttons. Reset restores both lists. In the
-[nested demo](http://127.0.0.1:5173/vanilla/nested.html), drag Item 13
+use the arrow buttons. Reset restores both lists. In either nested demo
+([React](http://127.0.0.1:5173/react/nested.html) or
+[Vanilla JS](http://127.0.0.1:5173/vanilla/nested.html)), drag Item 13
 before Item 2 and change its number to 77. The selected item should update
-in Container 1, leaving its old column empty. The React and AngularJS
-pages are placeholders. Stop the server with Ctrl+C.
+in Container 1, leaving its old column empty. In the
+[React transfer demo](http://127.0.0.1:5173/react/transfer.html), click a card
+or press Space on its checkbox. Add and Remove move the checked cards
+in list order. Drag any checked card to move the visible checked cards in
+its list together. Dragging an unchecked card or using an arrow moves one
+card. Reordering keeps the checks. Transferring clears the moved cards’
+checks. Press Escape to cancel a drag without changing the selection.
+
+Search each list independently by card ID or title.
+While filtering, Add and Remove act on visible checks, and Add All Matches
+and Remove All Matches move every visible card on their respective sides.
+Hidden checks return when you clear the search. Each batch counts as one
+move. A destination search can hide incoming cards. Reset clears searches
+and checks and restores the original lists. The AngularJS page is a placeholder. Stop the server with Ctrl+C.
 
 `npm run build` runs two steps with Vite 8.4.5 and TypeScript.
 
@@ -129,9 +144,10 @@ npm run test:e2e
 
 Playwright builds the examples and starts a temporary Vite preview on
 `127.0.0.1:4173`. Keep that port free. Each browser checks navigation from
-the index to each adapter page and back. The [Vanilla suite](../tests/e2e/vanilla.spec.ts)
-covers first and last positions, cross-list moves, empty columns, reset,
-keyboard controls, moving containers and editing a moved item. It also checks
+the index to each adapter page and back. The shared [simple](../tests/e2e/simple.spec.ts)
+and [nested](../tests/e2e/nested.spec.ts) suites run against Vanilla JS and React.
+Together they cover first and last positions, cross-list moves, empty columns, reset,
+keyboard controls, moving containers and editing a moved item. They also check
 that Escape, releasing outside the lists and dropping a container into its
 own descendant leave the board unchanged and remove the preview.
 
