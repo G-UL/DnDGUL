@@ -2,7 +2,7 @@ import {expect,
 		test} from "./fixtures";
 
 
-for (const adapter of ["vanilla", "react"])
+for (const adapter of ["vanilla", "react", "angularjs"])
 {
 	test.describe(
 		adapter,

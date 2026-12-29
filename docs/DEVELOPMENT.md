@@ -98,14 +98,15 @@ Vitest runs `tests/unit/**/*.test.ts` once in Node.js with `npm test`.
 The first smoke test verifies that browser globals are absent. The root
 type check also checks the Vitest configuration and unit tests separately
 so Node types stay out of the library workspaces. Unit tests in
-`tests/unit/dom/`, `tests/unit/vanilla/` and `tests/unit/react/` use the browser
+`tests/unit/dom/`, `tests/unit/vanilla/`, `tests/unit/react/` and
+`tests/unit/angularjs/` use the browser
 test TypeScript configuration for DOM types while still running in Node.
 Core tests retain ES2022-only globals.
 
 Run `npm run dev` and open the local URL printed by Vite. The index links to
-`/vanilla/`, `/react/` and `/angularjs/`. In the
-[React demo](http://127.0.0.1:5173/react/) or the
-[Vanilla JS demo](http://127.0.0.1:5173/vanilla/), drag A2 before B1 or
+[Vanilla JS](http://127.0.0.1:5173/vanilla/),
+[React](http://127.0.0.1:5173/react/) and
+[AngularJS](http://127.0.0.1:5173/angularjs/). In any simple list demo, drag A2 before B1 or
 use the arrow buttons. Reset restores both lists. In either nested demo
 ([React](http://127.0.0.1:5173/react/nested.html) or
 [Vanilla JS](http://127.0.0.1:5173/vanilla/nested.html)), drag Item 13
@@ -116,9 +117,9 @@ Stop the server with Ctrl+C.
 
 ### AngularJS workspace
 
-The [AngularJS preview](http://127.0.0.1:5173/angularjs/) displays the
-loaded runtime version through an AngularJS binding with strict dependency
-injection enabled. The preview does not yet include a drop target.
+The [AngularJS simple list demo](../examples/angularjs/src/main.ts) uses
+strict dependency injection and the same cards as Vanilla JS and React.
+AngularJS renders the lists with `ng-repeat` and tracks each card by ID.
 The example installs `angular` 1.8.3 directly. The adapter declares it as
 a peer so an existing application supplies its own instance. Both workspaces
 use `@types/angular` 1.8.10 for development. npm may hoist these packages

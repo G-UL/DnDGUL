@@ -5,24 +5,144 @@
 		<meta content="width=device-width, initial-scale=1"
 			  name="viewport">
 		<title>AngularJS · DnDGUL</title>
-		<link href="../style.css"
+		<link href="../shared/src/style.css"
 			  rel="stylesheet">
-	</head>
-
-	<body>
-		<main ng-controller="PreviewController as preview">
-			<p>DnDGUL / Development preview</p>
-			<h1>AngularJS</h1>
-			<p>AngularJS <span id="version"
-							   ng-bind="preview.version">
-						 </span> is a legacy runtime and is no longer maintained.
-			</p>
-			<p>The <code>@dndgul/angularjs</code> demo will start with sorting items and moving them between lists.</p>
-			<a href="../">All examples</a>
-		</main>
-
 		<script src="./src/main.ts"
 				type="module">
 		</script>
+	</head>
+
+	<body>
+		<header>
+			<div class="wrap">
+				<strong>
+					<svg aria-hidden="true"
+						 height="32"
+						 viewBox="0
+								  0
+								  32
+								  32"
+						 width="32">
+						<rect fill="#4946D8"
+							  height="32"
+							  rx="9"
+							  width="32" />
+						<path d="M8
+								 9h11M13
+								 16h11M8
+								 23h11"
+							  stroke="white"
+							  stroke-linecap="round"
+							  stroke-width="3.5" />
+					</svg>
+					DnDGUL
+				</strong>
+
+				<a href="../"><span aria-hidden="true">←</span> All examples</a>
+			</div>
+		</header>
+
+		<main class="wrap"
+			  ng-cloak
+			  ng-controller="SimpleController as vm">
+			<div class="heading">
+				<div>
+					<nav aria-label="AngularJS demos">
+						<a aria-current="page"
+						   href="./">
+							Simple lists
+						</a>
+					</nav>
+					<h1>AngularJS</h1>
+				</div>
+
+				<button id="reset"
+						ng-click="vm.reset()">
+					<svg aria-hidden="true"
+						 viewBox="0 0 24 24">
+						<path d="M4 4v6h6M4 10a8 8 0 1 1 1 7" />
+					</svg>
+					Reset
+				</button>
+			</div>
+
+			<p>Drag a card to reorder it or move it between lists. You can also use the arrow buttons.</p>
+
+			<div class="board">
+				<section ng-repeat="list in vm.lists track by list.id">
+					<h2 id="title-{{list.id}}">
+						List {{list.id}}
+						<span ng-bind="list.items.length"></span>
+					</h2>
+
+					<ul aria-labelledby="title-{{list.id}}"
+						dnd-controller="vm.controller"
+						dnd-list="list.id"
+						id="{{list.id}}"
+						ng-class="{empty: !list.items.length}">
+						<li data-item="{{card.id}}"
+							dnd-controller="vm.controller"
+							dnd-draggable="card.id"
+							dnd-list-id="list.id"
+							ng-repeat="card in list.items track by card.id">
+							<span aria-hidden="true"
+								  class="grip">
+							</span>
+
+							<span class="id"
+								  ng-bind="card.id">
+							</span>
+
+							<span class="title"
+								  ng-bind="card.title">
+							</span>
+
+							<button aria-label="Move {{card.id}} up"
+									class="up"
+									ng-click="vm.move(list, card, $index, 'up')"
+									ng-disabled="$first"
+									title="Move {{card.id}} up">
+								<svg aria-hidden="true"
+									 viewBox="0 0 24 24">
+									<path d="m6 15 6-6 6 6" />
+								</svg>
+							</button>
+
+							<button aria-label="Move {{card.id}} down"
+									class="down"
+									ng-click="vm.move(list, card, $index, 'down')"
+									ng-disabled="$last"
+									title="Move {{card.id}} down">
+								<svg aria-hidden="true"
+									 viewBox="0 0 24 24">
+									<path d="m6 9 6 6 6-6" />
+								</svg>
+							</button>
+
+							<button aria-label="Move {{card.id}} to List {{vm.other(list).id}}"
+									class="transfer"
+									ng-click="vm.move(list, card, $index, 'transfer')"
+									title="Move {{card.id}} to List {{vm.other(list).id}}">
+								<svg aria-hidden="true"
+									 viewBox="0 0 24 24">
+									<path d="M4 12h16m-7-7 7 7-7 7" />
+								</svg>
+							</button>
+						</li>
+					</ul>
+				</section>
+			</div>
+
+			<footer>
+				<span id="status"
+					  ng-bind="vm.status"
+					  role="status">
+				</span>
+
+				<span id="moves">{{vm.moves}} {{vm.moves === 1 ? 'move' : 'moves'}}</span>
+			</footer>
+
+			<p>AngularJS <span id="version" ng-bind="vm.version"></span> is no longer maintained.</p>
+		</main>
 	</body>
 </html>

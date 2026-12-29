@@ -2,17 +2,17 @@
 Framework-independent drag-and-drop lists for Vanilla JavaScript, React and AngularJS, inspired by [angular-drag-and-drop-lists](https://github.com/marceljuenemann/angular-drag-and-drop-lists).
 
 Core supports moving or copying ordered selections of items and containers through
-[`planDrop`](docs/API-RFC.md). After starting Vite, open either version of a demo.
+[`planDrop`](docs/API-RFC.md). After starting Vite, choose a demo below.
 
-| Demo | Vanilla JS | React |
-| --- | --- | --- |
-| Reorder cards and move them between lists | [Simple lists](http://127.0.0.1:5173/vanilla/) | [Simple lists](http://127.0.0.1:5173/react/) |
-| Move containers and edit items after moving them | [Nested lists](http://127.0.0.1:5173/vanilla/nested.html) | [Nested lists](http://127.0.0.1:5173/react/nested.html) |
-| Search by ID or title and move checked cards together | [Transfer lists](http://127.0.0.1:5173/vanilla/transfer.html) | [Transfer lists](http://127.0.0.1:5173/react/transfer.html) |
+| Demo | Vanilla JS | React | AngularJS |
+| --- | --- | --- | --- |
+| Reorder cards and move them between lists | [Simple lists](http://127.0.0.1:5173/vanilla/) | [Simple lists](http://127.0.0.1:5173/react/) | [Simple lists](http://127.0.0.1:5173/angularjs/) |
+| Move containers and edit items after moving them | [Nested lists](http://127.0.0.1:5173/vanilla/nested.html) | [Nested lists](http://127.0.0.1:5173/react/nested.html) | Planned |
+| Search by ID or title and move checked cards together | [Transfer lists](http://127.0.0.1:5173/vanilla/transfer.html) | [Transfer lists](http://127.0.0.1:5173/react/transfer.html) | Planned |
 
 See [Transfer lists](docs/DEVELOPMENT.md#transfer-lists) for keyboard controls
 and an example of dropping cards into a filtered list.
-The AngularJS page is still a placeholder.
+The [AngularJS example](docs/DEVELOPMENT.md#angularjs-workspace) is for local legacy development.
 
 ## Use React on your website
 

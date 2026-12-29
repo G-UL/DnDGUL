@@ -283,7 +283,8 @@ ul
 }
 
 
-ul:empty::before
+ul:empty::before,
+ul.empty::before
 {
 	border: 2px dashed #BFC7D9;
 	border-radius: 0.75rem;
