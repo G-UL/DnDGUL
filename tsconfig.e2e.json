@@ -8,6 +8,7 @@
 				  "@dndgul/dom": ["./packages/dom/src/index.ts"]}
 	},
 	"include": ["playwright.config.ts",
+				"tests/unit/angularjs/**/*.ts",
 				"tests/unit/dom/**/*.ts",
 				"tests/unit/react/**/*.ts",
 				"tests/unit/vanilla/**/*.ts",

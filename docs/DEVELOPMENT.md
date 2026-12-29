@@ -117,11 +117,25 @@ Stop the server with Ctrl+C.
 ### AngularJS workspace
 
 The [AngularJS preview](http://127.0.0.1:5173/angularjs/) displays the
-loaded runtime version. Drag-and-drop directives are still pending.
+loaded runtime version through an AngularJS binding with strict dependency
+injection enabled. Drag-and-drop directives are still pending.
 The example installs `angular` 1.8.3 directly. The adapter declares it as
 a peer so an existing application supplies its own instance. Both workspaces
 use `@types/angular` 1.8.10 for development. npm may hoist these packages
 to the root during a workspace install.
+
+Call `registerDnd` before bootstrapping your application. It uses the
+AngularJS instance you pass in and returns the module name `dndgul`.
+
+```ts
+import angular from "angular";
+import {registerDnd} from "@dndgul/angularjs";
+
+const app = angular.module("preview", [registerDnd(angular)]);
+```
+
+Repeated calls reuse the same module. If another module already owns the
+name `dndgul`, registration throws and leaves that module intact.
 
 [AngularJS support ended in January 2022](https://docs.angularjs.org/).
 `npm audit` reports high-severity issues in `angular` with no available fix.

@@ -10,13 +10,19 @@
 	</head>
 
 	<body>
-		<main>
+		<main ng-controller="PreviewController as preview">
 			<p>DnDGUL / Development preview</p>
 			<h1>AngularJS</h1>
-			<p>AngularJS <span id="version"></span> is a legacy runtime and is no longer maintained.</p>
+			<p>AngularJS <span id="version"
+							   ng-bind="preview.version">
+						 </span> is a legacy runtime and is no longer maintained.
+			</p>
 			<p>The <code>@dndgul/angularjs</code> demo will start with sorting items and moving them between lists.</p>
 			<a href="../">All examples</a>
 		</main>
-		<script type="module" src="./src/main.ts"></script>
+
+		<script src="./src/main.ts"
+				type="module">
+		</script>
 	</body>
 </html>

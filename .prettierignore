@@ -4,6 +4,9 @@
 **/test-results/
 
 # Preserve hand-formatted declarations, alignment and spacing.
+packages/angularjs/src/index.ts
+examples/angularjs/src/main.ts
+tests/unit/angularjs/register-dnd.test.ts
 tests/types/*.ts
 tests/types/react.tsx
 tests/unit/batch.test.ts
