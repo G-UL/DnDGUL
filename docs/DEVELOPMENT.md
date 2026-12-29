@@ -197,10 +197,18 @@ Vanilla JS examples do not load AngularJS.
 
 ### Transfer lists
 
-Open [Vanilla JS](http://127.0.0.1:5173/vanilla/transfer.html) or
-[React](http://127.0.0.1:5173/react/transfer.html). Both start with five
-cards in Available and five in Selected. Add moves cards to Selected.
-Remove returns cards to Available. Each successful batch counts as one move.
+Open [Vanilla JS](http://127.0.0.1:5173/vanilla/transfer.html),
+[React](http://127.0.0.1:5173/react/transfer.html) or
+[AngularJS](http://127.0.0.1:5173/angularjs/transfer.html). Each starts with
+five cards in Available and five in Selected. Drag a card to reorder it or
+move it between lists. To transfer one card by keyboard, focus its arrow
+and press Enter. Focus follows the card.
+
+**Add All** appends Available to Selected in the current order. **Remove All**
+moves cards in the opposite direction. Each batch counts as one move.
+Reset restores both lists and clears the move count.
+
+#### Search and selection in Vanilla JS and React
 
 | Action | Result |
 | --- | --- |
@@ -256,8 +264,9 @@ keyboard controls, moving containers and editing a moved item. They also check
 that Escape, releasing outside the lists and dropping a container into its
 own descendant leave the board unchanged and remove the preview.
 
-The [transfer suite](../tests/e2e/transfer.spec.ts) runs identical scenarios
-for both adapters, including filtered drops and retrying after cancellation.
+The [transfer suite](../tests/e2e/transfer.spec.ts) checks bulk moves, empty
+lists and keyboard focus across all three adapters. Vanilla JS and React
+also cover selection, filtered drops and retrying after cancellation.
 To run only these checks in Docker, use the following command from the root.
 
 ```sh

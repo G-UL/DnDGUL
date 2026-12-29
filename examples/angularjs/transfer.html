@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta content="width=device-width, initial-scale=1"
+			  name="viewport">
+		<title>Transfer lists · AngularJS · DnDGUL</title>
+		<link href="../shared/src/style.css"
+			  rel="stylesheet">
+		<link href="../shared/src/transfer.css"
+			  rel="stylesheet">
+		<script src="./src/transfer.ts"
+				type="module">
+		</script>
+	</head>
+
+	<body class="transfers">
+		<header>
+			<div class="wrap">
+				<strong>
+					<svg aria-hidden="true"
+						 height="32"
+						 viewBox="0
+								  0
+								  32
+								  32"
+						 width="32">
+						<rect fill="#4946D8"
+							  height="32"
+							  rx="9"
+							  width="32" />
+						<path d="M8
+								 9h11M13
+								 16h11M8
+								 23h11"
+							  stroke="white"
+							  stroke-linecap="round"
+							  stroke-width="3.5" />
+					</svg>
+					DnDGUL
+				</strong>
+
+				<a href="../"><span aria-hidden="true">←</span> All examples</a>
+			</div>
+		</header>
+
+		<main class="wrap"
+			  ng-cloak
+			  ng-controller="TransferController as vm">
+			<div class="heading">
+				<div>
+					<nav aria-label="AngularJS demos">
+						<a href="./">Simple lists</a>
+
+						<a href="./nested.html">Nested lists</a>
+
+						<a aria-current="page"
+						   href="./transfer.html">
+							Transfer lists
+						</a>
+					</nav>
+
+					<h1>AngularJS</h1>
+				</div>
+
+				<button id="reset"
+						ng-click="vm.reset()">
+					<svg aria-hidden="true"
+						 viewBox="0 0 24 24">
+						<path d="M4 4v6h6M4 10a8 8 0 1 1 1 7" />
+					</svg>
+					Reset
+				</button>
+			</div>
+
+			<p>Drag cards to reorder or transfer them. Use an arrow to move one card, or Add All and Remove All to move a whole list.</p>
+
+			<div class="board">
+				<section ng-repeat-start="list in vm.lists track by list.id">
+					<h2 id="title-{{list.id}}">
+						{{vm.labels[list.id]}}
+						<span aria-live="polite"
+							  ng-bind="list.items.length">
+						</span>
+					</h2>
+
+					<ul aria-labelledby="title-{{list.id}}"
+						dnd-controller="vm.controller"
+						dnd-list="list.id"
+						id="{{list.id}}"
+						ng-class="{empty: !list.items.length}">
+						<li data-item="{{card.id}}"
+							dnd-controller="vm.controller"
+							dnd-draggable="card.id"
+							dnd-list-id="list.id"
+							ng-repeat="card in list.items track by card.id">
+							<span aria-hidden="true"
+								  class="grip">
+							</span>
+
+							<span class="id"
+								  ng-bind="card.id">
+							</span>
+
+							<span class="title"
+								  ng-bind="card.title">
+							</span>
+
+							<button aria-label="{{vm.actions[list.id]}} {{card.title}}"
+									class="transfer"
+									ng-click="vm.transfer(list.id, card)"
+									title="{{vm.actions[list.id]}} {{card.title}}">
+								<svg aria-hidden="true"
+									 viewBox="0 0 24 24">
+									<path d="M4 12h16m-7-7 7 7-7 7" />
+								</svg>
+							</button>
+						</li>
+					</ul>
+				</section>
+
+				<div class="bulk"
+					 ng-if="$first"
+					 ng-repeat-end>
+					<button class="primary"
+							data-source="A"
+							ng-click="vm.transfer('A')"
+							ng-disabled="!vm.list('A').items.length">
+						<span>Add All</span>
+
+						<svg aria-hidden="true"
+							 viewBox="0 0 24 24">
+							<path d="m5 6 6 6-6 6m8-12 6 6-6 6" />
+						</svg>
+					</button>
+
+					<button data-source="B"
+							ng-click="vm.transfer('B')"
+							ng-disabled="!vm.list('B').items.length">
+						<svg aria-hidden="true"
+							 viewBox="0 0 24 24">
+							<path d="m19 6-6 6 6 6m-8-12-6 6 6 6" />
+						</svg>
+
+						<span>Remove All</span>
+					</button>
+				</div>
+			</div>
+
+			<footer>
+				<span id="status"
+					  ng-bind="vm.status"
+					  role="status">
+				</span>
+
+				<span id="moves">{{vm.moves}} {{vm.moves === 1 ? 'move' : 'moves'}}</span>
+			</footer>
+
+			<p>AngularJS <span id="version" ng-bind="vm.version"></span> is no longer maintained.</p>
+		</main>
+	</body>
+</html>
