@@ -19,7 +19,7 @@ Missing means the public feature is absent.
 
 | ID | Status | Evidence and remaining work |
 | --- | --- | --- |
-| R01 Sorting | Partial | [Simple lists](../tests/e2e/simple.spec.ts) exercise vertical boundaries and empty lists. [Hit testing](../tests/unit/dom/hit-test.test.ts) covers both axes and [AngularJS](../tests/e2e/angularjs.spec.ts) switches axes. Verify horizontal first, last and empty slots in all three adapters. |
+| R01 Sorting | Covered | [Simple lists](../tests/e2e/simple.spec.ts) exercise vertical boundaries and empty lists. [Horizontal sorting](../tests/e2e/horizontal.spec.ts) verifies first, last, middle and empty slots across all three adapters. [Hit testing](../tests/unit/dom/hit-test.test.ts) covers both axes and [AngularJS](../tests/e2e/angularjs.spec.ts) switches axes. |
 | R02 Cross-list moves | Covered | [Core](../tests/unit/plan-drop.test.ts) checks atomic updates, stale IDs and replay. [DOM](../tests/unit/dom/controller.test.ts) checks a single commit even when rendering detaches the source. All three simple demos move cards between lists. |
 | R03 Nesting | Covered | [Nested moves](../tests/unit/nested-moves.test.ts) and [browser scenarios](../tests/e2e/nested.spec.ts) cover subtree identity, descendant rejection and a single commit to the deepest eligible list. |
 | R04 Copy and toolbox | Partial | [Copy tests](../tests/unit/copy.test.ts) check fresh subtree IDs and template reuse. Exercise a copy-only toolbox and modifier requests in real browsers across all adapters. |
@@ -32,12 +32,12 @@ Missing means the public feature is absent.
 | R11 Multi-selection | Partial | [Batch tests](../tests/unit/batch.test.ts) cover ordered moves and copies, invalid members and ancestor conflicts. [Transfer scenarios](../tests/e2e/transfer.spec.ts) cover filtered group moves. Add browser coverage for group copy and whole-batch rejection. |
 | R12 Examples | Partial | Simple, Nested and Transfer run in all three adapters. Add Types and Advanced. Use Transfer for the Multi scenario once R11 browser checks pass and document that mapping. |
 
-## Decisions for the next commits
+## Integration progress
 
-1. **6.2 — Horizontal sorting.** Exercise the same board and expected ID order
-   in all three adapters. Check both halves of a card, first and last positions,
-   empty targets and one commit per accepted move. Reuse the existing orientation
-   bindings. No new dependency is needed.
+1. **6.2 — Horizontal sorting verified.** All nine adapter and browser combinations
+   passed. The [test board](../tests/e2e/horizontal.tsx) uses the existing
+   orientation bindings. Each drop checks item order and the number of commits.
+   The fixture builds in memory and stays out of the packages and demos.
 2. **6.3–6.5 — Handles and Types.** Keep input handling in DOM. In
    [preview.ts](../packages/dom/src/preview.ts), flat lists currently measure
    the pointer directly while nested lists check eligibility. A forbidden flat

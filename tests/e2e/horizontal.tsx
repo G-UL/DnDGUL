@@ -1,0 +1,163 @@
+import angular,
+	   {type IScope} from "angular";
+import {useState} from "react";
+import {createRoot} from "react-dom/client";
+import {createDndController,
+		registerDnd} from "../../packages/angularjs/src/index";
+import {useDnd} from "../../packages/react/src/index";
+import {attachDnd} from "../../packages/vanilla/src/index";
+
+
+type Lane = {id: string,
+			 items: readonly number[]};
+
+
+const initial: readonly Lane[] = [{id: "A",
+								   items: [4, 5, 6]},
+								  {id: "B",
+								   items: []}];
+const model = {
+	getListId: (lane: Lane) => lane.id,
+	getItems: (lane: Lane) => lane.items,
+	getItemId: (item: number) => item,
+	withItems: (lane: Lane, items: readonly number[]) => ({...lane,
+														   items})
+};
+const board = document.querySelector("main")!;
+const commits = document.querySelector("output")!;
+
+
+// Count callback invocations independently of framework rendering.
+function
+record()
+{
+	commits.value = String(Number(commits.value) + 1);
+}
+
+
+function
+vanilla()
+{
+	let lists = initial;
+
+
+	function
+	render()
+	{
+		const bindings = lists.map(
+			lane => {
+				const element = document.createElement("ul");
+				element.id = lane.id;
+				const items = lane.items.map(
+					itemId => {
+						const row = document.createElement("li");
+						row.textContent = String(itemId);
+						element.append(row);
+
+						return {element: row,
+								itemId};
+					}
+				);
+
+				return {element,
+						listId: lane.id,
+						orientation: "horizontal" as const,
+						items};
+			}
+		);
+		board.replaceChildren(...bindings.map(binding => binding.element));
+
+		return bindings;
+	}
+
+
+	const adapter = attachDnd<Lane, number>({
+		model,
+		lists: render(),
+		getSnapshot: () => lists,
+		onCommit: ({next}) => {
+			record();
+			lists = next;
+			adapter.update(render());
+		}
+	});
+}
+
+
+function
+ReactBoard()
+{
+	const [value, setValue] = useState(initial);
+	const dnd = useDnd<Lane, number>({
+		model,
+		value,
+		onCommit: ({next}) => {
+			record();
+			setValue(next);
+		}
+	});
+
+	return value.map(
+		lane => (
+			<ul id={lane.id}
+				key={lane.id}
+				ref={dnd.listRef(lane.id,
+								 "horizontal")}>
+				{lane.items.map(
+					id => (
+						<li key={id}
+							ref={dnd.itemRef(lane.id,
+											 id)}>
+							{id}
+						</li>
+					)
+				)}
+			</ul>
+		)
+	);
+}
+
+
+function
+AngularBoard($scope: IScope)
+{
+	const vm = {
+		lists: initial,
+		controller: createDndController<Lane, number>(
+			$scope,
+			{
+				model,
+				getSnapshot: (): readonly Lane[] => vm.lists,
+				onCommit: ({next}) => {
+					record();
+					vm.lists = next;
+				}
+			}
+		)
+	};
+
+	return vm;
+}
+
+
+if (board.dataset.adapter === "vanilla") vanilla();
+else if (board.dataset.adapter === "react") createRoot(board).render(<ReactBoard />);
+else
+{
+	board.innerHTML = `
+		<div ng-controller="AngularBoard as vm">
+			<ul id="{{lane.id}}" ng-repeat="lane in vm.lists track by lane.id"
+				dnd-controller="vm.controller" dnd-list="lane.id" dnd-orientation="'horizontal'">
+				<li ng-repeat="item in lane.items track by item" ng-bind="item"
+					dnd-controller="vm.controller" dnd-list-id="lane.id" dnd-draggable="item"></li>
+			</ul>
+		</div>`;
+	const app = angular.module("horizontal",
+							   [registerDnd(angular)]);
+	app.controller("AngularBoard",
+				   ["$scope",
+					AngularBoard]);
+	angular.bootstrap(board,
+					  [app.name],
+					  {strictDi: true});
+}
