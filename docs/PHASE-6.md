@@ -6,8 +6,7 @@ The baseline passed 167 unit tests and 264 Playwright tests. The browser
 suite ran in Chromium, Firefox and WebKit. All five packages passed the
 archive contents check.
 
-**Two features need implementation across the adapters.** R06 needs drag
-handles and no-drag zones. R10 needs an explicit delete operation. For
+**R10 still needs an explicit delete operation.** For
 copying and restrictions, start with the existing Core rules and test the
 browser behavior before changing the API.
 
@@ -24,7 +23,7 @@ Missing means the public feature is absent.
 | R03 Nesting | Covered | [Nested moves](../tests/unit/nested-moves.test.ts) and [browser scenarios](../tests/e2e/nested.spec.ts) cover subtree identity, descendant rejection and a single commit to the deepest eligible list. |
 | R04 Copy and toolbox | Partial | [Copy tests](../tests/unit/copy.test.ts) check fresh subtree IDs and template reuse. Exercise a copy-only toolbox and modifier requests in real browsers across all adapters. |
 | R05 Restrictions | Partial | [Rules](../tests/unit/restrictions.test.ts) cover types, disabled endpoints, effects and synchronous validation. [React](../tests/e2e/react.spec.ts) tests a target locked mid-drag. Verify feedback and rejection for all adapters in Types. |
-| R06 Handles and exclusions | Missing | [DOM registrations](../packages/dom/src/index.ts) bind a whole item. The visible grip is decorative. Add opt-in handles, no-drag regions and tests for usable inputs, text selection and a handle inside an excluded region. |
+| R06 Handles and exclusions | Covered | [DOM selectors](API-RFC.md#drag-handles-and-no-drag-zones) restrict drag starts. [Browser tests](../tests/e2e/horizontal.spec.ts) exercise inputs, selected text and a handle inside an excluded region across all three adapters. |
 | R07 Styling | Partial | [Preview](../packages/dom/src/preview.ts) supports an overlay, CSS variable and custom callback. Hit tests ignore decoration. Verify custom classes, marker placement and cleanup in the browser with headers and empty lists. |
 | R08 Lifecycle | Covered | [DOM](../tests/unit/dom/controller.test.ts) tests interrupted drags and callback cleanup. [React](../tests/e2e/react.spec.ts) and [AngularJS](../tests/e2e/angularjs.spec.ts) exercise teardown. Shared tests cover Escape, leaving and retry. |
 | R09 Selection | Covered | [Nested scenarios](../tests/e2e/nested.spec.ts) move Item 13, edit it to 77 and locate it by the original ID in all three adapters. |
@@ -38,18 +37,20 @@ Missing means the public feature is absent.
    passed. The [test board](../tests/e2e/horizontal.tsx) uses the existing
    orientation bindings. Each drop checks item order and the number of commits.
    The fixture builds in memory and stays out of the packages and demos.
-2. **6.3–6.5 — Handles and Types.** Keep input handling in DOM. In
+2. **6.3 — Handles and exclusions verified.** The shared DOM controller
+   checks selectors on pointer press. Existing boards retain whole-row dragging.
+3. **6.4–6.5 — Restrictions and Types.** In
    [preview.ts](../packages/dom/src/preview.ts), flat lists currently measure
    the pointer directly while nested lists check eligibility. A forbidden flat
    target can therefore show a marker before [drop](../packages/dom/src/controller.ts)
    rejects it. Add a failing browser case first. Check that rejected targets
    show no insertion marker, leave data unchanged and never call the clone policy.
-3. **6.6–6.9 — Advanced and Multi.** Use one shared toolbox fixture for copy,
+4. **6.6–6.9 — Advanced and Multi.** Use one shared toolbox fixture for copy,
    restrictions and explicit trash. Propose deletion semantics before adding
    the public API. Extend Transfer for batch copy and rejection. Each browser
    test should check IDs, order and commit count. Keep each change independently
    reviewable.
-4. **6.10–6.12 — Final checks.** Verify custom previews, keyboard alternatives,
+5. **6.10–6.12 — Final checks.** Verify custom previews, keyboard alternatives,
    focus, announcements and isolation of untrusted external drops. Rerun the
    browser matrix and record remaining gaps before claiming parity.
 

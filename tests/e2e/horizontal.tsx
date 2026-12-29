@@ -13,7 +13,9 @@ type Lane = {id: string,
 
 
 const initial: readonly Lane[] = [{id: "A",
-								   items: [4, 5, 6]},
+								   items: [4,
+										   5,
+										   6]},
 								  {id: "B",
 								   items: []}];
 const model = {
@@ -25,6 +27,18 @@ const model = {
 };
 const board = document.querySelector("main")!;
 const commits = document.querySelector("output")!;
+const controls = board.dataset.controls;
+const selectors = {
+	...controls &&
+	{noDrag: ".editor, input"},
+	...controls === "handle" &&
+	{handle: ".grip"}
+};
+const fields = `
+	<span class="editor">
+		<input value="Edit me">
+		<span class="grip"><b>Drag</b></span>
+	</span>`;
 
 
 // Count callback invocations independently of framework rendering.
@@ -51,7 +65,9 @@ vanilla()
 				const items = lane.items.map(
 					itemId => {
 						const row = document.createElement("li");
-						row.textContent = String(itemId);
+						if (controls) row.innerHTML = fields;
+
+						row.append(String(itemId));
 						element.append(row);
 
 						return {element: row,
@@ -72,6 +88,7 @@ vanilla()
 
 
 	const adapter = attachDnd<Lane, number>({
+		...selectors,
 		model,
 		lists: render(),
 		getSnapshot: () => lists,
@@ -89,6 +106,7 @@ ReactBoard()
 {
 	const [value, setValue] = useState(initial);
 	const dnd = useDnd<Lane, number>({
+		...selectors,
 		model,
 		value,
 		onCommit: ({next}) => {
@@ -108,6 +126,15 @@ ReactBoard()
 						<li key={id}
 							ref={dnd.itemRef(lane.id,
 											 id)}>
+							{
+								controls &&
+								(
+									<span className="editor">
+										<input defaultValue="Edit me" />
+										<span className="grip"><b>Drag</b></span>
+									</span>
+								)
+							}
 							{id}
 						</li>
 					)
@@ -126,6 +153,7 @@ AngularBoard($scope: IScope)
 		controller: createDndController<Lane, number>(
 			$scope,
 			{
+				...selectors,
 				model,
 				getSnapshot: (): readonly Lane[] => vm.lists,
 				onCommit: ({next}) => {
@@ -148,8 +176,10 @@ else
 		<div ng-controller="AngularBoard as vm">
 			<ul id="{{lane.id}}" ng-repeat="lane in vm.lists track by lane.id"
 				dnd-controller="vm.controller" dnd-list="lane.id" dnd-orientation="'horizontal'">
-				<li ng-repeat="item in lane.items track by item" ng-bind="item"
-					dnd-controller="vm.controller" dnd-list-id="lane.id" dnd-draggable="item"></li>
+				<li ng-repeat="item in lane.items track by item"
+					dnd-controller="vm.controller" dnd-list-id="lane.id" dnd-draggable="item">
+					${controls ? fields : ""}{{item}}
+				</li>
 			</ul>
 		</div>`;
 	const app = angular.module("horizontal",

@@ -36,6 +36,7 @@ packages/core/src/index.ts
 packages/core/src/plan-drop.ts
 packages/dom/src/index.ts
 packages/dom/src/controller.ts
+packages/dom/src/drag-origin.ts
 packages/dom/src/hit-test.ts
 packages/dom/src/preview.ts
 packages/dom/src/session.ts

@@ -73,6 +73,88 @@ start(item: HTMLElement)
 
 
 test(
+	"whole-row dragging needs no pointer listeners by default",
+	() => {
+		const {controller} = setup();
+		const row = element();
+		controller.registerItem(row,
+								"A",
+								13);
+		expect(getEventListeners(row,
+			   "pointerdown")).toHaveLength(0);
+		expect(row.getAttribute("draggable")).toBe("true");
+		controller.dispose();
+	}
+);
+test(
+	"handle presses respect nested registrations and release temporary listeners",
+	() => {
+		const {controller, options} = setup({handle: ".grip",
+											 noDrag: ".editor"});
+		const row = Object.assign(element(),
+								  {nodeType: 1,
+								   matches: () => false});
+		const document = row.ownerDocument;
+		row.setAttribute("draggable",
+						 "true");
+		controller.registerList(element(),
+								"A");
+		const release = controller.registerItem(row,
+												"A",
+												13);
+		const nested = Object.assign(element(),
+									 {nodeType: 1});
+		controller.registerList(nested,
+								"B");
+		const grip = {nodeType: 1,
+					  matches: (selector: string) => selector === ".grip"};
+		const editor = {nodeType: 1,
+						matches: (selector: string) => selector === ".editor"};
+
+		function
+		press(...path: object[])
+		{
+			row.dispatchEvent(Object.assign(new Event("pointerdown"),
+											{button: 0,
+											 isPrimary: true,
+											 composedPath: () => [...path,
+																  row]}));
+		}
+
+		press(grip, nested);
+		expect(row.draggable).toBe(false);
+		press(editor, grip);
+		expect(row.draggable).toBe(false);
+		press({nodeType: 1,
+			   matches: () => true});
+		expect(row.draggable).toBe(false);
+		expect(start(row).defaultPrevented).toBe(false);
+		expect(options.onStart).not.toHaveBeenCalled();
+
+		press(grip,
+			  editor);
+		expect(row.draggable).toBe(true);
+		document.dispatchEvent(new Event("pointerup"));
+		expect(row.draggable).toBe(false);
+		press(grip);
+		document.dispatchEvent(new Event("pointercancel"));
+		expect(row.draggable).toBe(false);
+		press(grip);
+		expect(getEventListeners(document, "pointerup")).toHaveLength(1);
+		release();
+		expect(row.getAttribute("draggable")).toBe("true");
+		expect(getEventListeners(row,
+								 "pointerdown")).toHaveLength(0);
+		expect(getEventListeners(document,
+								 "pointerup")).toHaveLength(0);
+		expect(getEventListeners(document,
+								 "pointercancel")).toHaveLength(0);
+		expect(getEventListeners(document.defaultView!,
+								 "blur")).toHaveLength(0);
+		controller.dispose();
+	}
+);
+test(
 	"items can attach before their list and survive its removal",
 	() => {
 		const {controller, options} = setup();
@@ -175,9 +257,9 @@ test(
 		expect(event.dataTransfer.setData).toHaveBeenCalledWith("application/x-dndgul",
 															   "internal");
 		expect(options.onStart).toHaveBeenCalledWith({sessionId: 1,
-													 sourceListId: "A",
-													 itemIds: [13],
-													 allowedEffects: ["move"]});
+													  sourceListId: "A",
+													  itemIds: [13],
+													  allowedEffects: ["move"]});
 		expect(start(item).defaultPrevented).toBe(true);
 		item.dispatchEvent(new Event("dragend"));
 		item.dispatchEvent(new Event("dragend"));
@@ -218,7 +300,8 @@ test(
 		expect(start(item).dataTransfer.effectAllowed).toBe("copy");
 		selection.reverse();
 		expect(options.onStart).toHaveBeenCalledWith(expect.objectContaining({
-			itemIds: [14, 13],
+			itemIds: [14,
+					  13],
 			allowedEffects: ["copy"]
 		}));
 		expect(cloneItem).not.toHaveBeenCalled();
@@ -228,7 +311,8 @@ test(
 test(
 	"resolve a nested source and check current permissions on every drag",
 	() => {
-		const child = {id: "A", items: [13]};
+		const child = {id: "A",
+					   items: [13]};
 		const source = vi.fn().mockReturnValueOnce(
 			{disabled: true}
 		).mockReturnValueOnce(
@@ -271,8 +355,10 @@ test(
 test.each([
 	{ids: []},
 	{ids: [14]},
-	{ids: [13, 13]},
-	{ids: [13, 99]}
+	{ids: [13,
+		   13]},
+	{ids: [13,
+		   99]}
 ])(
 	"reject invalid selection $ids before starting",
 	({ids}) => {

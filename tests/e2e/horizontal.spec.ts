@@ -40,6 +40,60 @@ test.beforeAll(
 
 for (const adapter of ["vanilla", "react", "angularjs"])
 {
+	for (const mode of ["handle", "exclude"])
+	{
+		test(
+			`${adapter} respects ${mode} controls and keeps text fields usable`,
+			async ({page}) => {
+				await page.setContent(`
+					<style>
+						ul {display: flex; gap: 12px; padding: 0; height: 64px}
+						li {width: 240px; user-select: none}
+						input {width: 90px; user-select: text}
+						.grip {display: inline-block; padding: 8px}
+					</style>
+					<main data-adapter="${adapter}" data-controls="${mode}"></main>
+					<output>0</output>`);
+				await page.addScriptTag({content: board});
+				const row = page.locator("#A li").first();
+				const field = row.locator("input");
+				const target = page.locator("#B");
+				const commits = page.locator("output");
+				await field.fill("Still editable");
+				await field.selectText();
+				expect(await field.evaluate((input: HTMLInputElement) =>
+					input.value.slice(input.selectionStart!,
+									  input.selectionEnd!)
+				)).toBe("Still editable");
+				await field.dragTo(target);
+				await expect(commits).toHaveText("0");
+				await expect(field).toHaveValue("Still editable");
+
+				const body = {sourcePosition: {x: 210,
+											   y: 36}};
+				if (mode === "handle")
+				{
+					await row.dragTo(target,
+									 body);
+					await expect(commits).toHaveText("0");
+					// The inner handle overrides its excluded parent, including its icon.
+					await row.locator(".grip b").dragTo(target);
+				}
+				else
+				{
+					await row.locator(".grip b").dragTo(target);
+					await expect(commits).toHaveText("0");
+					await row.dragTo(target,
+									 body);
+				}
+
+				await expect(commits).toHaveText("1");
+				await expect(target.locator("li")).toHaveText(/4\s*$/);
+				await expect(page.locator("#A li")).toHaveCount(2);
+			}
+		);
+	}
+
 	test(
 		`${adapter} sorts horizontally and transfers into and out of an empty list`,
 		async ({page}) => {

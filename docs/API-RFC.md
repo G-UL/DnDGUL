@@ -165,7 +165,7 @@ native drag sessions, previews and drop transactions.
   the original. Release a binding before reusing its element or ID. Repeated
   cleanup is safe even after reuse. `dispose()` releases all registrations
   and permanently closes the controller to new registrations.
-- Registering an item sets `draggable="true"`. Cleanup restores the previous
+- By default, registering an item sets `draggable="true"`. Cleanup restores the previous
   attribute. At `dragstart`, the source list must be registered and the
   selected IDs must be distinct, include the dragged item and belong to
   that list in the current snapshot. The session captures their order and
@@ -180,9 +180,41 @@ native drag sessions, previews and drop transactions.
   `onEnd` reports one outcome per started session, including cancellation
   or the core rejection reason. Repeated cleanup must not repeat callbacks.
 
+### Drag handles and no-drag zones
+
+Pass optional CSS selectors in the options for `attachDnd`, `useDnd`,
+`createDndController` or `createController`. For example, add these fields
+alongside the model and callbacks.
+
+```ts
+handle: ".grip",
+noDrag: ".editor, input, textarea, select, button"
+```
+
+```html
+<li>
+    <div class="editor">
+        <span class="grip" aria-hidden="true">⠿</span>
+        <input aria-label="Card title">
+    </div>
+</li>
+```
+
+- With `handle`, a primary pointer press must originate on the handle or
+  inside it. Without `handle`, the whole row is eligible except excluded areas.
+- The closest matching element from the press up to the registered row wins.
+  In this example the grip works inside the editor and the input stays editable.
+  If both selectors match the same element, `noDrag` wins. Nested registered
+  items and lists form separate boundaries.
+- With either selector, the row starts with `draggable="false"`. An eligible
+  press enables native dragging on the row. The controller restores the
+  original attribute when the binding is released. No selector matching runs
+  during `dragover`. Keep keyboard movement controls available separately.
+
 ### Cancellation and cleanup
 
-The controller watches the source document only while a drag is active.
+With selectors, a pending press listens for pointer release, pointer
+cancellation and window blur. Drag cancellation listeners start at dragstart.
 Escape, window blur, a hidden document or `pagehide` cancels the session.
 The browser may handle Escape itself and send only `dragend`. Both paths
 clear the preview and report one cancellation without calling `onCommit`.

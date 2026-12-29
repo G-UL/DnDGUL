@@ -4,6 +4,7 @@ import type {ControllerOptions,
 			 DragOutcome,
 			 DragSession} from "./index.js";
 import {createSession} from "./session.js";
+import {createDragOrigin} from "./drag-origin.js";
 import {createPreview,
 		resolveDrop} from "./preview.js";
 
@@ -13,11 +14,13 @@ const transferType = "application/x-dndgul";
 
 export type Binding = | {readonly kind: "list",
 						 readonly listId: Id,
-						 readonly orientation: "vertical" | "horizontal"}
+						 readonly orientation: "vertical" |
+											   "horizontal"}
 					  | {readonly kind: "item",
 						 readonly listId: Id,
 						 readonly itemId: Id,
-						 readonly draggable: string | null};
+						 readonly draggable: string |
+											 null};
 
 
 /** Listen only in the source document and only for the current drag. */
@@ -73,6 +76,11 @@ export function createController<List, Item>(
 ): DndController
 {
 	const bindings = new Map<HTMLElement, Binding>();
+	const origin = options.handle !== undefined ||
+				   options.noDrag !== undefined ?
+				   createDragOrigin(bindings,
+									options) :
+				   undefined;
 	const lists = new Map<Id, HTMLElement>();
 	const items = new Map<Id, HTMLElement>();
 	const preview = createPreview(bindings,
@@ -91,6 +99,7 @@ export function createController<List, Item>(
 
 		const {session, cleanup} = active;
 		active = undefined;
+		origin?.reset();
 		cleanup();
 
 		return session;
@@ -245,6 +254,10 @@ export function createController<List, Item>(
 		if (event.target !== this ||
 			event.defaultPrevented) return ;
 
+		// Native text and control drags must keep their own data and default behavior.
+		if (origin &&
+			!origin.accepts(this)) return ;
+
 		const binding = bindings.get(this);
 		const transfer = event.dataTransfer;
 		if (!transfer ||
@@ -252,7 +265,8 @@ export function createController<List, Item>(
 			binding?.kind !== "item" ||
 			!lists.has(binding.listId)) return event.preventDefault();
 
-		let session: DragSession | undefined;
+		let session: DragSession |
+					 undefined;
 		try
 		{
 			session = createSession(options,
@@ -327,6 +341,7 @@ export function createController<List, Item>(
 									start);
 		element.removeEventListener("dragend",
 									end);
+		origin?.detach(element);
 		if (binding.draggable === null) element.removeAttribute("draggable");
 		else element.setAttribute("draggable",
 								  binding.draggable);
@@ -360,8 +375,10 @@ export function createController<List, Item>(
 		}
 		else
 		{
-			element.setAttribute("draggable",
-								 "true");
+			if (origin) origin.attach(element);
+			else element.setAttribute("draggable",
+									  "true");
+
 			element.addEventListener("dragstart",
 									 start);
 			element.addEventListener("dragend",
