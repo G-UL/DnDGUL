@@ -280,6 +280,54 @@ for (const adapter of ["vanilla", "react"])
 				}
 			);
 			test(
+				"dropping after the last match inserts before trailing hidden cards",
+				async ({page}) => {
+					await page.goto(`/${adapter}/transfer.html`);
+					const right = page.locator("#search-B");
+					await right.fill("B2");
+					await page.locator('[data-item="A1"]').dragTo(page.locator('[data-item="B2"]'),
+																  {targetPosition: {x: 40,
+																					y: 54}});
+					await expect(page.locator("#title-B span")).toHaveText("1 of 6");
+					await expect(page.getByRole("status")).toContainText("hidden");
+					await right.clear();
+					await expect(page.locator("#B .id")).toHaveText(["B1",
+																	 "B2",
+																	 "A1",
+																	 "B3",
+																	 "B4",
+																	 "B5"]);
+					await expect(page.locator("#moves")).toHaveText("1 move");
+				}
+			);
+			test(
+				"a destination with no matches appends the group after all hidden cards",
+				async ({page}) => {
+					await page.goto(`/${adapter}/transfer.html`);
+					const left = page.locator("#search-A");
+					await page.locator('[data-item="A3"] input').check();
+					// Search by the incoming ID so only one card appears after the drop.
+					await left.fill("B2");
+					await expect(page.locator("#A li")).toHaveCount(0);
+					await page.locator('[data-item="B2"] input').check();
+					await page.locator('[data-item="B1"] input').check();
+					await page.locator('[data-item="B2"]').dragTo(page.locator("#A"),
+																  {targetPosition: {x: 80,
+																					y: 40}});
+					await expect(page.locator("#A .id")).toHaveText(["B2"]);
+					await expect(page.getByRole("status")).toContainText("Moved 2 cards to Available.");
+					await left.clear();
+					await expect(page.locator("#A .id")).toHaveText([...available,
+																	 "B1",
+																	 "B2"]);
+					await expect(page.locator("#B .id")).toHaveText(["B3",
+																	 "B4",
+																	 "B5"]);
+					await expect(page.locator("li:has(:checked) .id")).toHaveText(["A3"]);
+					await expect(page.locator("#moves")).toHaveText("1 move");
+				}
+			);
+			test(
 				"reordering a checked group keeps checks tied to card IDs",
 				async ({page}) => {
 					await page.goto(`/${adapter}/transfer.html`);
@@ -355,7 +403,7 @@ for (const adapter of ["vanilla", "react"])
 				}
 			);
 			test(
-				"Escape cancels a group drag and preserves both lists and their checks",
+				"Escape preserves both lists and the next group drag commits once",
 				async ({page}) => {
 					await page.goto(`/${adapter}/transfer.html`);
 					for (const id of ["B1", "B3", "A2"])
@@ -388,6 +436,24 @@ for (const adapter of ["vanilla", "react"])
 					await expect(page.locator("#B .id")).toHaveText(selected);
 					await expect(page.locator("input:checked")).toHaveCount(3);
 					await expect(page.locator("#moves")).toHaveText("0 moves");
+
+					await page.locator('[data-item="B3"]').dragTo(page.locator('[data-item="A2"]'),
+																  {targetPosition: {x: 40,
+																					y: 10}});
+					await expect(page.locator("#A .id")).toHaveText(["A1",
+																	 "B1",
+																	 "B3",
+																	 "A2",
+																	 "A3",
+																	 "A4",
+																	 "A5"]);
+					await expect(page.locator("#B .id")).toHaveText(["B2",
+																	 "B4",
+																	 "B5"]);
+					await expect(page.locator("li:has(:checked) .id")).toHaveText(["A2"]);
+					await expect(page.locator("#moves")).toHaveText("1 move");
+					await expect(page.locator(".dndgul-preview")).toHaveCount(0);
+					await expect(page.locator("[data-dragging]")).toHaveCount(0);
 				}
 			);
 		}
