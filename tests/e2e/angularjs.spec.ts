@@ -78,51 +78,63 @@ for (const destroy of ["scope", "element"])
 	);
 }
 test(
-	"dnd-list changes orientation and releases the target when its scope is destroyed",
+	"AngularJS renders native drops, changes orientation and releases destroyed targets",
 	async ({page}) => {
 		// Exercise the real controller without adding a test board to the demo.
 		const result = await build({
 			configFile: false,
 			logLevel: "error",
-			resolve: {alias: {"@dndgul/core": resolve("packages/core/src/index.ts")}},
+			resolve: {alias: {"@dndgul/core": resolve("packages/core/src/index.ts"),
+							  "@dndgul/dom": resolve("packages/dom/src/index.ts")}},
 			build: {
 				write: false,
-				lib: {entry: resolve("packages/dom/src/index.ts"),
-					  name: "testDom",
+				lib: {entry: resolve("packages/angularjs/src/index.ts"),
+					  name: "testAdapter",
 					  formats: ["iife"]}
 			}
 		});
 		const bundle = Array.isArray(result) ? result[0] : result;
 		if (!bundle ||
-			!("output" in bundle)) throw new Error("Missing DOM test bundle");
+			!("output" in bundle)) throw new Error("Missing AngularJS test bundle");
 
 		await page.goto("/angularjs/");
 		await expect(page.locator("#version")).toHaveText("1.8.3");
 		await page.addScriptTag({content: bundle.output[0].code});
 		await page.evaluate(
 			() => {
-				const {angular, testDom} = window as unknown as {
+				const {angular, testAdapter} = window as unknown as {
 					angular: IAngularStatic,
-					testDom: typeof import("@dndgul/dom")
+					testAdapter: typeof import("../../packages/angularjs/src/index")
 				};
 				const injector = angular.element(document.querySelector("main")!).injector();
 				const root = injector.get("$rootScope");
-				const output = document.createElement("output");
+				const scope = root.$new();
+				const target = scope.$new();
+				const state = {slots: "",
+							   outcome: ""};
 				const lists = [{id: 0,
 								items: [13]},
 							   {id: 1,
 								items: [14]}];
-				const controller = testDom.createController<typeof lists[number], number>({
-					model: {
-						getListId: list => list.id,
-						getItems: list => list.items,
-						getItemId: id => id,
-						withItems: (list, items) => ({...list,
-													  items: [...items]})
-					},
-					getSnapshot: () => lists,
-					onCommit: ({intent}) => output.append(String(intent.slot))
-				});
+				const controller = testAdapter.createDndController<typeof lists[number], number>(
+					scope,
+					{
+						model: {
+							getListId: list => list.id,
+							getItems: list => list.items,
+							getItemId: id => id,
+							withItems: (list, items) => ({...list,
+														  items: [...items]})
+						},
+						getSnapshot: () => lists,
+						onCommit: ({intent}) => {
+							state.slots += intent.slot;
+						},
+						onEnd: (_, outcome) => {
+							state.outcome = outcome.status;
+						}
+					}
+				);
 				const board = document.createElement("section");
 				board.innerHTML = `
 					<ul dnd-controller="controller" dnd-list="0">
@@ -133,19 +145,19 @@ test(
 							style="width: 180px; height: 60px">Target</li>
 					</ul>
 					<button ng-click="axis = 'horizontal'">Horizontal</button>
-					<button ng-click="destroy()">Destroy target</button>`;
-				document.body.append(board,
-									 output);
-				const scope = root.$new();
-				const target = scope.$new();
+					<button ng-click="destroy()">Destroy target</button>
+					<output ng-bind="state.slots"></output>
+					<span id="outcome" ng-bind="state.outcome"></span>`;
+				document.body.append(board);
 				Object.assign(scope,
 							  {controller,
+							   state,
 							   destroy: () => target.$destroy()});
 				const compile = injector.get("$compile");
 				const listsOnPage = board.querySelectorAll("ul");
 				compile(listsOnPage[0]!)(scope);
 				compile(listsOnPage[1]!)(target);
-				for (const button of board.querySelectorAll("button")) compile(button)(scope);
+				for (const element of board.querySelectorAll("button, output, #outcome")) compile(element)(scope);
 				root.$digest();
 			}
 		);
@@ -160,11 +172,13 @@ test(
 														   y: 45}});
 		await drop();
 		await expect(output).toHaveText("1");
+		await expect(page.locator("#outcome")).toHaveText("committed");
 		await page.getByText("Horizontal").click();
 		await drop();
 		await expect(output).toHaveText("10");
 		await page.getByText("Destroy target").click();
 		await drop();
+		await expect(page.locator("#outcome")).toHaveText("cancelled");
 		await expect(output).toHaveText("10");
 	}
 );

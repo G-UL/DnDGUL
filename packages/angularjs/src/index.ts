@@ -4,6 +4,9 @@ import {draggable,
 		list} from "./directives.js";
 
 
+export {createDndController} from "./controller.js";
+
+
 const name = "dndgul";
 const registered = new WeakSet<IModule>();
 

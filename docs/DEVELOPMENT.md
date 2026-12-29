@@ -156,10 +156,31 @@ Lists use vertical hit testing by default. For a horizontal layout, add
 `dnd-orientation="'horizontal'"` to the list or bind an expression such as
 `dnd-orientation="list.axis"`. The application controls the layout with CSS.
 
-`vm.controller` is a shared `DndController` from `@dndgul/dom`. Lists that
-exchange items must share it. Both directives release the previous binding
-when their inputs change or AngularJS destroys the element or its scope.
-The application disposes the shared controller when the board is destroyed.
+Create one controller on the board scope for all lists that exchange items.
+For example, inside a controller with an injected `$scope`, a board model
+and a view model named `vm`, use the AngularJS adapter's helper.
+
+```ts
+import {createDndController} from "@dndgul/angularjs";
+
+vm.controller = createDndController($scope, {
+    model,
+    getSnapshot: () => vm.lists,
+    onCommit: ({next}) => {
+        vm.lists = next;
+    }
+});
+```
+
+The helper accepts the same options as `createController` from `@dndgul/dom`.
+Start, custom preview, commit and end callbacks run synchronously. The helper
+requests a digest with `$evalAsync()` after each callback so AngularJS renders
+the changes. Assign the new lists in `onCommit` before returning. No manual
+`$apply()` is needed.
+
+Both directives release the previous binding when their inputs change or
+AngularJS destroys the element or its scope. Destroying the board scope
+disposes the controller. Call `vm.controller.dispose()` to release it earlier.
 
 [AngularJS support ended in January 2022](https://docs.angularjs.org/).
 `npm audit` reports high-severity issues in `angular` with no available fix.
