@@ -9,7 +9,8 @@ import {initialLists,
 		simpleModel,
 		type Card,
 		type Lane} from "../../shared/src/simple";
-import {labels,
+import {checkedCards,
+		labels,
 		planTransfer} from "../../shared/src/transfer";
 import {Heading} from "./heading";
 
@@ -46,9 +47,10 @@ export function TransferLists()
 	);
 	const available = visible.find(list => list.id === "A")!;
 	const selected = visible.find(list => list.id === "B")!;
-	// Filter in list order, even when cards were checked in a different order.
-	const toAdd = available.items.filter(card => checked.has(card.id));
-	const toRemove = selected.items.filter(card => checked.has(card.id));
+	const toAdd = checkedCards(available,
+							   checked);
+	const toRemove = checkedCards(selected,
+								  checked);
 	const board = useRef<HTMLDivElement>(null);
 	const focus = useRef<string | null>(null);
 

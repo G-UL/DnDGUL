@@ -9,6 +9,16 @@ export const labels = {A: "Available",
 					   B: "Selected"};
 
 
+/** Keep list order regardless of the order in which cards were checked. */
+export function checkedCards(
+	list: Lane,
+	checked: ReadonlySet<string>
+)
+{
+	return list.items.filter(card => checked.has(card.id));
+}
+
+
 /** Append a batch in display order, even when the destination is filtered. */
 export function planTransfer(
 	lists: readonly Lane[],

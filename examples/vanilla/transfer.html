@@ -69,7 +69,7 @@
 				</button>
 			</div>
 
-			<p>Drag a card or use its arrow to move it. Remove All returns every selected card to Available.</p>
+			<p>Click cards to check them, then choose Add or Remove. Drag a card or use its arrow to move it individually.</p>
 
 			<div class="board">
 				<section>
@@ -81,13 +81,33 @@
 				</section>
 
 				<div class="bulk">
-					<button class="primary"
-							data-source="A">
+					<button data-source="A">
 						Add All
 						<svg aria-hidden="true"
 							 viewBox="0 0 24 24">
 							<path d="m5 6 6 6-6 6m8-12 6 6-6 6" />
 						</svg>
+					</button>
+
+					<button class="primary"
+							data-checked="A"
+							disabled>
+						<span>Add (0)</span>
+
+						<svg aria-hidden="true"
+							 viewBox="0 0 24 24">
+							<path d="m9 6 6 6-6 6" />
+						</svg>
+					</button>
+
+					<button data-checked="B"
+							disabled>
+						<svg aria-hidden="true"
+							 viewBox="0 0 24 24">
+							<path d="m15 6-6 6 6 6" />
+						</svg>
+
+						<span>Remove (0)</span>
 					</button>
 
 					<button data-source="B">
@@ -120,15 +140,17 @@
 
 		<template id="card">
 			<li>
-				<div class="card-body">
+				<label>
 					<span aria-hidden="true"
 						  class="grip">
 					</span>
 
+					<input type="checkbox" />
+
 					<span class="id"></span>
 
 					<span class="title"></span>
-				</div>
+				</label>
 
 				<button class="transfer">
 					<svg aria-hidden="true"

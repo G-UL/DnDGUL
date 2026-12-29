@@ -100,67 +100,95 @@ for (const adapter of ["vanilla", "react"])
 					await expect(page.locator("#moves")).toHaveText("2 moves");
 				}
 			);
+			test(
+				"row clicks, checkboxes and Space toggle independent batches in list order",
+				async ({page}) => {
+					await page.goto(`/${adapter}/transfer.html`);
+					const add = page.getByRole("button",
+											   {name: /^Add \(/});
+					const remove = page.getByRole("button",
+												  {name: /^Remove \(/});
+					const palette = page.getByRole("checkbox",
+												   {name: "A2 Pick a color palette"});
+					const icons = page.locator('[data-item="A4"] .title');
+					const contrast = page.getByRole("checkbox",
+													{name: "B3 Check contrast"});
+					await expect(add).toBeDisabled();
+					await expect(remove).toBeDisabled();
+					await icons.click();
+					await expect(add).toHaveText("Add (1)");
+					await icons.click();
+					await expect(add).toBeDisabled();
+					await icons.click();
+					await palette.check();
+					await contrast.press("Space");
+					await expect(add).toHaveText("Add (2)");
+					await expect(remove).toHaveText("Remove (1)");
+					await expect(page.locator("#moves")).toHaveText("0 moves");
+
+					await add.press("Enter");
+					await expect(page.locator("#A .id")).toHaveText(["A1",
+																	 "A3",
+																	 "A5"]);
+					await expect(page.locator("#B .id")).toHaveText([...selected,
+																	 "A2",
+																	 "A4"]);
+					await expect(palette).toBeFocused();
+					await expect(palette).not.toBeChecked();
+					await expect(contrast).toBeChecked();
+					await expect(add).toBeDisabled();
+					await expect(page.locator("#moves")).toHaveText("1 move");
+
+					await page.locator('[data-item="B1"] .id').click();
+					await remove.click();
+					await expect(page.locator("#A .id")).toHaveText(["A1",
+																	 "A3",
+																	 "A5",
+																	 "B1",
+																	 "B3"]);
+					await expect(page.locator("#B .id")).toHaveText(["B2",
+																	 "B4",
+																	 "B5",
+																	 "A2",
+																	 "A4"]);
+					await expect(remove).toBeDisabled();
+					await expect(page.locator("input:checked")).toHaveCount(0);
+					await expect(page.locator("#moves")).toHaveText("2 moves");
+				}
+			);
+			test(
+				"individual arrows and bulk transfers clear only moved checks until reset",
+				async ({page}) => {
+					await page.goto(`/${adapter}/transfer.html`);
+					const first = page.locator('[data-item="A1"]');
+					const last = page.locator('[data-item="A5"] input');
+					const other = page.locator('[data-item="B2"] input');
+					await first.locator("input").check();
+					await last.check();
+					await other.check();
+					await first.getByRole("button").click();
+					await expect(page.locator("#B .id")).toHaveText([...selected,
+																	 "A1"]);
+					await expect(first.locator("input")).not.toBeChecked();
+					await expect(last).toBeChecked();
+					await page.getByRole("button",
+										 {name: "Add All"}).click();
+					await expect(last).not.toBeChecked();
+					await expect(other).toBeChecked();
+					await page.getByRole("button",
+										 {name: "Reset"}).click();
+					await expect(page.locator("input:checked")).toHaveCount(0);
+					await expect(page.getByRole("button",
+												{name: "Remove (0)"})).toBeDisabled();
+				}
+			);
 		}
 	);
 }
 
 
 test(
-	"row clicks, checkboxes and Space toggle independent batches in list order",
-	async ({page}) => {
-		await page.goto("/react/transfer.html");
-		const add = page.locator(".bulk button").filter({hasText: /^Add \(/});
-		const remove = page.locator(".bulk button").filter({hasText: /^Remove \(/});
-		const palette = page.getByRole("checkbox",
-									   {name: "A2 Pick a color palette"});
-		const icons = page.locator('[data-item="A4"] .title');
-		const contrast = page.getByRole("checkbox",
-										{name: "B3 Check contrast"});
-		await expect(add).toBeDisabled();
-		await expect(remove).toBeDisabled();
-		await icons.click();
-		await expect(add).toHaveText("Add (1)");
-		await icons.click();
-		await expect(add).toBeDisabled();
-		await icons.click();
-		await palette.check();
-		await contrast.press("Space");
-		await expect(add).toHaveText("Add (2)");
-		await expect(remove).toHaveText("Remove (1)");
-		await expect(page.locator("#moves")).toHaveText("0 moves");
-
-		await add.press("Enter");
-		await expect(page.locator("#A .id")).toHaveText(["A1",
-														 "A3",
-														 "A5"]);
-		await expect(page.locator("#B .id")).toHaveText([...selected,
-														 "A2",
-														 "A4"]);
-		await expect(palette).toBeFocused();
-		await expect(palette).not.toBeChecked();
-		await expect(contrast).toBeChecked();
-		await expect(add).toBeDisabled();
-		await expect(page.locator("#moves")).toHaveText("1 move");
-
-		await page.locator('[data-item="B1"] .id').click();
-		await remove.click();
-		await expect(page.locator("#A .id")).toHaveText(["A1",
-														 "A3",
-														 "A5",
-														 "B1",
-														 "B3"]);
-		await expect(page.locator("#B .id")).toHaveText(["B2",
-														 "B4",
-														 "B5",
-														 "A2",
-														 "A4"]);
-		await expect(remove).toBeDisabled();
-		await expect(page.locator("input:checked")).toHaveCount(0);
-		await expect(page.locator("#moves")).toHaveText("2 moves");
-	}
-);
-test(
-	"single arrows, reordering, bulk transfers and reset keep checks tied to card IDs",
+	"reordering a checked group keeps checks tied to card IDs",
 	async ({page}) => {
 		await page.goto("/react/transfer.html");
 		const first = page.locator('[data-item="A1"]');
@@ -178,20 +206,6 @@ test(
 		await expect(first.locator("input")).toBeChecked();
 		await expect(last.locator("input")).toBeChecked();
 		await expect(page.locator("#moves")).toHaveText("1 move");
-		await first.getByRole("button").click();
-		await expect(page.locator("#B .id")).toHaveText([...selected,
-														 "A1"]);
-		await expect(first.locator("input")).not.toBeChecked();
-		await expect(last.locator("input")).toBeChecked();
-		await page.locator('[data-item="B2"] .title').click();
-		await page.getByRole("button",
-							 {name: "Add All"}).click();
-		await expect(page.locator("input:checked")).toHaveCount(1);
-		await expect(last.locator("input")).not.toBeChecked();
-		await page.getByRole("button",
-							 {name: "Reset"}).click();
-		await expect(page.locator("input:checked")).toHaveCount(0);
-		await expect(page.locator("#moves")).toHaveText("0 moves");
 	}
 );
 test(

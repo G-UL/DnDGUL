@@ -4,13 +4,15 @@ import {initialLists,
 		simpleModel,
 		type Card,
 		type Lane} from "../../shared/src/simple";
-import {labels,
+import {checkedCards,
+		labels,
 		planTransfer} from "../../shared/src/transfer";
 
 
 const template = document.querySelector<HTMLTemplateElement>("#card")!;
 const status = document.getElementById("status")!;
 const counter = document.getElementById("moves")!;
+const checked = new Set<string>();
 let lists = initialLists;
 let moves = 0;
 
@@ -23,18 +25,43 @@ bulkButton(id: Lane["id"])
 
 
 function
-transfer(source: Lane,
-		 card?: Card)
+checkedButton(id: Lane["id"])
 {
+	return document.querySelector<HTMLButtonElement>(`[data-checked="${id}"]`)!;
+}
+
+
+function
+updateSelection(list: Lane)
+{
+	const button = checkedButton(list.id);
+	const count = checkedCards(list,
+							   checked).length;
+	const action = list.id === "A" ?
+				   "Add" :
+				   "Remove";
+	button.disabled = !count;
+	button.querySelector("span")!.textContent = `${action} (${count})`;
+}
+
+
+function
+transfer(source: Lane,
+		 cards: readonly Card[],
+		 mode: "all" |
+			   "checked" |
+			   "single")
+{
+	const first = cards[0];
+	if (!first) return ;
+
 	const target = source.id === "A" ?
 				   "B" :
 				   "A";
 	const result = planTransfer(lists,
 								source.id,
 								target,
-								card ?
-								[card] :
-								source.items);
+								cards);
 	if (!result)
 	{
 		status.textContent = "Move rejected.";
@@ -42,8 +69,16 @@ transfer(source: Lane,
 	}
 
 	commit(result);
-	if (card) document.querySelector<HTMLButtonElement>(`[data-item="${CSS.escape(card.id)}"] button`)?.focus();
-	else bulkButton(target).focus();
+	if (mode === "all")
+	{
+		bulkButton(target).focus();
+		return ;
+	}
+
+	const control = mode === "single" ?
+					"button" :
+					"input";
+	document.querySelector<HTMLElement>(`[data-item="${CSS.escape(first.id)}"] ${control}`)?.focus();
 }
 
 
@@ -62,13 +97,26 @@ render()
 					row.dataset.item = card.id;
 					row.querySelector(".id")!.textContent = card.id;
 					row.querySelector(".title")!.textContent = card.title;
+					const input = row.querySelector("input")!;
+					input.checked = checked.has(card.id);
+					input.addEventListener(
+						"change",
+						() => {
+							if (input.checked) checked.add(card.id);
+							else checked.delete(card.id);
+
+							updateSelection(list);
+						}
+					);
+
 					const button = row.querySelector("button")!;
 					button.title = action;
 					button.setAttribute("aria-label",
 										`${action} ${card.title}`);
 					button.addEventListener("click",
 											() => transfer(list,
-														   card));
+														   [card],
+														   "single"));
 
 					return {element: row,
 							itemId: card.id};
@@ -78,6 +126,7 @@ render()
 			element.replaceChildren(...items.map(item => item.element));
 			document.getElementById(`count-${list.id}`)!.textContent = String(items.length);
 			bulkButton(list.id).disabled = !items.length;
+			updateSelection(list);
 
 			return {element,
 					listId: list.id,
@@ -96,6 +145,11 @@ commit({intent,
 	{
 		status.textContent = "Order unchanged.";
 		return ;
+	}
+
+	if (intent.sourceListId !== intent.targetListId)
+	{
+		for (const id of intent.itemIds) checked.delete(String(id));
 	}
 
 	lists = next;
@@ -131,13 +185,29 @@ for (const {id} of initialLists)
 {
 	bulkButton(id).addEventListener(
 		"click",
-		() => transfer(lists.find(list => list.id === id)!)
+		() => {
+			const source = lists.find(list => list.id === id)!;
+			transfer(source,
+					 source.items,
+					 "all");
+		}
+	);
+	checkedButton(id).addEventListener(
+		"click",
+		() => {
+			const source = lists.find(list => list.id === id)!;
+			transfer(source,
+					 checkedCards(source,
+								  checked),
+					 "checked");
+		}
 	);
 }
 
 document.getElementById("reset")!.addEventListener(
 	"click",
 	() => {
+		checked.clear();
 		lists = initialLists;
 		adapter.update(render());
 		moves = 0;
