@@ -8,12 +8,10 @@ lists in the [React demo](http://127.0.0.1:5173/react/) or the
 The nested demos for [React](http://127.0.0.1:5173/react/nested.html) and
 [Vanilla JS](http://127.0.0.1:5173/vanilla/nested.html) let you move
 whole containers and edit items after moving them.
-In the [Vanilla JS transfer demo](http://127.0.0.1:5173/vanilla/transfer.html),
-drag a card, check several cards to move them together or use Add All and Remove All.
-The [React transfer demo](http://127.0.0.1:5173/react/transfer.html) moves
-one card, checked cards or a whole list between Available and Selected.
-Search either side by ID or title, then drag any checked card to move
-the visible checked cards in its list together.
+The transfer demos for [Vanilla JS](http://127.0.0.1:5173/vanilla/transfer.html)
+and [React](http://127.0.0.1:5173/react/transfer.html) let you search either
+list by ID or title, then move one card, checked cards or all matches.
+React also supports dragging visible checked cards together.
 The AngularJS page is still a placeholder.
 
 ## Use React on your website

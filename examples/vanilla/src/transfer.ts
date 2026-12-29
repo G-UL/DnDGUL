@@ -5,16 +5,29 @@ import {initialLists,
 		type Card,
 		type Lane} from "../../shared/src/simple";
 import {checkedCards,
-		labels,
-		planTransfer} from "../../shared/src/transfer";
+		emptySearch,
+		filterLists,
+		matches,
+		planTransfer,
+		resolveTransferDrop,
+		transferMessage} from "../../shared/src/transfer";
 
 
 const template = document.querySelector<HTMLTemplateElement>("#card")!;
 const status = document.getElementById("status")!;
 const counter = document.getElementById("moves")!;
 const checked = new Set<string>();
+const search = {...emptySearch};
 let lists = initialLists;
+let visible = lists;
 let moves = 0;
+
+
+function
+searchInput(id: Lane["id"])
+{
+	return document.querySelector<HTMLInputElement>(`#search-${id}`)!;
+}
 
 
 function
@@ -65,13 +78,22 @@ transfer(source: Lane,
 	if (!result)
 	{
 		status.textContent = "Move rejected.";
+
 		return ;
 	}
 
 	commit(result);
+	if (!matches(first, search[target]))
+	{
+		searchInput(target).focus();
+
+		return ;
+	}
+
 	if (mode === "all")
 	{
 		bulkButton(target).focus();
+
 		return ;
 	}
 
@@ -85,7 +107,10 @@ transfer(source: Lane,
 function
 render()
 {
-	return lists.map(
+	visible = filterLists(lists,
+						  search);
+
+	return visible.map(
 		list => {
 			const element = document.getElementById(list.id)!;
 			const action = list.id === "A" ?
@@ -124,8 +149,18 @@ render()
 			);
 
 			element.replaceChildren(...items.map(item => item.element));
-			document.getElementById(`count-${list.id}`)!.textContent = String(items.length);
-			bulkButton(list.id).disabled = !items.length;
+			const filtered = !!search[list.id].trim();
+			const total = lists.find(source => source.id === list.id)!.items.length;
+			element.classList.toggle("filtered",
+									 filtered);
+			document.getElementById(`count-${list.id}`)!.textContent = filtered ?
+																	 `${items.length} of ${total}` :
+																	 String(total);
+			const bulk = bulkButton(list.id);
+			bulk.disabled = !items.length;
+			bulk.querySelector("span")!.textContent = filtered ?
+													  `${action} All Matches (${items.length})` :
+													  `${action} All`;
 			updateSelection(list);
 
 			return {element,
@@ -144,6 +179,7 @@ commit({intent,
 	if (next === lists)
 	{
 		status.textContent = "Order unchanged.";
+
 		return ;
 	}
 
@@ -155,10 +191,9 @@ commit({intent,
 	lists = next;
 	adapter.update(render());
 	const target = lists.find(list => list.id === intent.targetListId)!;
-	const subject = intent.itemIds.length === 1 ?
-					intent.itemIds[0] :
-					`${intent.itemIds.length} cards`;
-	status.textContent = `Moved ${subject} to ${labels[target.id]}.`;
+	status.textContent = transferMessage(intent,
+										 target,
+										 search[target.id]);
 	moves++;
 	counter.textContent = moves === 1 ?
 						  "1 move" :
@@ -169,8 +204,14 @@ commit({intent,
 const adapter = attachDnd({
 	lists: render(),
 	model: simpleModel,
-	getSnapshot: () => lists,
-	onCommit: commit,
+	getSnapshot: () => visible,
+	onCommit: drop => {
+		const result = resolveTransferDrop(lists,
+										   visible,
+										   drop);
+		if (result) commit(result);
+		else status.textContent = "Move rejected.";
+	},
 	onStart: ({itemIds}) => {
 		status.textContent = `Dragging ${itemIds[0]}. Press Escape to cancel.`;
 	},
@@ -183,10 +224,18 @@ const adapter = attachDnd({
 
 for (const {id} of initialLists)
 {
+	const input = searchInput(id);
+	input.addEventListener(
+		"input",
+		() => {
+			search[id] = input.value;
+			adapter.update(render());
+		}
+	);
 	bulkButton(id).addEventListener(
 		"click",
 		() => {
-			const source = lists.find(list => list.id === id)!;
+			const source = visible.find(list => list.id === id)!;
 			transfer(source,
 					 source.items,
 					 "all");
@@ -195,7 +244,7 @@ for (const {id} of initialLists)
 	checkedButton(id).addEventListener(
 		"click",
 		() => {
-			const source = lists.find(list => list.id === id)!;
+			const source = visible.find(list => list.id === id)!;
 			transfer(source,
 					 checkedCards(source,
 								  checked),
@@ -207,6 +256,12 @@ for (const {id} of initialLists)
 document.getElementById("reset")!.addEventListener(
 	"click",
 	() => {
+		for (const {id} of initialLists)
+		{
+			search[id] = "";
+			searchInput(id).value = "";
+		}
+
 		checked.clear();
 		lists = initialLists;
 		adapter.update(render());

@@ -1,6 +1,5 @@
-import {planDrop,
-		type DropIntent,
-		type Id} from "@dndgul/core";
+import type {DropIntent,
+			 Id} from "@dndgul/core";
 import {useDnd} from "@dndgul/react";
 import {useLayoutEffect,
 		useRef,
@@ -10,24 +9,14 @@ import {initialLists,
 		type Card,
 		type Lane} from "../../shared/src/simple";
 import {checkedCards,
+		emptySearch,
+		filterLists,
 		labels,
-		planTransfer} from "../../shared/src/transfer";
+		matches,
+		planTransfer,
+		resolveTransferDrop,
+		transferMessage} from "../../shared/src/transfer";
 import {Heading} from "./heading";
-
-
-const emptySearch = {A: "",
-					 B: ""};
-
-
-function
-matches(card: Card,
-		query: string)
-{
-	const text = query.trim().toLowerCase();
-
-	return card.id.toLowerCase().includes(text) ||
-		   card.title.toLowerCase().includes(text);
-}
 
 
 export function TransferLists()
@@ -38,13 +27,8 @@ export function TransferLists()
 	const [search, setSearch] = useState(emptySearch);
 	const [moves, setMoves] = useState(0);
 	const [status, setStatus] = useState("Ready to transfer");
-	const visible = lists.map(
-		list => search[list.id].trim() ?
-				simpleModel.withItems(list,
-									  list.items.filter(card => matches(card,
-																		search[list.id]))) :
-				list
-	);
+	const visible = filterLists(lists,
+								search);
 	const available = visible.find(list => list.id === "A")!;
 	const selected = visible.find(list => list.id === "B")!;
 	const toAdd = checkedCards(available,
@@ -93,10 +77,6 @@ export function TransferLists()
 		}
 
 		const target = next.find(list => list.id === intent.targetListId)!;
-		const count = intent.itemIds.length;
-		const subject = count === 1 ?
-						intent.itemIds[0] :
-						`${count} cards`;
 		if (intent.sourceListId !== intent.targetListId)
 		{
 			setChecked(
@@ -111,15 +91,9 @@ export function TransferLists()
 
 		setLists(next);
 		setMoves(previous => previous + 1);
-		const moved = new Set(intent.itemIds);
-		const hidden = search[target.id].trim() &&
-					   target.items.some(card => moved.has(card.id) &&
-												 !matches(card,
-														  search[target.id]));
-		const message = `Moved ${subject} to ${labels[target.id]}.`;
-		setStatus(hidden ?
-				  `${message} Some moved cards were hidden by the destination search.` :
-				  message);
+		setStatus(transferMessage(intent,
+								  target,
+								  search[target.id]));
 	}
 
 
@@ -135,33 +109,11 @@ export function TransferLists()
 
 			return batch.map(card => card.id);
 		},
-		onCommit: ({intent, next}) => {
-			// A no-op returns the visible snapshot, even with both searches empty.
-			if (next === visible)
-			{
-				setStatus("Order unchanged.");
-				return ;
-			}
-
-			if (!search.A.trim() &&
-				!search.B.trim()) return commit({intent,
-												 next});
-
-			// Hit testing counts visible rows. Anchor the drop in the complete list.
-			const target = lists.find(list => list.id === intent.targetListId)!;
-			const rows = visible.find(list => list.id === target.id)!.items;
-			const before = rows[intent.slot];
-			const last = rows.at(-1);
-			let slot = target.items.length;
-			if (before) slot = target.items.indexOf(before);
-			else if (last) slot = target.items.indexOf(last) + 1;
-
-			const drop = {...intent, slot};
-			const result = planDrop(lists,
-									drop,
-									simpleModel);
-			if (result.ok) commit({intent: drop,
-								   next: result.next});
+		onCommit: drop => {
+			const result = resolveTransferDrop(lists,
+											   visible,
+											   drop);
+			if (result) commit(result);
 			else setStatus("Move rejected.");
 		},
 		onStart: ({itemIds}) => {
