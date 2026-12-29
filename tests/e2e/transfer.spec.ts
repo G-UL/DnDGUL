@@ -14,7 +14,7 @@ const selected = ["B1",
 				  "B5"];
 
 
-for (const adapter of ["vanilla", "react"])
+for (const adapter of ["vanilla", "react", "angularjs"])
 {
 	test.describe(
 		adapter,

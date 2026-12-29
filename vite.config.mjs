@@ -10,6 +10,7 @@ export default defineConfig({
 	// The development server and browser test image start without built packages.
 	resolve: {
 		alias: {
+			"@dndgul/angularjs": resolve(root, "../packages/angularjs/src/index.ts"),
 			"@dndgul/core": resolve(root, "../packages/core/src/index.ts"),
 			"@dndgul/dom": resolve(root, "../packages/dom/src/index.ts"),
 			"@dndgul/react": resolve(root, "../packages/react/src/index.ts"),
@@ -27,7 +28,9 @@ export default defineConfig({
 				"react/index.html",
 				"react/nested.html",
 				"react/transfer.html",
-				"angularjs/index.html"
+				"angularjs/index.html",
+				"angularjs/nested.html",
+				"angularjs/transfer.html"
 			].map((page) => resolve(root, page))
 		}
 	}

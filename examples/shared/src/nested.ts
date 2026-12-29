@@ -67,7 +67,7 @@ export const nestedModel = {
 	children: {
 		getLists: (entry: Entry) => entry.columns ?? [],
 		withLists: (entry: Entry, columns: readonly Column[]) => ({...entry,
-																  columns})
+																   columns})
 	}
 };
 
@@ -82,12 +82,14 @@ export function renameItem(
 	return tree.map(column => nestedModel.withItems(
 		column,
 		column.items.map(entry => {
-			if (entry.columns) return nestedModel.children.withLists(
-				entry,
-				renameItem(entry.columns,
-						   id,
-						   label)
-			);
+			if (entry.columns)
+
+				return nestedModel.children.withLists(
+					entry,
+					renameItem(entry.columns,
+							   id,
+							   label)
+				);
 
 			return entry.id === id ?
 				   {...entry,
@@ -95,4 +97,26 @@ export function renameItem(
 				   entry;
 		})
 	));
+}
+
+
+/** Skip the selected container's entire subtree when listing destinations. */
+export function destinations(
+	tree: readonly Column[],
+	selection: string
+): Column[]
+{
+	const result: Column[] = [];
+	for (const column of tree)
+	{
+		result.push(column);
+		for (const entry of column.items)
+		{
+			if (entry.columns &&
+				entry.id !== selection) result.push(...destinations(entry.columns,
+																	selection));
+		}
+	}
+
+	return result;
 }

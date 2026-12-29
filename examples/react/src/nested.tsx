@@ -2,32 +2,12 @@ import {planDrop,
 		type DropIntent} from "@dndgul/core";
 import {useDnd} from "@dndgul/react";
 import {useState} from "react";
-import {initialTree,
+import {destinations,
+		initialTree,
 		nestedModel,
 		renameItem,
 		type Column} from "../../shared/src/nested";
 import {Heading} from "./heading";
-
-
-/** Skip the selected container's entire subtree when listing destinations. */
-function
-destinations(tree: readonly Column[],
-			 selection: string): Column[]
-{
-	const result: Column[] = [];
-	for (const column of tree)
-	{
-		result.push(column);
-		for (const entry of column.items)
-		{
-			if (entry.columns &&
-				entry.id !== selection) result.push(...destinations(entry.columns,
-																   selection));
-		}
-	}
-
-	return result;
-}
 
 
 export function NestedLists()

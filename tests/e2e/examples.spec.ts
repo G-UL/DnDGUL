@@ -24,6 +24,11 @@ for (const {name, path} of adapters)
 			await expect(page).toHaveURL(path);
 			await expect(page.getByRole("heading",
 										{level: 1})).toHaveText(name);
+			if ("AngularJS" === name)
+				await expect(page.locator("#version")).toHaveText("1.8.3");
+			else
+				expect(await page.evaluate(() => "angular" in window)).toBe(false);
+
 			await page.getByRole("link",
 								 {name: "All examples"}).click();
 			await expect(page).toHaveURL("/");

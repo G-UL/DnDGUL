@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta content="width=device-width,
+					   initial-scale=1"
+			  name="viewport">
+		<title>Nested lists · AngularJS · DnDGUL</title>
+		<link href="../shared/src/style.css"
+			  rel="stylesheet">
+		<link href="../shared/src/nested.css"
+			  rel="stylesheet">
+		<script src="./src/nested.ts"
+				type="module">
+		</script>
+	</head>
+
+	<body class="nested">
+		<header>
+			<div class="wrap">
+				<strong>
+					<svg aria-hidden="true"
+						 height="32"
+						 viewBox="0
+								  0
+								  32
+								  32"
+						 width="32">
+						<rect fill="#4946D8"
+							  height="32"
+							  rx="9"
+							  width="32" />
+						<path d="M8
+								 9h11M13
+								 16h11M8
+								 23h11"
+							  stroke="white"
+							  stroke-linecap="round"
+							  stroke-width="3.5" />
+					</svg>
+					DnDGUL
+				</strong>
+
+				<a href="../"><span aria-hidden="true">←</span> All examples</a>
+			</div>
+		</header>
+
+		<main class="wrap"
+			  ng-cloak
+			  ng-controller="NestedController as vm">
+			<div class="heading">
+				<div>
+					<nav aria-label="AngularJS demos">
+						<a href="./">Simple lists</a>
+
+						<a aria-current="page"
+						   href="./nested.html">
+							Nested lists
+						</a>
+
+						<a href="./transfer.html">Transfer lists</a>
+					</nav>
+
+					<h1>AngularJS</h1>
+				</div>
+
+				<button id="reset"
+						ng-click="vm.reset()">
+					<svg aria-hidden="true"
+						 viewBox="0 0 24 24">
+						<path d="M4 4v6h6M4 10a8 8 0 1 1 1 7" />
+					</svg>
+					Reset
+				</button>
+			</div>
+
+			<p>Drag an item or a whole container by its title. Select an item to edit its number. You can also move either with the controls.</p>
+
+			<form id="editor"
+				  ng-submit="vm.move()">
+				<strong id="selected"
+						ng-bind="vm.editor.selected.label">
+				</strong>
+
+				<label>Item number
+					<input id="number"
+						   max="999"
+						   min="1"
+						   ng-change="vm.rename()"
+						   ng-disabled="vm.editor.selected.columns"
+						   ng-keydown="$event.key === 'Enter' && $event.preventDefault()"
+						   ng-model="vm.number"
+						   required
+						   type="number" />
+				</label>
+
+				<label>Destination
+					<select id="destination"
+							ng-change="vm.position = ''"
+							ng-model="vm.destination">
+						<option ng-bind="column.label"
+								ng-repeat="column in vm.editor.columns track by column.id"
+								value="{{column.id}}">
+						</option>
+					</select>
+				</label>
+
+				<label>Position
+					<select id="position"
+							ng-model="vm.position">
+						<option value="">At end</option>
+						<option ng-if="entry.id !== vm.editor.selected.id"
+								ng-repeat="entry in vm.target().items track by entry.id"
+								value="{{$index}}">
+							Before {{entry.label}}
+						</option>
+					</select>
+				</label>
+
+				<button type="submit">Move</button>
+			</form>
+
+			<script id="entries.html"
+					type="text/ng-template">
+				<li data-item="{{entry.id}}"
+					dnd-controller="vm.controller"
+					dnd-draggable="entry.id"
+					dnd-list-id="column.id"
+					ng-class="{container: entry.columns}"
+					ng-repeat="entry in column.items track by entry.id">
+					<button aria-pressed="{{entry.id === vm.editor.selected.id}}"
+							ng-bind="entry.label"
+							ng-click="vm.select(entry.id)"
+							type="button">
+					</button>
+
+					<div class="columns"
+						 ng-if="entry.columns">
+						<ul aria-label="{{column.label}}"
+							dnd-controller="vm.controller"
+							dnd-list="column.id"
+							id="{{column.id}}"
+							ng-class="{empty: !column.items.length}"
+							ng-include="'entries.html'"
+							ng-repeat="column in entry.columns track by column.id">
+						</ul>
+					</div>
+				</li>
+			</script>
+
+			<div class="board">
+				<section ng-repeat="column in vm.tree track by column.id">
+					<h2 ng-bind="column.label"></h2>
+
+					<ul aria-label="{{column.label}}"
+						dnd-controller="vm.controller"
+						dnd-list="column.id"
+						id="{{column.id}}"
+						ng-class="{empty: !column.items.length}"
+						ng-include="'entries.html'">
+					</ul>
+				</section>
+			</div>
+
+			<footer>
+				<span id="status"
+					  ng-bind="vm.status"
+					  role="status">
+				</span>
+
+				<span id="moves">{{vm.moves}} {{vm.moves === 1 ? 'move' : 'moves'}}</span>
+			</footer>
+
+			<p>AngularJS <span id="version" ng-bind="vm.version"></span> is no longer maintained.</p>
+		</main>
+	</body>
+</html>

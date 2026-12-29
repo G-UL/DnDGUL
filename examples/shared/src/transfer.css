@@ -58,7 +58,8 @@
 }
 
 
-.transfers .filtered:empty::before
+.transfers .filtered:empty::before,
+.transfers .filtered.empty::before
 {
 	content: "No matching cards";
 }
