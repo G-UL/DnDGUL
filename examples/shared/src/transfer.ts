@@ -1,5 +1,6 @@
 import {planDrop,
-		type DropIntent} from "@dndgul/core";
+		type DropIntent,
+		type Id} from "@dndgul/core";
 import {simpleModel,
 		type Card,
 		type Lane} from "./simple";
@@ -101,6 +102,34 @@ export function checkedCards(
 )
 {
 	return list.items.filter(card => checked.has(card.id));
+}
+
+
+/** Only a checked card starts a group drag, scoped to its visible list. */
+export function dragSelection(
+	visible: readonly Lane[],
+	checked: ReadonlySet<string>,
+	listId: Id,
+	itemId: Id
+): readonly Id[]
+{
+	if (!checked.has(String(itemId))) return [itemId];
+
+	const source = visible.find(list => list.id === listId);
+	if (!source) return [];
+
+	return checkedCards(source,
+						checked).map(card => card.id);
+}
+
+
+export function dragMessage(itemIds: readonly Id[])
+{
+	const subject = itemIds.length === 1 ?
+					itemIds[0] :
+					`${itemIds.length} cards`;
+
+	return `Dragging ${subject}. Press Escape to cancel.`;
 }
 
 

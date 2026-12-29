@@ -110,8 +110,11 @@ use the arrow buttons. Reset restores both lists. In either nested demo
 ([React](http://127.0.0.1:5173/react/nested.html) or
 [Vanilla JS](http://127.0.0.1:5173/vanilla/nested.html)), drag Item 13
 before Item 2 and change its number to 77. The selected item should update
-in Container 1, leaving its old column empty. In the
-[React transfer demo](http://127.0.0.1:5173/react/transfer.html), click a card
+in Container 1, leaving its old column empty.
+
+In either transfer demo
+([Vanilla JS](http://127.0.0.1:5173/vanilla/transfer.html) or
+[React](http://127.0.0.1:5173/react/transfer.html)), click a card
 or press Space on its checkbox. Add and Remove move the checked cards
 in list order. Drag any checked card to move the visible checked cards in
 its list together. Dragging an unchecked card or using an arrow moves one
@@ -129,7 +132,7 @@ and checks and restores the original lists. The AngularJS page is a placeholder.
 
 - `npm run build:libs` builds core, DOM and then the adapters. Each package's
   `dist/` contains the ESM entry, declarations and license notices.
-- `npm run build:examples` builds the five pages in `examples/dist/`.
+- `npm run build:examples` builds the example pages in `examples/dist/`.
   Vite resolves workspace imports to source so the examples and browser
   tests can run without a previous library build.
 

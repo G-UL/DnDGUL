@@ -11,7 +11,7 @@ whole containers and edit items after moving them.
 The transfer demos for [Vanilla JS](http://127.0.0.1:5173/vanilla/transfer.html)
 and [React](http://127.0.0.1:5173/react/transfer.html) let you search either
 list by ID or title, then move one card, checked cards or all matches.
-React also supports dragging visible checked cards together.
+Drag any checked card to move all visible checked cards in its list together.
 The AngularJS page is still a placeholder.
 
 ## Use React on your website

@@ -9,6 +9,8 @@ import {initialLists,
 		type Card,
 		type Lane} from "../../shared/src/simple";
 import {checkedCards,
+		dragMessage,
+		dragSelection,
 		emptySearch,
 		filterLists,
 		labels,
@@ -100,15 +102,10 @@ export function TransferLists()
 	const dnd = useDnd({
 		value: visible,
 		model: simpleModel,
-		getSelection: (listId, itemId) => {
-			if (!checked.has(String(itemId))) return [itemId];
-
-			const batch = listId === available.id ?
-						  toAdd :
-						  toRemove;
-
-			return batch.map(card => card.id);
-		},
+		getSelection: (listId, itemId) => dragSelection(visible,
+													   checked,
+													   listId,
+													   itemId),
 		onCommit: drop => {
 			const result = resolveTransferDrop(lists,
 											   visible,
@@ -117,11 +114,8 @@ export function TransferLists()
 			else setStatus("Move rejected.");
 		},
 		onStart: ({itemIds}) => {
-			const subject = itemIds.length === 1 ?
-							itemIds[0] :
-							`${itemIds.length} cards`;
 			setDragging(new Set(itemIds));
-			setStatus(`Dragging ${subject}. Press Escape to cancel.`);
+			setStatus(dragMessage(itemIds));
 		},
 		onEnd: (_, outcome) => {
 			setDragging(new Set());
@@ -256,7 +250,7 @@ export function TransferLists()
 			<Heading current="transfer"
 					 reset={reset} />
 
-			<p>Drag a checked card to move all visible checks in its list, or use Add and Remove. Drag an unchecked card or use an arrow to move one card.</p>
+			<p>Drag a checked card to move all visible checked cards in its list, or use Add and Remove. Drag an unchecked card or use an arrow to move one card.</p>
 
 			<div className="board"
 				 ref={board}>

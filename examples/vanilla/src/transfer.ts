@@ -5,6 +5,8 @@ import {initialLists,
 		type Card,
 		type Lane} from "../../shared/src/simple";
 import {checkedCards,
+		dragMessage,
+		dragSelection,
 		emptySearch,
 		filterLists,
 		matches,
@@ -17,6 +19,7 @@ const template = document.querySelector<HTMLTemplateElement>("#card")!;
 const status = document.getElementById("status")!;
 const counter = document.getElementById("moves")!;
 const checked = new Set<string>();
+const dragging = new Set<HTMLElement>();
 const search = {...emptySearch};
 let lists = initialLists;
 let visible = lists;
@@ -205,6 +208,10 @@ const adapter = attachDnd({
 	lists: render(),
 	model: simpleModel,
 	getSnapshot: () => visible,
+	getSelection: (listId, itemId) => dragSelection(visible,
+												   checked,
+												   listId,
+												   itemId),
 	onCommit: drop => {
 		const result = resolveTransferDrop(lists,
 										   visible,
@@ -213,9 +220,22 @@ const adapter = attachDnd({
 		else status.textContent = "Move rejected.";
 	},
 	onStart: ({itemIds}) => {
-		status.textContent = `Dragging ${itemIds[0]}. Press Escape to cancel.`;
+		// Mark the existing rows without replacing the native drag source.
+		const group = new Set(itemIds);
+		for (const row of document.querySelectorAll<HTMLElement>(".board [data-item]"))
+		{
+			if (!group.has(row.dataset.item!)) continue;
+
+			row.dataset.dragging = "true";
+			dragging.add(row);
+		}
+
+		status.textContent = dragMessage(itemIds);
 	},
 	onEnd: (_, outcome) => {
+		for (const row of dragging) delete row.dataset.dragging;
+		dragging.clear();
+
 		if (outcome.status === "cancelled") status.textContent = "Move cancelled.";
 		if (outcome.status === "rejected") status.textContent = "Move rejected.";
 	}
