@@ -107,11 +107,14 @@ Run `npm run dev` and open the local URL printed by Vite. The index links to
 [Vanilla JS](http://127.0.0.1:5173/vanilla/),
 [React](http://127.0.0.1:5173/react/) and
 [AngularJS](http://127.0.0.1:5173/angularjs/). In any simple list demo, drag A2 before B1 or
-use the arrow buttons. Reset restores both lists. In either nested demo
-([React](http://127.0.0.1:5173/react/nested.html) or
-[Vanilla JS](http://127.0.0.1:5173/vanilla/nested.html)), drag Item 13
+use the arrow buttons. Reset restores both lists.
+
+Open a nested demo in [Vanilla JS](http://127.0.0.1:5173/vanilla/nested.html),
+[React](http://127.0.0.1:5173/react/nested.html) or
+[AngularJS](http://127.0.0.1:5173/angularjs/nested.html). Drag Item 13
 before Item 2 and change its number to 77. The selected item should update
-in Container 1, leaving its old column empty.
+in Container 1, leaving its old column empty. To move it back, choose
+**Container 3 · Left** under **Destination** and press **Move**.
 
 Stop the server with Ctrl+C.
 
@@ -120,6 +123,10 @@ Stop the server with Ctrl+C.
 The [AngularJS simple list demo](../examples/angularjs/src/main.ts) uses
 strict dependency injection and the same cards as Vanilla JS and React.
 AngularJS renders the lists with `ng-repeat` and tracks each card by ID.
+The [nested demo](../examples/angularjs/nested.html) uses a recursive
+`ng-include` template for child columns. Selecting a container excludes
+its own columns and all descendants from the destination menu.
+
 The example installs `angular` 1.8.3 directly. The adapter declares it as
 a peer so an existing application supplies its own instance. Both workspaces
 use `@types/angular` 1.8.10 for development. npm may hoist these packages

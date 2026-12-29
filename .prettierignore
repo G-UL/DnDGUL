@@ -9,6 +9,7 @@ packages/angularjs/src/controller.ts
 packages/angularjs/src/directives.ts
 tests/e2e/angularjs.spec.ts
 examples/angularjs/src/main.ts
+examples/angularjs/src/nested.ts
 tests/unit/angularjs/register-dnd.test.ts
 tests/unit/angularjs/controller.test.ts
 tests/types/*.ts

@@ -9,6 +9,7 @@
 !examples/index.html
 !examples/style.css
 !examples/*/index.html
+!examples/angularjs/nested.html
 !examples/vanilla/nested.html
 !examples/vanilla/transfer.html
 !examples/react/nested.html

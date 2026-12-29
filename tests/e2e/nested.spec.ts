@@ -45,7 +45,7 @@ dragOverSeven(page: Page)
 }
 
 
-for (const adapter of ["vanilla", "react"])
+for (const adapter of ["vanilla", "react", "angularjs"])
 {
 	test.describe(
 		adapter,
@@ -66,17 +66,39 @@ for (const adapter of ["vanilla", "react"])
 									  {targetPosition: {x: 30,
 														y: 6}});
 					await expect(page.locator("#left-1 button")).toHaveText(["Item 1",
-																			"Item 13",
-																			"Item 2"]);
+																			 "Item 13",
+																			 "Item 2"]);
 					await expect(page.locator("#left-3 li")).toHaveCount(0);
 					await page.getByLabel("Item number").fill("77");
 					await page.getByLabel("Item number").press("Enter");
 					await expect(page.locator("#left-1 button")).toHaveText(["Item 1",
-																			"Item 77",
-																			"Item 2"]);
+																			 "Item 77",
+																			 "Item 2"]);
 					await expect(page.locator('[data-item="item-13"] > button')).toHaveAttribute("aria-pressed",
-																								"true");
+																								 "true");
 					await expect(page.locator("#moves")).toHaveText("1 move");
+				}
+			);
+			test(
+				"choose a position and move the edited item again by its original ID",
+				async ({page}) => {
+					await page.goto(`/${adapter}/nested.html`);
+					const destination = page.getByLabel("Destination");
+					const position = page.getByLabel("Position");
+					const move = page.getByRole("button",
+												{name: "Move",
+												 exact: true});
+					await destination.selectOption("left-1");
+					await position.selectOption({label: "Before Item 2"});
+					await move.click();
+					await expect(page.locator("#left-1 button")).toHaveText(["Item 1",
+																			 "Item 13",
+																			 "Item 2"]);
+					await page.getByLabel("Item number").fill("77");
+					await destination.selectOption("left-3");
+					await move.click();
+					await expect(page.locator('#left-3 [data-item="item-13"] > button')).toHaveText("Item 77");
+					await expect(page.locator("#moves")).toHaveText("2 moves");
 				}
 			);
 			test(
