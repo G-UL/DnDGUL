@@ -1,7 +1,14 @@
 {
 	"name": "@dndgul/react",
-	"version": "0.0.0",
-	"private": true,
+	"version": "0.1.0",
+	"description": "Controlled drag-and-drop lists for React with the useDnd hook.",
+	"repository":
+	{
+		"type": "git",
+		"url": "git+https://github.com/G-UL/DnDGUL.git",
+		"directory": "packages/react"
+	},
+	"publishConfig": {"access": "public"},
 	"license": "MIT",
 	"type": "module",
 	"files": ["dist"],
@@ -15,8 +22,8 @@
 	},
 	"dependencies":
 	{
-		"@dndgul/core": "0.0.0",
-		"@dndgul/dom": "0.0.0"
+		"@dndgul/core": "0.1.0",
+		"@dndgul/dom": "0.1.0"
 	},
 	"peerDependencies":
 	{

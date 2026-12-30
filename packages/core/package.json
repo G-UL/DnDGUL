@@ -1,7 +1,14 @@
 {
 	"name": "@dndgul/core",
-	"version": "0.0.0",
-	"private": true,
+	"version": "0.1.0",
+	"description": "Framework-independent drag-and-drop list transactions for TypeScript.",
+	"repository":
+	{
+		"type": "git",
+		"url": "git+https://github.com/G-UL/DnDGUL.git",
+		"directory": "packages/core"
+	},
+	"publishConfig": {"access": "public"},
 	"license": "MIT",
 	"type": "module",
 	"files": ["dist"],

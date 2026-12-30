@@ -19,8 +19,7 @@ and an example of dropping cards into a filtered list.
 ## Use React on your website
 
 Follow the [React guide](docs/REACT.md) to install local npm archives,
-connect your own data or embed the built live demos. The packages are
-private until release.
+connect your own data or embed the built live demos. Use the local archives until npm publication is confirmed.
 
 ## Try AngularJS locally
 

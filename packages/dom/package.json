@@ -1,7 +1,14 @@
 {
 	"name": "@dndgul/dom",
-	"version": "0.0.0",
-	"private": true,
+	"version": "0.1.0",
+	"description": "Native HTML drag-and-drop sessions, drop previews and list bindings for DnDGUL.",
+	"repository":
+	{
+		"type": "git",
+		"url": "git+https://github.com/G-UL/DnDGUL.git",
+		"directory": "packages/dom"
+	},
+	"publishConfig": {"access": "public"},
 	"license": "MIT",
 	"type": "module",
 	"files": ["dist"],
@@ -15,7 +22,7 @@
 	},
 	"dependencies":
 	{
-		"@dndgul/core": "0.0.0"
+		"@dndgul/core": "0.1.0"
 	},
 	"scripts":
 	{

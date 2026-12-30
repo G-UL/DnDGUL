@@ -9,7 +9,7 @@ Choose the integration that fits your site.
 
 ## Install the local packages
 
-The three DnDGUL packages are private workspaces at version `0.0.0`.
+The three DnDGUL packages are staged locally at version `0.1.0`.
 Use local npm archives until a public release. A registry install by name
 is not available for this project yet.
 
@@ -31,7 +31,7 @@ and React DOM 19.3.1 with `@types/react@19.3.4` and `@types/react-dom@19.3.0`.
 
 ```sh
 cd ../site
-npm install ../dndgul-packs/dndgul-core-0.0.0.tgz ../dndgul-packs/dndgul-dom-0.0.0.tgz ../dndgul-packs/dndgul-react-0.0.0.tgz
+npm install ../dndgul-packs/dndgul-core-0.1.0.tgz ../dndgul-packs/dndgul-dom-0.1.0.tgz ../dndgul-packs/dndgul-react-0.1.0.tgz
 npm ls react @dndgul/react @dndgul/dom @dndgul/core
 ```
 
@@ -39,7 +39,7 @@ The site's package manifest and lockfile reference local files. Keep the
 archives available at those paths for future installs, including CI. For
 a site built in a separate checkout, put the archives in a versioned folder
 inside that project and adjust the paths before installing. When testing
-another build of `0.0.0`, use a fresh folder and reinstall from the new paths.
+another build of `0.1.0`, use a fresh folder and reinstall from the new paths.
 
 ## Render a controlled board
 
