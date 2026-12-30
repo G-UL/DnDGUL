@@ -487,6 +487,8 @@ test(
 					 20,
 					 true).dataTransfer.dropEffect).toBe("copy");
 		expect(onPreview).toHaveBeenLastCalledWith(expect.objectContaining({effect: "copy"}));
+		// Unrestricted flat previews only need the snapshot taken at drag start.
+		expect(options.getSnapshot).toHaveBeenCalledTimes(1);
 		item.dispatchEvent(new Event("dragend"));
 		controller.dispose();
 		expect(onPreview).toHaveBeenCalledTimes(4);
@@ -679,6 +681,43 @@ board(overrides: Partial<ControllerOptions<Lane, number>> = {})
 }
 
 
+test(
+	"flat previews recheck permissions in the same slot without cloning or writing",
+	() => {
+		let locked = false;
+		const cloneItem = vi.fn((id: number) => id + 100);
+		const withItems = vi.fn(model.withItems);
+		const {controller, options, target, item} = board({
+			model: {...model,
+					cloneItem,
+					withItems,
+					rules: {target: () => ({disabled: locked,
+											allowedEffects: ["copy"]})}}
+		});
+		const copy = () => hover(target,
+								0,
+								true).dataTransfer.dropEffect;
+		start(item);
+		expect(copy()).toBe("copy");
+		locked = true;
+		expect(copy()).toBe("none");
+		expect(options.onPreview).toHaveBeenLastCalledWith(null);
+		locked = false;
+		expect(hover(target,
+					 0).dataTransfer.dropEffect).toBe("none");
+		expect(options.onPreview).toHaveBeenCalledTimes(2);
+		expect(copy()).toBe("copy");
+		expect(options.onPreview).toHaveBeenCalledTimes(3);
+		locked = true;
+		expect(drop(target,
+					0,
+					true).dataTransfer.dropEffect).toBe("none");
+		controller.dispose();
+		expect(options.onCommit).not.toHaveBeenCalled();
+		expect(cloneItem).not.toHaveBeenCalled();
+		expect(withItems).not.toHaveBeenCalled();
+	}
+);
 test(
 	"drop recalculates the slot and commits once even if rendering detaches the source",
 	() => {

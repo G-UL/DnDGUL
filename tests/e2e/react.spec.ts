@@ -49,11 +49,12 @@ test(
 	}
 );
 test(
-	"React rejects a target locked during the drag without losing the edit",
+	"React cancels a drag over a newly locked target without losing the edit",
 	async ({page}) => {
 		await page.getByRole("checkbox").check();
 		await page.locator("#A li").dragTo(page.locator("#B"));
-		await expect(page.locator("output")).toHaveText("forbidden locked");
+		// With dropEffect set to none, the browser ends the drag without a drop.
+		await expect(page.locator("output")).toHaveText("cancelled locked");
 		await expect(page.locator("#A li")).toHaveText(["Edited"]);
 		await expect(page.locator("#B li")).toHaveCount(0);
 	}

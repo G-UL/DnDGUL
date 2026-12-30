@@ -18,14 +18,23 @@ const initial: readonly Lane[] = [{id: "A",
 										   6]},
 								  {id: "B",
 								   items: []}];
+const board = document.querySelector("main")!;
 const model = {
+	...board.hasAttribute("data-restricted") &&
+	{rules: {
+		getItemType: (item: number) => item === 4 ?
+									   "Task" :
+									   "Note",
+		target: (lane: Lane) => lane.id === "B" ?
+								{allowedTypes: ["task"]} :
+								{}
+	}},
 	getListId: (lane: Lane) => lane.id,
 	getItems: (lane: Lane) => lane.items,
 	getItemId: (item: number) => item,
 	withItems: (lane: Lane, items: readonly number[]) => ({...lane,
 														   items})
 };
-const board = document.querySelector("main")!;
 const commits = document.querySelector("output")!;
 const controls = board.dataset.controls;
 const selectors = {

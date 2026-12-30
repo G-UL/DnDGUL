@@ -40,6 +40,54 @@ test.beforeAll(
 
 for (const adapter of ["vanilla", "react", "angularjs"])
 {
+	test(
+		`${adapter} shows an insertion marker only for allowed item types`,
+		async ({page}) => {
+			await page.setContent(`
+				<style>
+					ul {display: flex; height: 64px}
+					li {width: 100px; user-select: none}
+				</style>
+				<main data-adapter="${adapter}" data-restricted></main>
+				<output>0</output>`);
+			await page.addScriptTag({content: board});
+			const rows = page.locator("#A li");
+			const target = page.locator("#B");
+			const commits = page.locator("output");
+			await expect(rows).toHaveText(["4",
+										   "5",
+										   "6"]);
+			// Observe the controller's feedback before drop or dragend clears it.
+			await page.evaluate(() => {
+				document.addEventListener("dragover",
+					event => {
+						if (event.target !== document.getElementById("B")) return ;
+
+						const marker = document.querySelector(".dndgul-preview");
+						document.body.dataset.feedback = `${event.dataTransfer?.dropEffect} ${!!marker}`;
+					}
+				);
+			});
+			const feedback = page.locator("body");
+			await rows.nth(1).dragTo(target);
+			await expect(feedback).toHaveAttribute("data-feedback",
+												   "none false");
+			await expect(commits).toHaveText("0");
+			await expect(rows).toHaveText(["4",
+										   "5",
+										   "6"]);
+			await expect(target.locator("li")).toHaveCount(0);
+
+			await rows.first().dragTo(target);
+			await expect(feedback).toHaveAttribute("data-feedback",
+												   "move true");
+			await expect(commits).toHaveText("1");
+			await expect(rows).toHaveText(["5",
+										   "6"]);
+			await expect(target.locator("li")).toHaveText(["4"]);
+		}
+	);
+
 	for (const mode of ["handle", "exclude"])
 	{
 		test(
@@ -115,25 +163,34 @@ for (const adapter of ["vanilla", "react", "angularjs"])
 											y: 12}};
 			const before = {targetPosition: {x: 15,
 											 y: 52}};
-			await expect(first).toHaveText(["4", "5", "6"]);
+			await expect(first).toHaveText(["4",
+											"5",
+											"6"]);
 			await card.dragTo(first.last(),
 							  after);
-			await expect(first).toHaveText(["5", "6", "4"]);
+			await expect(first).toHaveText(["5",
+											"6",
+											"4"]);
 			await expect(commits).toHaveText("1");
 
 			await card.dragTo(first.first(),
 							  before);
-			await expect(first).toHaveText(["4", "5", "6"]);
+			await expect(first).toHaveText(["4",
+											"5",
+											"6"]);
 			await expect(commits).toHaveText("2");
 
 			await card.dragTo(page.locator("#B"));
-			await expect(first).toHaveText(["5", "6"]);
+			await expect(first).toHaveText(["5",
+											"6"]);
 			await expect(second).toHaveText(["4"]);
 			await expect(commits).toHaveText("3");
 
 			await card.dragTo(first.first(),
 							  after);
-			await expect(first).toHaveText(["5", "4", "6"]);
+			await expect(first).toHaveText(["5",
+											"4",
+											"6"]);
 			await expect(second).toHaveCount(0);
 			await expect(commits).toHaveText("4");
 			await expect(page.locator(".dndgul-preview")).toHaveCount(0);
