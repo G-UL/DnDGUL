@@ -10,6 +10,12 @@ Core supports moving or copying ordered selections of items and containers throu
 | Move containers and edit items after moving them | [Nested lists](http://127.0.0.1:5173/vanilla/nested.html) | [Nested lists](http://127.0.0.1:5173/react/nested.html) | [Nested lists](http://127.0.0.1:5173/angularjs/nested.html) |
 | Move one card or transfer a whole list | [Transfer lists](http://127.0.0.1:5173/vanilla/transfer.html) | [Transfer lists](http://127.0.0.1:5173/react/transfer.html) | [Transfer lists](http://127.0.0.1:5173/angularjs/transfer.html) |
 | Restrict moves by card type | [Types](http://127.0.0.1:5173/vanilla/types.html) | [Types](http://127.0.0.1:5173/react/types.html) | [Types](http://127.0.0.1:5173/angularjs/types.html) |
+| Copy reusable templates into a page layout | [Advanced](http://127.0.0.1:5173/vanilla/advanced.html) | [Advanced](http://127.0.0.1:5173/react/advanced.html) | [Advanced](http://127.0.0.1:5173/angularjs/advanced.html) |
+
+In [Advanced](examples/shared/src/advanced.ts), drag the same template
+twice. Each copy gets a new ID. Drag a layout block to reorder it or hold
+Alt (Option on Mac) to copy it. The Copy button appends a block, and Up
+and Down change its position.
 
 In [Types](examples/shared/src/types.ts), try moving task T1 into List B.
 Note N1 can move within List A, and locked task T2 cannot be dragged.

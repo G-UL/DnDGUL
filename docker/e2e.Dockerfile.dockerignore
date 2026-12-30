@@ -10,6 +10,7 @@
 !examples/style.css
 !examples/*/index.html
 !examples/*/types.html
+!examples/*/advanced.html
 !examples/angularjs/nested.html
 !examples/angularjs/transfer.html
 !examples/vanilla/nested.html

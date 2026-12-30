@@ -72,6 +72,11 @@ test(
 		await frame.locator('[data-item="T1"] .transfer').click();
 		await expect(frame.locator("#B .id").last()).toHaveText("T1");
 		await frame.getByRole("link",
+							  {name: "Advanced"}).click();
+		await frame.getByRole("button",
+							  {name: "Copy T1"}).click();
+		await expect(frame.locator("#B .id")).toHaveText("C1");
+		await frame.getByRole("link",
 							  {name: "All examples"}).click();
 		await expect(frame.getByRole("navigation",
 									 {name: "Adapters"})).toBeVisible();

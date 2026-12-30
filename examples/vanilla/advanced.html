@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta content="width=device-width,
+					   initial-scale=1"
+			  name="viewport">
+		<title>Advanced · Vanilla JS · DnDGUL</title>
+		<link href="../shared/src/style.css"
+			  rel="stylesheet">
+		<script src="./src/advanced.ts"
+				type="module">
+		</script>
+	</head>
+
+	<body data-demo="advanced">
+		<header>
+			<div class="wrap">
+				<strong>
+					<svg aria-hidden="true"
+						 height="32"
+						 viewBox="0
+								  0
+								  32
+								  32"
+						 width="32">
+						<rect fill="#4946D8"
+							  height="32"
+							  rx="9"
+							  width="32" />
+
+						<path d="M8
+								 9h11M13
+								 16h11M8
+								 23h11"
+							  stroke="white"
+							  stroke-linecap="round"
+							  stroke-width="3.5" />
+					</svg>
+					DnDGUL
+				</strong>
+
+				<a href="../"><span aria-hidden="true">←</span> All examples</a>
+			</div>
+		</header>
+
+		<main class="wrap">
+			<div class="heading">
+				<div>
+					<nav aria-label="Vanilla demos">
+						<a href="./">
+							Simple lists
+						</a>
+
+						<a href="./nested.html">Nested lists</a>
+
+						<a href="./transfer.html">Transfer lists</a>
+
+						<a href="./types.html">Types</a>
+
+						<a aria-current="page"
+						   href="./advanced.html">
+							Advanced
+						</a>
+					</nav>
+					<h1>Vanilla JS</h1>
+				</div>
+
+				<button id="reset">
+					<svg aria-hidden="true"
+						 viewBox="0 0 24 24">
+						<path d="M4 4v6h6M4 10a8 8 0 1 1 1 7" />
+					</svg>
+					Reset
+				</button>
+			</div>
+
+			<p>Drag a template into the layout or press Copy. Drag blocks to reorder them. Hold Alt (Option on Mac) while dragging a block to copy it.</p>
+
+			<div class="board toolbox">
+				<section>
+					<h2 id="title-A">Toolbox <span id="count-A"></span></h2>
+
+					<ul aria-labelledby="title-A"
+						id="A">
+					</ul>
+				</section>
+
+				<section>
+					<h2 id="title-B">Page layout <span id="count-B"></span></h2>
+
+					<ul aria-labelledby="title-B"
+						id="B">
+					</ul>
+				</section>
+			</div>
+
+			<footer>
+				<span id="status"
+					  role="status">
+					Ready to copy
+				</span>
+
+				<span id="moves">0 changes</span>
+			</footer>
+		</main>
+	</body>
+</html>

@@ -156,7 +156,8 @@ directory indexes enabled. Exclude it from single-page application rewrites.
 ```
 
 To open a particular demo, use `/demos/dndgul/react/nested.html`,
-`/demos/dndgul/react/transfer.html` or `/demos/dndgul/react/types.html`.
+`/demos/dndgul/react/transfer.html`, `/demos/dndgul/react/types.html` or
+`/demos/dndgul/react/advanced.html`.
 The frame keeps the demo styles separate
 from the host page. Check that the host allows framing, test the links on
 a narrow screen and keep scrolling available for long lists. Building the

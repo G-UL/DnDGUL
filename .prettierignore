@@ -9,6 +9,7 @@ packages/angularjs/src/controller.ts
 packages/angularjs/src/directives.ts
 tests/e2e/angularjs.spec.ts
 examples/angularjs/src/main.ts
+examples/angularjs/src/advanced.ts
 examples/angularjs/src/nested.ts
 examples/angularjs/src/transfer.ts
 tests/unit/angularjs/register-dnd.test.ts
@@ -29,6 +30,7 @@ tests/e2e/react.spec.ts
 tests/e2e/examples.spec.ts
 tests/e2e/simple.spec.ts
 tests/e2e/types.spec.ts
+tests/e2e/advanced.spec.ts
 tests/e2e/nested.spec.ts
 tests/e2e/transfer.spec.ts
 tests/e2e/fixtures.ts
@@ -52,13 +54,16 @@ tests/unit/react/use-dnd.test.ts
 tests/unit/vanilla/attach-dnd.test.ts
 examples/react/src/main.tsx
 examples/react/src/simple.tsx
+examples/react/src/advanced.tsx
 examples/react/src/heading.tsx
 examples/react/src/nested.tsx
 examples/react/src/transfer.tsx
 examples/shared/src/simple.ts
 examples/shared/src/types.ts
+examples/shared/src/advanced.ts
 examples/shared/src/transfer.ts
 examples/vanilla/src/transfer.ts
 examples/vanilla/src/main.ts
+examples/vanilla/src/advanced.ts
 examples/shared/src/nested.ts
 examples/vanilla/src/nested.ts

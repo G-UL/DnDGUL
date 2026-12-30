@@ -25,14 +25,17 @@ export default defineConfig({
 				"vanilla/index.html",
 				"vanilla/nested.html",
 				"vanilla/types.html",
+				"vanilla/advanced.html",
 				"vanilla/transfer.html",
 				"react/index.html",
 				"react/nested.html",
 				"react/types.html",
+				"react/advanced.html",
 				"react/transfer.html",
 				"angularjs/index.html",
 				"angularjs/nested.html",
 				"angularjs/types.html",
+				"angularjs/advanced.html",
 				"angularjs/transfer.html"
 			].map((page) => resolve(root, page))
 		}

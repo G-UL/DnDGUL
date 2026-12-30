@@ -120,6 +120,7 @@ a:hover
 nav
 {
 	display: flex;
+	flex-wrap: wrap;
 	gap: 1rem;
 }
 
@@ -468,4 +469,28 @@ li.locked
 .locked .grip
 {
 	visibility: hidden;
+}
+
+
+.toolbox li button
+{
+	font-size: 0.8125rem;
+	font-weight: 600;
+	padding: 0 0.4rem;
+	width: auto;
+}
+
+
+.toolbox li button:last-child
+{
+	background: var(--tint);
+	color: var(--tone);
+	margin-left: 0.25rem;
+}
+
+
+.toolbox #B:empty::before,
+.toolbox #B.empty::before
+{
+	content: "Drop a template here";
 }

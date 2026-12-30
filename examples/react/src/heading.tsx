@@ -1,7 +1,8 @@
 type Props = {current: "simple" |
 					   "nested" |
 					   "transfer" |
-					   "types",
+					   "types" |
+					   "advanced",
 			  reset: () => void};
 
 
@@ -37,6 +38,13 @@ export function Heading({current, reset}: Props)
 									 undefined}
 					   href="./types.html">
 						Types
+					</a>
+
+					<a aria-current={current === "advanced" ?
+									 "page" :
+									 undefined}
+					   href="./advanced.html">
+						Advanced
 					</a>
 				</nav>
 				<h1>React</h1>

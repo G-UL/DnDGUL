@@ -118,7 +118,10 @@ the example is only suitable for flat data with no mutable children.
 Without a clone policy the planner returns `forbidden`. A thrown clone error,
 an ID collision or a change to the subtree shape returns `invalid-copy`
 before any list is replaced. Copying into the original container's own
-columns or descendants is rejected as `cycle`. The toolbox UI is still planned.
+columns or descendants is rejected as `cycle`. The [Advanced demo](../examples/shared/src/advanced.ts)
+keeps its templates in a copy-only list that rejects incoming drops.
+Its counter assigns a single fresh ID per accepted copy. A batch needs
+a distinct ID for each selected item.
 
 ### Drop restrictions
 
