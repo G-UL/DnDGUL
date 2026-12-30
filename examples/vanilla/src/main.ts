@@ -1,11 +1,13 @@
 import {planDrop,
 		type DropIntent} from "@dndgul/core";
 import {attachDnd} from "@dndgul/vanilla";
-import {initialLists,
-		simpleModel,
-		type Lane} from "../../shared/src/simple";
+import type {Lane} from "../../shared/src/simple";
+import {canTransfer,
+		listDemo} from "../../shared/src/types";
 
 
+const typed = document.body.dataset.demo === "types";
+const {initialLists, model} = listDemo(typed);
 const template = document.querySelector<HTMLTemplateElement>("#card")!;
 const status = document.getElementById("status")!;
 const counter = document.getElementById("moves")!;
@@ -25,7 +27,16 @@ render()
 					const row = template.content.firstElementChild!.cloneNode(true) as HTMLElement;
 					row.dataset.item = card.id;
 					row.querySelector(".id")!.textContent = card.id;
-					row.querySelector(".title")!.textContent = card.title;
+					if (typed)
+					{
+						row.classList.toggle("locked",
+											 !!card.locked);
+						row.querySelector("small")!.textContent = card.locked ?
+																  `${card.type} · Locked` :
+																  card.type!;
+						row.querySelector(".title span")!.textContent = card.title;
+					}
+					else row.querySelector(".title")!.textContent = card.title;
 
 					function
 					action(name: string,
@@ -38,7 +49,8 @@ render()
 						button.title = `Move ${card.id} ${label}`;
 						button.setAttribute("aria-label",
 											button.title);
-						button.disabled = disabled;
+						button.disabled = disabled ||
+										  !!card.locked;
 						button.addEventListener(
 							"click",
 							() => {
@@ -49,7 +61,7 @@ render()
 															effect: "move"};
 								const result = planDrop(lists,
 														intent,
-														simpleModel);
+														model);
 								if (result.ok) commit({intent,
 													   next: result.next});
 							}
@@ -71,7 +83,10 @@ render()
 					action("transfer",
 						   `to List ${other.id}`,
 						   other,
-						   other.items.length);
+						   other.items.length,
+						   typed &&
+						   !canTransfer(card,
+										other));
 
 					return {element: row,
 							itemId: card.id};
@@ -115,14 +130,15 @@ commit({intent, next}: {intent: DropIntent, next: readonly Lane[]})
 						  `${moves} moves`;
 	const row = document.querySelector(`[data-item="${id}"]`)!;
 	const button = row.querySelector<HTMLButtonElement>(`.${action}:enabled`) ??
-				   row.querySelector<HTMLButtonElement>(".transfer")!;
-	button.focus({preventScroll: !(focused instanceof HTMLButtonElement)});
+				   row.querySelector<HTMLButtonElement>(".transfer:enabled") ??
+				   row.querySelector<HTMLButtonElement>("button:enabled");
+	button?.focus({preventScroll: !(focused instanceof HTMLButtonElement)});
 }
 
 
 const adapter = attachDnd({
 	lists: render(),
-	model: simpleModel,
+	model,
 	getSnapshot: () => lists,
 	onCommit: commit,
 	onStart: ({itemIds}) => {

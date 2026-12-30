@@ -5,10 +5,10 @@ import {useDnd} from "@dndgul/react";
 import {useLayoutEffect,
 		useRef,
 		useState} from "react";
-import {initialLists,
-		simpleModel,
-		type Card,
-		type Lane} from "../../shared/src/simple";
+import type {Card,
+			 Lane} from "../../shared/src/simple";
+import {canTransfer,
+		listDemo} from "../../shared/src/types";
 
 
 const icons = {
@@ -19,8 +19,15 @@ const icons = {
 type Action = keyof typeof icons;
 
 
-export function SimpleLists()
+export function TypesLists()
 {
+	return <SimpleLists typed />;
+}
+
+
+export function SimpleLists({typed = false}: {typed?: boolean})
+{
+	const {initialLists, model} = listDemo(typed);
 	const [lists, setLists] = useState(initialLists);
 	const [moves, setMoves] = useState(0);
 	const [status, setStatus] = useState("Ready to drag");
@@ -37,7 +44,8 @@ export function SimpleLists()
 			pending.current = null;
 			const row = board.current?.querySelector(`[data-item="${CSS.escape(id)}"]`);
 			const button = row?.querySelector<HTMLButtonElement>(`.${action}:enabled`) ??
-						   row?.querySelector<HTMLButtonElement>(".transfer");
+						   row?.querySelector<HTMLButtonElement>(".transfer:enabled") ??
+						   row?.querySelector<HTMLButtonElement>("button:enabled");
 			button?.focus();
 		},
 		[lists]
@@ -51,6 +59,7 @@ export function SimpleLists()
 		if (next === lists)
 		{
 			setStatus("Order unchanged");
+
 			return ;
 		}
 
@@ -67,7 +76,7 @@ export function SimpleLists()
 
 	const dnd = useDnd({
 		value: lists,
-		model: simpleModel,
+		model,
 		onCommit: commit,
 		onStart: ({itemIds}) => {
 			setStatus(`Dragging ${itemIds[0]}. Press Escape to cancel.`);
@@ -113,7 +122,7 @@ export function SimpleLists()
 											effect: "move"};
 				const result = planDrop(lists,
 										intent,
-										simpleModel);
+										model);
 				if (result.ok) commit({intent,
 									   next: result.next},
 									  name);
@@ -122,7 +131,8 @@ export function SimpleLists()
 			return (
 				<button aria-label={label}
 						className={name}
-						disabled={disabled}
+						disabled={disabled ||
+								  card.locked}
 						onClick={move}
 						title={label}
 						type="button">
@@ -136,18 +146,35 @@ export function SimpleLists()
 
 
 		return (
-			<li data-item={card.id}
+			<li className={card.locked ?
+						   "locked" :
+						   undefined}
+				data-item={card.id}
 				key={card.id}
 				ref={dnd.itemRef(list.id,
 								 card.id)}>
 				<span aria-hidden="true"
 					  className="grip" />
 				<span className="id">{card.id}</span>
-				<span className="title">{card.title}</span>
-				{action("up", list, index - 1, index === 0)}
+				<span className="title">
+					{typed && <small>{card.type}{card.locked && " · Locked"}</small>}
+					{card.title}
+				</span>
+				{action("up",
+						list,
+						index - 1,
+						index === 0)}
 				{/* Slots refer to the list before removing the moving card. */}
-				{action("down", list, index + 2, index === list.items.length - 1)}
-				{action("transfer", other, other.items.length)}
+				{action("down",
+						list,
+						index + 2,
+						index === list.items.length - 1)}
+				{action("transfer",
+						other,
+						other.items.length,
+						typed &&
+						!canTransfer(card,
+									 other))}
 			</li>
 		);
 	}
@@ -155,28 +182,43 @@ export function SimpleLists()
 
 	return (
 		<>
-			<Heading current="simple"
+			<Heading current={typed ?
+							  "types" :
+							  "simple"}
 					 reset={reset} />
 
-			<p>Drag a card to reorder it or move it between lists. You can also use the arrow buttons.</p>
+			<p>
+				{typed ?
+				 "Drag a card or use the arrows. List A accepts tasks and notes. List B accepts tasks only. T2 is locked." :
+				 "Drag a card to reorder it or move it between lists. You can also use the arrow buttons."}
+			</p>
 
 			<div className="board"
 				 ref={board}>
-				{lists.map(
-					list => (
-						<section key={list.id}>
-							<h2 id={`title-${list.id}`}>
-								List {list.id} <span>{list.items.length}</span>
-							</h2>
+				{
+					lists.map(
+						list => (
+							<section key={list.id}>
+								<h2 id={`title-${list.id}`}>
+									List {list.id}
+									{typed &&
+									 (list.id === "A" ?
+									  " · Tasks and notes" :
+									  " · Tasks only")}
+									<span>{list.items.length}</span>
+								</h2>
 
-							<ul aria-labelledby={`title-${list.id}`}
-								id={list.id}
-								ref={dnd.listRef(list.id)}>
-								{list.items.map((card, index) => row(list, card, index))}
-							</ul>
-						</section>
+								<ul aria-labelledby={`title-${list.id}`}
+									id={list.id}
+									ref={dnd.listRef(list.id)}>
+									{list.items.map((card, index) => row(list,
+																		 card,
+																		 index))}
+								</ul>
+							</section>
+						)
 					)
-				)}
+				}
 			</div>
 
 			<footer>

@@ -28,6 +28,7 @@ tests/e2e/horizontal.tsx
 tests/e2e/react.spec.ts
 tests/e2e/examples.spec.ts
 tests/e2e/simple.spec.ts
+tests/e2e/types.spec.ts
 tests/e2e/nested.spec.ts
 tests/e2e/transfer.spec.ts
 tests/e2e/fixtures.ts
@@ -55,6 +56,7 @@ examples/react/src/heading.tsx
 examples/react/src/nested.tsx
 examples/react/src/transfer.tsx
 examples/shared/src/simple.ts
+examples/shared/src/types.ts
 examples/shared/src/transfer.ts
 examples/vanilla/src/transfer.ts
 examples/vanilla/src/main.ts

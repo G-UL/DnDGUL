@@ -4,12 +4,14 @@ import {createDndController,
 		registerDnd} from "@dndgul/angularjs";
 import {planDrop,
 		type DropIntent} from "@dndgul/core";
-import {initialLists,
-		simpleModel,
-		type Card,
-		type Lane} from "../../shared/src/simple";
+import type {Card,
+			 Lane} from "../../shared/src/simple";
+import {canTransfer,
+		listDemo} from "../../shared/src/types";
 
 
+const typed = document.body.dataset.demo === "types";
+const {initialLists, model} = listDemo(typed);
 type Action = "up" | "down" | "transfer";
 
 
@@ -21,13 +23,14 @@ SimpleController($scope: IScope)
 		lists: initialLists,
 		moves: 0,
 		status: "Ready to drag",
+		canTransfer,
 		other,
 		move,
 		reset,
 		controller: createDndController<Lane, Card>(
 			$scope,
 			{
-				model: simpleModel,
+				model,
 				getSnapshot: (): readonly Lane[] => vm.lists,
 				onCommit: commit,
 				onStart: ({itemIds}) => {
@@ -80,7 +83,8 @@ SimpleController($scope: IScope)
 
 						const row = document.querySelector(`[data-item="${CSS.escape(String(id))}"]`);
 						const button = row?.querySelector<HTMLButtonElement>(`.${action}:enabled`) ??
-									   row?.querySelector<HTMLButtonElement>(".transfer");
+									   row?.querySelector<HTMLButtonElement>(".transfer:enabled") ??
+									   row?.querySelector<HTMLButtonElement>("button:enabled");
 						button?.focus();
 					}
 				);
@@ -109,7 +113,7 @@ SimpleController($scope: IScope)
 									effect: "move"};
 		const result = planDrop(vm.lists,
 								intent,
-								simpleModel);
+								model);
 		if (result.ok) commit({intent,
 							   next: result.next},
 							  action);

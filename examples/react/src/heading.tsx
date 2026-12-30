@@ -1,4 +1,7 @@
-type Props = {current: "simple" | "nested" | "transfer",
+type Props = {current: "simple" |
+					   "nested" |
+					   "transfer" |
+					   "types",
 			  reset: () => void};
 
 
@@ -8,19 +11,32 @@ export function Heading({current, reset}: Props)
 		<div className="heading">
 			<div>
 				<nav aria-label="React demos">
-					<a aria-current={current === "simple" ? "page" : undefined}
+					<a aria-current={current === "simple" ?
+									 "page" :
+									 undefined}
 					   href="./">
 						Simple lists
 					</a>
 
-					<a aria-current={current === "nested" ? "page" : undefined}
+					<a aria-current={current === "nested" ?
+									 "page" :
+									 undefined}
 					   href="./nested.html">
 						Nested lists
 					</a>
 
-					<a aria-current={current === "transfer" ? "page" : undefined}
+					<a aria-current={current === "transfer" ?
+									 "page" :
+									 undefined}
 					   href="./transfer.html">
 						Transfer lists
+					</a>
+
+					<a aria-current={current === "types" ?
+									 "page" :
+									 undefined}
+					   href="./types.html">
+						Types
 					</a>
 				</nav>
 				<h1>React</h1>

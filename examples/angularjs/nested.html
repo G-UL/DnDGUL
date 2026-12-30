@@ -30,6 +30,7 @@
 							  height="32"
 							  rx="9"
 							  width="32" />
+
 						<path d="M8
 								 9h11M13
 								 16h11M8
@@ -59,6 +60,8 @@
 						</a>
 
 						<a href="./transfer.html">Transfer lists</a>
+
+						<a href="./types.html">Types</a>
 					</nav>
 
 					<h1>AngularJS</h1>
@@ -109,6 +112,7 @@
 					<select id="position"
 							ng-model="vm.position">
 						<option value="">At end</option>
+
 						<option ng-if="entry.id !== vm.editor.selected.id"
 								ng-repeat="entry in vm.target().items track by entry.id"
 								value="{{$index}}">

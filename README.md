@@ -9,6 +9,11 @@ Core supports moving or copying ordered selections of items and containers throu
 | Reorder cards and move them between lists | [Simple lists](http://127.0.0.1:5173/vanilla/) | [Simple lists](http://127.0.0.1:5173/react/) | [Simple lists](http://127.0.0.1:5173/angularjs/) |
 | Move containers and edit items after moving them | [Nested lists](http://127.0.0.1:5173/vanilla/nested.html) | [Nested lists](http://127.0.0.1:5173/react/nested.html) | [Nested lists](http://127.0.0.1:5173/angularjs/nested.html) |
 | Move one card or transfer a whole list | [Transfer lists](http://127.0.0.1:5173/vanilla/transfer.html) | [Transfer lists](http://127.0.0.1:5173/react/transfer.html) | [Transfer lists](http://127.0.0.1:5173/angularjs/transfer.html) |
+| Restrict moves by card type | [Types](http://127.0.0.1:5173/vanilla/types.html) | [Types](http://127.0.0.1:5173/react/types.html) | [Types](http://127.0.0.1:5173/angularjs/types.html) |
+
+In [Types](examples/shared/src/types.ts), try moving task T1 into List B.
+Note N1 can move within List A, and locked task T2 cannot be dragged.
+The arrow buttons follow the same rules.
 
 In all three transfer demos, search by ID or title and drag a checked card
 to move the visible checked cards together. Use Add or Remove to append

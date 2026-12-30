@@ -67,6 +67,11 @@ test(
 							  {name: "Add All"}).click();
 		await expect(frame.locator("#B li")).toHaveCount(10);
 		await frame.getByRole("link",
+							  {name: "Types"}).click();
+		await expect(frame.locator('[data-item="N1"] .transfer')).toBeDisabled();
+		await frame.locator('[data-item="T1"] .transfer').click();
+		await expect(frame.locator("#B .id").last()).toHaveText("T1");
+		await frame.getByRole("link",
 							  {name: "All examples"}).click();
 		await expect(frame.getByRole("navigation",
 									 {name: "Adapters"})).toBeVisible();

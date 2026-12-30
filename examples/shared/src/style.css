@@ -446,3 +446,26 @@ footer
 		grid-column: 1 / -1;
 	}
 }
+
+
+.title small
+{
+	color: var(--tone);
+	display: block;
+	font-size: 0.75rem;
+	font-weight: 700;
+}
+
+
+li.locked
+{
+	background: #F8F9FC;
+	color: var(--muted);
+	cursor: not-allowed;
+}
+
+
+.locked .grip
+{
+	visibility: hidden;
+}

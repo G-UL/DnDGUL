@@ -1,4 +1,6 @@
 export type Card = {readonly id: string,
+					readonly type?: "Task" | "Note",
+					readonly locked?: boolean,
 					readonly title: string};
 export type Lane = {readonly id: "A" | "B",
 					readonly items: readonly Card[]};
