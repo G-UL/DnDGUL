@@ -73,3 +73,40 @@ test(
 		expect(page.frames().find(child => child.parentFrame())?.url()).toMatch(/\/demos\/dndgul\/$/);
 	}
 );
+test(
+	"the standalone React build stays inside its website directory",
+	async ({page}) => {
+		await page.goto("/");
+		await page.route(
+			"**/demos/dndgul/react/**",
+			async route => {
+				const url = new URL(route.request().url());
+				const file = url.pathname.slice("/demos/dndgul/react/".length) ||
+							 "index.html";
+				if (!/^(assets\/)?[\w.-]+\.(html|js|css)$/.test(file)) return route.abort();
+
+				await route.fulfill({path: `examples/react/dist/${file}`});
+			}
+		);
+		await page.setContent('<iframe title="React" src="/demos/dndgul/react/" width="960" height="800"></iframe>');
+		const frame = page.frameLocator('iframe[title="React"]');
+		await expect(frame.locator(".board")).toHaveCSS("display",
+														"grid");
+		await frame.getByRole("link",
+							  {name: "Nested lists"}).click();
+		await expect(frame.getByLabel("Item number")).toHaveValue("13");
+		await frame.getByRole("link",
+							  {name: "Transfer lists"}).click();
+		await frame.getByRole("button",
+							  {name: "Add All"}).click();
+		await expect(frame.locator("#B li")).toHaveCount(10);
+		await frame.getByRole("link",
+							  {name: "Demo home"}).click();
+		await expect(frame.getByRole("button",
+									 {name: "Move A2 to List B"})).toBeEnabled();
+		await expect(frame.getByRole("link")).toHaveCount(4);
+		const child = page.frames().find(candidate => candidate.parentFrame());
+		expect(child?.url()).toMatch(/\/demos\/dndgul\/react\/$/);
+		expect(await child?.evaluate(() => "angular" in window)).toBe(false);
+	}
+);

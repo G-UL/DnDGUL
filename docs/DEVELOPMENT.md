@@ -251,13 +251,18 @@ list before committing. Saving the filtered rows directly would lose hidden card
 
 ### Build outputs
 
-`npm run build` runs two steps with Vite 8.4.5 and TypeScript.
+`npm run build` runs three steps with Vite 8.4.5 and TypeScript.
 
 - `npm run build:libs` builds core, DOM and then the adapters. Each package's
   `dist/` contains the ESM entry, declarations and license notices.
 - `npm run build:examples` builds the example pages in `examples/dist/`.
   Vite resolves workspace imports to source so the examples and browser
   tests can run without a previous library build.
+
+- `npm run build:website` builds only the [React website demos](REACT.md#embed-the-live-demos)
+  in `examples/react/dist/`. The browser tests rebuild both demo outputs.
+- Separately, `npm run pack:release` builds and checks the five libraries
+  and writes their npm archives to `dist/packages/`.
 
 ## Native browser tests
 

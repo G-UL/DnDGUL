@@ -4,7 +4,7 @@ Choose the integration that fits your site.
 
 - **Use your own data and layout.** Install the local packages and render
   the [controlled board](#render-a-controlled-board) in your React app.
-- **Preview the existing demos locally.** [Embed the static build](#embed-the-live-demos)
+- **Embed the React demos.** [Embed the static build](#embed-the-live-demos)
   in an iframe. The host page needs no React dependency.
 
 ## Install the local packages
@@ -132,18 +132,15 @@ for people using a keyboard or touch screen. See the working implementations.
 
 ## Embed the live demos
 
-**Local preview only.** The full examples build includes AngularJS 1.8.3
-and links to the legacy demos. Keep it out of your public site's deployment
-directory. For the public homepage, use the [React component](#render-a-controlled-board)
-with your own layout. A [React-only static build](PHASE-6.md#react-homepage-work-in-parallel)
-is still pending.
+Run `npm run build:website` in DnDGUL after installing dependencies.
+Copy **only the contents of `examples/react/dist/`** to the static website
+directory served at `/demos/dndgul/react/`. Keep the assets, license files
+and relative paths together. Serve directory indexes over HTTP and exclude
+this folder from single-page application rewrites.
 
-From the DnDGUL root, run `npm run build:examples` after installing
-dependencies. Serve the **contents** of `examples/dist/` from a local-only
-directory mounted at `/demos/dndgul/`. Keep the directory structure,
-including `assets/`, the example index and the other adapters. The React
-pages use relative links to these files. Serve the folder over HTTP with
-directory indexes enabled. Exclude it from single-page application rewrites.
+This build includes Simple, Nested and Transfer. The Demo home link stays
+inside the React directory. The separate `examples/dist/` build includes
+legacy AngularJS and should stay local.
 
 ```html
 <iframe
