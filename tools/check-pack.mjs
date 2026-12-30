@@ -10,14 +10,25 @@ const output = execFileSync("npm",
 							 "--json"],
 							{encoding: "utf8"});
 const required = [
+	"README.md",
 	"dist/index.js",
 	"dist/index.d.ts",
 	"dist/LICENSE",
 	"dist/NOTICE.md",
 	"dist/docs/UPSTREAM-LICENSE.txt"
 ];
-for (const {name, files} of JSON.parse(output))
+const archives = JSON.parse(output);
+const expected = new Set(["@dndgul/core",
+						  "@dndgul/dom",
+						  "@dndgul/vanilla",
+						  "@dndgul/react",
+						  "@dndgul/angularjs"]);
+const release = archives[0]?.version;
+for (const {name, version, files} of archives)
 {
+	if (!expected.delete(name) ||
+		version !== release) throw new Error(`Unexpected package ${name}@${version}`);
+
 	const paths = new Set(files.map((file) => file.path));
 	for (const path of required)
 	{
@@ -27,5 +38,7 @@ for (const {name, files} of JSON.parse(output))
 		}
 	}
 
-	log(`Verified ${name}`);
+	log(`Verified ${name}@${version}`);
 }
+
+if (expected.size) throw new Error(`Missing packages: ${[...expected].join(", ")}`);

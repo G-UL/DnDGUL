@@ -14,9 +14,11 @@
 	"scripts":
 	{
 		"dev": "vite",
-		"build": "npm run build:libs && npm run build:examples",
+		"pack:release": "npm run build:libs && node tools/check-pack.mjs && mkdir -p dist/packages && npm pack --workspace packages --pack-destination dist/packages",
+		"build": "npm run build:libs && npm run build:examples && npm run build:website",
 		"build:libs": "npm run build -w packages/core -w packages/dom -w packages/vanilla -w packages/react -w packages/angularjs",
 		"build:examples": "vite build",
+		"build:website": "vite build --config vite.website.config.mjs",
 		"check": "npm run lint && npm run format:check && npm run typecheck && npm test && npm run build",
 		"lint": "eslint . --max-warnings 0",
 		"format": "prettier --write \"**/*.{js,mjs,cjs,jsx,ts,mts,cts,tsx}\"",

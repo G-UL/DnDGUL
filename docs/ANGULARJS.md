@@ -7,7 +7,7 @@ fixtures and keep this demo out of public deployments.
 
 ## Install the local packages
 
-The workspaces are private at version `0.0.0`. Start in the DnDGUL checkout
+The packages are staged locally at version `0.1.0`. Start in the DnDGUL checkout
 with Node.js 26.15.1 and npm 11.21.3. These commands assume a sibling folder
 named `legacy-app` with an existing Vite and TypeScript project.
 
@@ -25,7 +25,7 @@ archives at the paths recorded in the app's lockfile for future installs.
 
 ```sh
 cd ../legacy-app
-npm install --save-exact angular@1.8.3 ../dndgul-packs/dndgul-core-0.0.0.tgz ../dndgul-packs/dndgul-dom-0.0.0.tgz ../dndgul-packs/dndgul-angularjs-0.0.0.tgz
+npm install --save-exact angular@1.8.3 ../dndgul-packs/dndgul-core-0.1.0.tgz ../dndgul-packs/dndgul-dom-0.1.0.tgz ../dndgul-packs/dndgul-angularjs-0.1.0.tgz
 npm install --save-dev --save-exact @types/angular@1.8.10
 npm ls angular @dndgul/angularjs @dndgul/dom @dndgul/core
 ```

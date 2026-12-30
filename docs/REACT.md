@@ -4,12 +4,12 @@ Choose the integration that fits your site.
 
 - **Use your own data and layout.** Install the local packages and render
   the [controlled board](#render-a-controlled-board) in your React app.
-- **Show the existing live demos.** [Embed the static build](#embed-the-live-demos)
-  on any website. The host page needs no React dependency.
+- **Embed the React demos.** [Embed the static build](#embed-the-live-demos)
+  in an iframe. The host page needs no React dependency.
 
 ## Install the local packages
 
-The three DnDGUL packages are private workspaces at version `0.0.0`.
+The three DnDGUL packages are staged locally at version `0.1.0`.
 Use local npm archives until a public release. A registry install by name
 is not available for this project yet.
 
@@ -31,7 +31,7 @@ and React DOM 19.3.1 with `@types/react@19.3.4` and `@types/react-dom@19.3.0`.
 
 ```sh
 cd ../site
-npm install ../dndgul-packs/dndgul-core-0.0.0.tgz ../dndgul-packs/dndgul-dom-0.0.0.tgz ../dndgul-packs/dndgul-react-0.0.0.tgz
+npm install ../dndgul-packs/dndgul-core-0.1.0.tgz ../dndgul-packs/dndgul-dom-0.1.0.tgz ../dndgul-packs/dndgul-react-0.1.0.tgz
 npm ls react @dndgul/react @dndgul/dom @dndgul/core
 ```
 
@@ -39,7 +39,7 @@ The site's package manifest and lockfile reference local files. Keep the
 archives available at those paths for future installs, including CI. For
 a site built in a separate checkout, put the archives in a versioned folder
 inside that project and adjust the paths before installing. When testing
-another build of `0.0.0`, use a fresh folder and reinstall from the new paths.
+another build of `0.1.0`, use a fresh folder and reinstall from the new paths.
 
 ## Render a controlled board
 
@@ -132,12 +132,15 @@ for people using a keyboard or touch screen. See the working implementations.
 
 ## Embed the live demos
 
-From the DnDGUL root, run `npm run build:examples` after installing
-dependencies. Copy the **contents** of `examples/dist/` into the website's
-static directory served at `/demos/dndgul/`. Keep the directory structure,
-including `assets/`, the example index and the other adapters. The React
-pages use relative links to these files. Serve the folder over HTTP with
-directory indexes enabled. Exclude it from single-page application rewrites.
+Run `npm run build:website` in DnDGUL after installing dependencies.
+Copy **only the contents of `examples/react/dist/`** to the static website
+directory served at `/demos/dndgul/react/`. Keep the assets, license files
+and relative paths together. Serve directory indexes over HTTP and exclude
+this folder from single-page application rewrites.
+
+This build includes Simple, Nested and Transfer. The Demo home link stays
+inside the React directory. The separate `examples/dist/` build includes
+legacy AngularJS and should stay local.
 
 ```html
 <iframe

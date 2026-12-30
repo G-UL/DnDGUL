@@ -1,5 +1,8 @@
 # Include only workspace manifests, browser test inputs and example sources.
 **
+!LICENSE
+!NOTICE.md
+!docs/UPSTREAM-LICENSE.txt
 !package.json
 !package-lock.json
 !packages/*/package.json
@@ -20,6 +23,7 @@
 !examples/*/src/**
 !tsconfig*.json
 !vite.config.mjs
+!vite.website.config.mjs
 !playwright.config.ts
 !tests/e2e/**
 **/node_modules/

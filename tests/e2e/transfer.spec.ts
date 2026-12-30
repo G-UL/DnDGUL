@@ -34,6 +34,9 @@ for (const adapter of ["vanilla", "react", "angularjs"])
 					const left = page.locator("#A .id");
 					const right = page.locator("#B .id");
 					const moves = page.locator("#moves");
+					// The static buttons can appear before the board has initialized.
+					await expect(left).toHaveText(available);
+					await expect(right).toHaveText(selected);
 					await add.press("Enter");
 					await expect(left).toHaveCount(0);
 					await expect(right).toHaveText([...selected,

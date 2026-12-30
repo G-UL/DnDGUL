@@ -145,7 +145,9 @@ export function createPreview<List, Item>(
 		// Claim the event once, even when the deepest target is a cycle.
 		event.preventDefault();
 		let drop: ReturnType<typeof measure>;
-		if (options.model.children ||
+		const {children, rules} = options.model;
+		if (rules ||
+			children ||
 			parentList(element,
 					   bindings))
 		{

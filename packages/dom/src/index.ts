@@ -29,6 +29,10 @@ export interface ControllerOptions<List, Item>
 	readonly model: DndModel<List, Item>;
 	/** Read the latest state of all lists in this controller's scope. */
 	readonly getSnapshot: () => readonly List[];
+	/** CSS selector for the parts of an item that may start a drag. */
+	readonly handle?: string;
+	/** CSS selector for excluded regions. The closest match wins, with exclusions winning ties. */
+	readonly noDrag?: string;
 	/** Defaults to the dragged item alone. */
 	readonly getSelection?: (listId: Id,
 							 itemId: Id) => readonly Id[];

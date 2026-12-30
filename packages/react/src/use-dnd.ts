@@ -10,23 +10,32 @@ import {createRefs} from "./refs.js";
 function
 createBindings<List, Item>(
 	read: () => UseDndOptions<List, Item>,
-	customPreview: boolean
+	customPreview: boolean,
+	handle: string | undefined,
+	noDrag: string | undefined
 ): DndBindings
 {
 	function
 	connect()
 	{
 		return createController<List, Item>({
+			...handle !== undefined &&
+			{handle},
+			...noDrag !== undefined &&
+			{noDrag},
 			get model() {return read().model;},
 			getSnapshot: () => read().value,
 			getSelection: (listId, itemId) => read().getSelection?.(listId,
-																	itemId) ?? [itemId],
+																	itemId) ??
+											  [itemId],
 			onStart: session => read().onStart?.(session),
 			onCommit: commit => read().onCommit(commit),
 			onEnd: (session, outcome) => read().onEnd?.(session,
 														outcome),
 			// Omitting the callback enables the DOM controller's default marker.
-			...(customPreview ? {onPreview: intent => read().onPreview?.(intent)} : {})
+			...(customPreview ?
+				{onPreview: intent => read().onPreview?.(intent)} :
+				{})
 		});
 	}
 
@@ -49,7 +58,11 @@ export function useDnd<List, Item>(
 
 	return useMemo(
 		() => createBindings(() => latest.current,
-							 customPreview),
-		[customPreview]
+							 customPreview,
+							 options.handle,
+							 options.noDrag),
+		[customPreview,
+		 options.handle,
+		 options.noDrag]
 	);
 }

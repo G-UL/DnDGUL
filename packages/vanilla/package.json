@@ -1,7 +1,14 @@
 {
 	"name": "@dndgul/vanilla",
-	"version": "0.0.0",
-	"private": true,
+	"version": "0.1.0",
+	"description": "Drag-and-drop list bindings for vanilla JavaScript and TypeScript.",
+	"repository":
+	{
+		"type": "git",
+		"url": "git+https://github.com/G-UL/DnDGUL.git",
+		"directory": "packages/vanilla"
+	},
+	"publishConfig": {"access": "public"},
 	"license": "MIT",
 	"type": "module",
 	"files": ["dist"],
@@ -15,8 +22,8 @@
 	},
 	"dependencies":
 	{
-		"@dndgul/core": "0.0.0",
-		"@dndgul/dom": "0.0.0"
+		"@dndgul/core": "0.1.0",
+		"@dndgul/dom": "0.1.0"
 	},
 	"scripts":
 	{

@@ -165,7 +165,7 @@ native drag sessions, previews and drop transactions.
   the original. Release a binding before reusing its element or ID. Repeated
   cleanup is safe even after reuse. `dispose()` releases all registrations
   and permanently closes the controller to new registrations.
-- Registering an item sets `draggable="true"`. Cleanup restores the previous
+- By default, registering an item sets `draggable="true"`. Cleanup restores the previous
   attribute. At `dragstart`, the source list must be registered and the
   selected IDs must be distinct, include the dragged item and belong to
   that list in the current snapshot. The session captures their order and
@@ -180,9 +180,41 @@ native drag sessions, previews and drop transactions.
   `onEnd` reports one outcome per started session, including cancellation
   or the core rejection reason. Repeated cleanup must not repeat callbacks.
 
+### Drag handles and no-drag zones
+
+Pass optional CSS selectors in the options for `attachDnd`, `useDnd`,
+`createDndController` or `createController`. For example, add these fields
+alongside the model and callbacks.
+
+```ts
+handle: ".grip",
+noDrag: ".editor, input, textarea, select, button"
+```
+
+```html
+<li>
+    <div class="editor">
+        <span class="grip" aria-hidden="true">⠿</span>
+        <input aria-label="Card title">
+    </div>
+</li>
+```
+
+- With `handle`, a primary pointer press must originate on the handle or
+  inside it. Without `handle`, the whole row is eligible except excluded areas.
+- The closest matching element from the press up to the registered row wins.
+  In this example the grip works inside the editor and the input stays editable.
+  If both selectors match the same element, `noDrag` wins. Nested registered
+  items and lists form separate boundaries.
+- With either selector, the row starts with `draggable="false"`. An eligible
+  press enables native dragging on the row. The controller restores the
+  original attribute when the binding is released. No selector matching runs
+  during `dragover`. Keep keyboard movement controls available separately.
+
 ### Cancellation and cleanup
 
-The controller watches the source document only while a drag is active.
+With selectors, a pending press listens for pointer release, pointer
+cancellation and window blur. Drag cancellation listeners start at dragstart.
 Escape, window blur, a hidden document or `pagehide` cancels the session.
 The browser may handle Escape itself and send only `dragend`. Both paths
 clear the preview and report one cancellation without calling `onCommit`.
@@ -224,6 +256,15 @@ When the source permits both effects, Ctrl or Alt requests copy and the
 default is move. A single permitted source effect stays fixed. Previews
 are provisional. They never clone items or build a replacement snapshot.
 
+Flat lists with `model.rules` and nested lists call `prepareDrop` on each
+dragover. Keep synchronous rules pure and inexpensive. Unrestricted flat
+lists measure the pointer without reading another snapshot during hover.
+If no target qualifies, the controller clears the marker and sets
+`dropEffect` to `none`. A browser that ends the drag without sending
+`drop` produces a `cancelled` outcome. If a drop reaches the controller
+and permissions disallow it, the outcome is `rejected` with reason
+`forbidden`.
+
 ### Nested targets
 
 Step 3.8 starts at the innermost registered list and checks its own
@@ -232,8 +273,7 @@ tries the nearest registered ancestor in the same scope, using that list's
 orientation and item positions. A cycle, missing target, stale selection or
 invalid slot stops the search. If no list qualifies, the marker clears.
 
-Nested previews call `prepareDrop`, so synchronous rules can run during
-hover. Keep them pure. Drop resolves the candidates again against one fresh
+Drop resolves the candidates again against one fresh
 snapshot and calls `plan()` only for the chosen list. A failed clone never
 retries on an ancestor. Each native event is handled once as it bubbles.
 

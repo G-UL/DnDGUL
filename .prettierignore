@@ -23,6 +23,8 @@ tests/unit/restrictions.test.ts
 tests/unit/nested-moves.test.ts
 playwright.config.ts
 tests/e2e/controlled.tsx
+tests/e2e/horizontal.spec.ts
+tests/e2e/horizontal.tsx
 tests/e2e/react.spec.ts
 tests/e2e/examples.spec.ts
 tests/e2e/simple.spec.ts
@@ -34,6 +36,7 @@ packages/core/src/index.ts
 packages/core/src/plan-drop.ts
 packages/dom/src/index.ts
 packages/dom/src/controller.ts
+packages/dom/src/drag-origin.ts
 packages/dom/src/hit-test.ts
 packages/dom/src/preview.ts
 packages/dom/src/session.ts

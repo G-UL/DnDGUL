@@ -16,7 +16,7 @@ export default defineConfig({
 		 use: {browserName: "webkit"}}
 	],
 	webServer: {
-		command: "npm run build:examples && vite preview --host 127.0.0.1 --port 4173 --strictPort",
+		command: "npm run build:examples && npm run build:website && vite preview --host 127.0.0.1 --port 4173 --strictPort",
 		url: baseURL,
 		reuseExistingServer: false
 	}
