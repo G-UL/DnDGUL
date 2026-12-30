@@ -1,6 +1,11 @@
 # DnDGUL
 Framework-independent drag-and-drop lists for Vanilla JavaScript, React and AngularJS, inspired by [angular-drag-and-drop-lists](https://github.com/marceljuenemann/angular-drag-and-drop-lists).
 
+**v0.1.0 release candidate** includes Simple, Nested and Transfer for all
+three adapters. [Install from local archives and see the v0.2.0 plan](docs/RELEASES.md).
+For the homepage, `npm run build:website` produces a [React-only build](docs/REACT.md#embed-the-live-demos)
+in `examples/react/dist/`.
+
 Core supports moving or copying ordered selections of items and containers through
 [`planDrop`](docs/API-RFC.md). After starting Vite, choose a demo below.
 

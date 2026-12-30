@@ -1,5 +1,8 @@
 # Phase 6 integration review
 
+The [release plan](RELEASES.md) splits this original scope after Step 6.4.
+Types and Advanced are preserved on `feat/integration` for v0.2.0.
+
 Step 6.1 reviewed commit `e4bbe8a` on December 29, 2026 against the
 [MVP requirements](REQUIREMENTS.md) and [feature inventory](FEATURE-INVENTORY.md).
 The baseline passed 167 unit tests and 264 Playwright tests. The browser
@@ -65,8 +68,6 @@ covers relative assets and links under a simulated subpath. The current
 [Vite build](../vite.config.mjs) includes the legacy AngularJS runtime and
 the example index links to it. Keep the complete build local.
 
-For a public iframe, prepare a React-only output and replace the All examples
-link with a React-only index or site link. Verify navigation, asset requests
-and the absence of AngularJS in the output. Phase 7 still needs to verify
-the actual website locally with the packed adapter. Publishing and deployment
-remain separate owner decisions.
+The [React-only website build](REACT.md#embed-the-live-demos) stays inside
+its own directory. The release tests use a simulated website path. Actual
+homepage integration, publication and deployment are tracked separately.

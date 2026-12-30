@@ -1,5 +1,9 @@
 # Roadmap
-Target: January 3, 2027 MVP; schedule is aspirational, not a release promise.
+The [release plan](RELEASES.md) defines current scope. v0.1.0 includes Simple,
+Nested and Transfer through Step 6.4. v0.2.0 picks up the saved Types and
+Advanced work, then starts new implementation at Step 6.7.
+
+## Original phase plan
 
 1. **Bootstrap complete locally.** Workspaces, pinned tooling, Docker, [CI](../.github/workflows/ci.yml), [development guide](DEVELOPMENT.md), [API proposal](API-RFC.md) and [upstream inventory](FEATURE-INVENTORY.md) are in place. The smoke tests cover the Node environment and demo navigation. Both jobs passed in the [first GitHub-hosted run](https://github.com/G-UL/DnDGUL/actions/runs/51499954001).
 2. Core (Dec 22–24): test-first transaction planner, nested cycles, copy, batch, restrictions and selection regressions.
