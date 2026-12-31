@@ -1,4 +1,25 @@
 # DnDGUL
+
+> **Branch guide · `feat/integration`**
+>
+> This branch preserves the Types and Advanced demos for v0.2.0. Its
+> library manifests are still private at `0.0.0`. Prepare v0.1.0 from
+> [main](https://github.com/G-UL/DnDGUL/tree/main) using the
+> [release checklist](https://github.com/G-UL/DnDGUL/blob/main/docs/RELEASES.md).
+
+## Resume v0.2.0
+
+Keep this branch as a backup. Create `feat/v0.2.0` from updated `main`
+and cherry-pick only `93aa280` (Types) followed by `ebe2ef6` (Advanced).
+This preserves the release packaging and dependency fixes on `main`.
+
+Add both pages to `vite.website.config.mjs` and update the standalone
+iframe test in `tests/e2e/examples.spec.ts` alongside the navigation.
+Verify the five demos and the React-only build before starting Step 6.7,
+which covers explicit removal and trash.
+
+## Project overview
+
 Framework-independent drag-and-drop lists for Vanilla JavaScript, React and AngularJS, inspired by [angular-drag-and-drop-lists](https://github.com/marceljuenemann/angular-drag-and-drop-lists).
 
 Core supports moving or copying ordered selections of items and containers through
