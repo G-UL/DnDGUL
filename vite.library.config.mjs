@@ -6,10 +6,15 @@ export default defineConfig({
 	plugins: [
 		{
 			name: "package-notices",
-			generateBundle() {
-				for (const fileName of ["LICENSE", "NOTICE.md", "docs/UPSTREAM-LICENSE.txt"]) {
-					const source = readFileSync(new URL(fileName, import.meta.url));
-					this.emitFile({type: "asset", fileName, source});
+			generateBundle()
+			{
+				for (const fileName of ["LICENSE", "NOTICE.md", "docs/UPSTREAM-LICENSE.txt"])
+				{
+					const source = readFileSync(new URL(fileName,
+														import.meta.url));
+					this.emitFile({type: "asset",
+								   fileName,
+								   source});
 				}
 			}
 		}
@@ -22,7 +27,9 @@ export default defineConfig({
 			fileName: () => "index.js"
 		},
 		rolldownOptions: {
-			external: [/^@dndgul\//, /^react(?:-dom)?(?:\/|$)/, /^angular(?:\/|$)/]
+			external: [/^@dndgul\//,
+					   /^react(?:-dom)?(?:\/|$)/,
+					   /^angular(?:\/|$)/]
 		}
 	}
 });

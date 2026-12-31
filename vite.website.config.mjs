@@ -19,17 +19,22 @@ export default defineConfig({
 					'<a href="./">Demo home</a>'
 				);
 				if (page === html) throw new Error("Missing demo navigation");
+
 				return page;
 			},
 			generateBundle() {
-				for (const fileName of ["LICENSE", "NOTICE.md", "docs/UPSTREAM-LICENSE.txt"]) {
-					const source = readFileSync(resolve(import.meta.dirname, fileName));
-					this.emitFile({type: "asset", fileName, source});
+				for (const fileName of ["LICENSE", "NOTICE.md", "docs/UPSTREAM-LICENSE.txt"])
+				{
+					const source = readFileSync(resolve(import.meta.dirname,
+														fileName));
+					this.emitFile({type: "asset",
+								   fileName, source});
 				}
-				for (const id of this.getModuleIds()) {
-					if (
-						/(?:node_modules|packages|examples)\/(?:angular(?:js)?|vanilla)\//.test(id)
-					) {
+
+				for (const id of this.getModuleIds())
+				{
+					if (/(?:node_modules|packages|examples)\/(?:angular(?:js)?|vanilla)\//.test(id))
+					{
 						throw new Error(`Unexpected website module: ${id}`);
 					}
 				}
@@ -40,7 +45,10 @@ export default defineConfig({
 		target: "es2022",
 		license: {fileName: "THIRD-PARTY.md"},
 		rolldownOptions: {
-			input: ["index.html", "nested.html", "transfer.html"].map((page) => resolve(root, page))
+			input: ["index.html",
+					"nested.html",
+					"transfer.html"].map((page) => resolve(root,
+														   page))
 		}
 	}
 });

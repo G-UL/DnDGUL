@@ -4,6 +4,10 @@
 **/test-results/
 
 # Preserve hand-formatted declarations, alignment and spacing.
+vite.config.mjs
+vite.library.config.mjs
+vite.website.config.mjs
+vitest.config.mts
 packages/angularjs/src/index.ts
 packages/angularjs/src/controller.ts
 packages/angularjs/src/directives.ts
