@@ -2,7 +2,7 @@ import type {DndModel,
 			 DragSelection,
 			 DropIntent,
 			 Id,
-			 RejectionReason} from "@dndgul/core";
+			 RejectionReason} from "@g-ul/dnd-core";
 
 
 export interface DragSession extends DragSelection

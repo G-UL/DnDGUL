@@ -1,6 +1,6 @@
 import {planDrop,
 		type DropIntent,
-		type Id} from "@dndgul/core";
+		type Id} from "@g-ul/dnd-core";
 import {simpleModel,
 		type Card,
 		type Lane} from "./simple";

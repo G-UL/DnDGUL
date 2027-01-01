@@ -1,6 +1,6 @@
 import type {DropIntent,
-			 Id} from "@dndgul/core";
-import {useDnd} from "@dndgul/react";
+			 Id} from "@g-ul/dnd-core";
+import {useDnd} from "@g-ul/dnd-react";
 import {useLayoutEffect,
 		useRef,
 		useState} from "react";

@@ -1,9 +1,9 @@
-# @dndgul/dom
+# @g-ul/dnd-dom
 
 Native HTML drag-and-drop sessions, drop previews and list bindings for DnDGUL.
 
 ```sh
-npm install @dndgul/dom@0.1.0
+npm install @g-ul/dnd-dom@0.1.0
 ```
 
 Use `createController` to register lists and items in one drag scope. Dispose the controller when the board unmounts.

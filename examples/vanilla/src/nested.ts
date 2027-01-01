@@ -1,7 +1,7 @@
 import {planDrop,
-		type DropIntent} from "@dndgul/core";
+		type DropIntent} from "@g-ul/dnd-core";
 import {attachDnd,
-		type ListBinding} from "@dndgul/vanilla";
+		type ListBinding} from "@g-ul/dnd-vanilla";
 import {initialTree,
 		nestedModel,
 		renameItem,

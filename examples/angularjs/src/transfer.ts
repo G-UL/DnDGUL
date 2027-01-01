@@ -1,9 +1,9 @@
 import angular,
 	   {type IScope} from "angular";
 import {createDndController,
-		registerDnd} from "@dndgul/angularjs";
+		registerDnd} from "@g-ul/dnd-angularjs";
 import type {DropIntent,
-			 Id} from "@dndgul/core";
+			 Id} from "@g-ul/dnd-core";
 import {initialLists,
 		simpleModel,
 		type Card,

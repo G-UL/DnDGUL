@@ -11,11 +11,11 @@ must declare what it imports so its package also works outside the repository.
 
 | Workspace | Proposed package | Runtime dependencies | Public entry points |
 | --- | --- | --- | --- |
-| `packages/core` | `@dndgul/core` | None | `prepareDrop`, `planDrop`, `planDelete`, model and result types |
-| `packages/dom` | `@dndgul/dom` | Core | `createController`, list and item registration, disposal |
-| `packages/vanilla` | `@dndgul/vanilla` | Core, DOM | `attachDnd` with update and dispose methods |
-| `packages/react` | `@dndgul/react` | Core, DOM and peer `react` | `useDnd` with list and item refs |
-| `packages/angularjs` | `@dndgul/angularjs` | Core, DOM and peer `angular` | `registerDnd` for AngularJS directives |
+| `packages/core` | `@g-ul/dnd-core` | None | `prepareDrop`, `planDrop`, `planDelete`, model and result types |
+| `packages/dom` | `@g-ul/dnd-dom` | Core | `createController`, list and item registration, disposal |
+| `packages/vanilla` | `@g-ul/dnd-vanilla` | Core, DOM | `attachDnd` with update and dispose methods |
+| `packages/react` | `@g-ul/dnd-react` | Core, DOM and peer `react` | `useDnd` with list and item refs |
+| `packages/angularjs` | `@g-ul/dnd-angularjs` | Core, DOM and peer `angular` | `registerDnd` for AngularJS directives |
 
 Framework peers let adapters use the host application's framework instance.
 Keep the example apps private and pin their own runtime versions. A contributor
@@ -304,7 +304,7 @@ Include empty lists with `items: []`. Give each nested list its own entry
 and include only its own items.
 
 ```js
-import { attachDnd } from '@dndgul/vanilla'
+import { attachDnd } from '@g-ul/dnd-vanilla'
 
 function mountBoard(initial, model, render) {
   let value = initial
@@ -331,7 +331,7 @@ further updates.
 ## React installation and controlled data
 
 The adapter exports [`useDnd`](../packages/react/src/use-dnd.ts) and the
-types `UseDndOptions<List, Item>` and `DndBindings` from `@dndgul/react`.
+types `UseDndOptions<List, Item>` and `DndBindings` from `@g-ul/dnd-react`.
 See the [React guide](REACT.md) for local installation, the controlled
 data structure, a complete component and website integration.
 

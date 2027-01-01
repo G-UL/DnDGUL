@@ -1,5 +1,5 @@
 {
-	"name": "@dndgul/angularjs",
+	"name": "@g-ul/dnd-angularjs",
 	"version": "0.1.0",
 	"description": "Drag-and-drop list directives for legacy AngularJS 1.8.3 applications.",
 	"repository":
@@ -22,8 +22,8 @@
 	},
 	"dependencies":
 	{
-		"@dndgul/core": "0.1.0",
-		"@dndgul/dom": "0.1.0"
+		"@g-ul/dnd-core": "0.1.0",
+		"@g-ul/dnd-dom": "0.1.0"
 	},
 	"peerDependencies":
 	{

@@ -27,7 +27,7 @@ export default defineConfig({
 			fileName: () => "index.js"
 		},
 		rolldownOptions: {
-			external: [/^@dndgul\//,
+			external: [/^@g-ul\/dnd-/,
 					   /^react(?:-dom)?(?:\/|$)/,
 					   /^angular(?:\/|$)/]
 		}

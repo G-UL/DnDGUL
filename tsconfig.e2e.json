@@ -4,8 +4,8 @@
 	{
 		"types": ["node"],
 		"jsx": "react-jsx",
-		"paths": {"@dndgul/core": ["./packages/core/src/index.ts"],
-				  "@dndgul/dom": ["./packages/dom/src/index.ts"]}
+		"paths": {"@g-ul/dnd-core": ["./packages/core/src/index.ts"],
+				  "@g-ul/dnd-dom": ["./packages/dom/src/index.ts"]}
 	},
 	"include": ["playwright.config.ts",
 				"tests/unit/angularjs/**/*.ts",

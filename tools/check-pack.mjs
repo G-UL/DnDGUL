@@ -18,11 +18,11 @@ const required = [
 	"dist/docs/UPSTREAM-LICENSE.txt"
 ];
 const archives = JSON.parse(output);
-const expected = new Set(["@dndgul/core",
-						  "@dndgul/dom",
-						  "@dndgul/vanilla",
-						  "@dndgul/react",
-						  "@dndgul/angularjs"]);
+const expected = new Set(["@g-ul/dnd-core",
+						  "@g-ul/dnd-dom",
+						  "@g-ul/dnd-vanilla",
+						  "@g-ul/dnd-react",
+						  "@g-ul/dnd-angularjs"]);
 const release = archives[0]?.version;
 for (const {name, version, files} of archives)
 {

@@ -2,7 +2,7 @@ import type {Page} from "@playwright/test";
 import type {IAngularStatic} from "angular";
 import {resolve} from "node:path";
 import {build} from "vite";
-import type {DndController} from "@dndgul/dom";
+import type {DndController} from "@g-ul/dnd-dom";
 import {expect,
 		test} from "./fixtures";
 
@@ -115,8 +115,8 @@ mountBoard(page: Page)
 	const result = await build({
 		configFile: false,
 		logLevel: "error",
-		resolve: {alias: {"@dndgul/core": resolve("packages/core/src/index.ts"),
-						  "@dndgul/dom": resolve("packages/dom/src/index.ts")}},
+		resolve: {alias: {"@g-ul/dnd-core": resolve("packages/core/src/index.ts"),
+						  "@g-ul/dnd-dom": resolve("packages/dom/src/index.ts")}},
 		build: {
 			write: false,
 			lib: {entry: resolve("packages/angularjs/src/index.ts"),

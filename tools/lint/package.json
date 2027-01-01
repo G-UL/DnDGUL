@@ -1,5 +1,5 @@
 {
-	"name": "@dndgul/lint",
+	"name": "@g-ul/dnd-lint",
 	"private": true,
 	"type": "module",
 	"devDependencies":

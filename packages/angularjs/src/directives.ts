@@ -1,6 +1,6 @@
 import type {IDirective} from "angular";
-import type {Id} from "@dndgul/core";
-import type {DndController} from "@dndgul/dom";
+import type {Id} from "@g-ul/dnd-core";
+import type {DndController} from "@g-ul/dnd-dom";
 
 
 function

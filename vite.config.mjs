@@ -1,7 +1,9 @@
 import {resolve} from "node:path";
 import {defineConfig} from "vite";
 
-const root = resolve(import.meta.dirname, "examples");
+
+const root = resolve(import.meta.dirname,
+					 "examples");
 
 export default defineConfig({
 	root,
@@ -10,16 +12,16 @@ export default defineConfig({
 	// The development server and browser test image start without built packages.
 	resolve: {
 		alias: {
-			"@dndgul/angularjs": resolve(root,
-										 "../packages/angularjs/src/index.ts"),
-			"@dndgul/core": resolve(root,
-									"../packages/core/src/index.ts"),
-			"@dndgul/dom": resolve(root,
-								   "../packages/dom/src/index.ts"),
-			"@dndgul/react": resolve(root,
-									 "../packages/react/src/index.ts"),
-			"@dndgul/vanilla": resolve(root,
-									   "../packages/vanilla/src/index.ts")
+			"@g-ul/dnd-angularjs": resolve(root,
+										   "../packages/angularjs/src/index.ts"),
+			"@g-ul/dnd-core": resolve(root,
+									  "../packages/core/src/index.ts"),
+			"@g-ul/dnd-dom": resolve(root,
+									 "../packages/dom/src/index.ts"),
+			"@g-ul/dnd-react": resolve(root,
+									   "../packages/react/src/index.ts"),
+			"@g-ul/dnd-vanilla": resolve(root,
+										 "../packages/vanilla/src/index.ts")
 		}
 	},
 	build: {

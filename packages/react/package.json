@@ -1,5 +1,5 @@
 {
-	"name": "@dndgul/react",
+	"name": "@g-ul/dnd-react",
 	"version": "0.1.0",
 	"description": "Controlled drag-and-drop lists for React with the useDnd hook.",
 	"repository":
@@ -22,8 +22,8 @@
 	},
 	"dependencies":
 	{
-		"@dndgul/core": "0.1.0",
-		"@dndgul/dom": "0.1.0"
+		"@g-ul/dnd-core": "0.1.0",
+		"@g-ul/dnd-dom": "0.1.0"
 	},
 	"peerDependencies":
 	{

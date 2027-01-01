@@ -6,6 +6,11 @@ three adapters. [Install from local archives and see the v0.2.0 plan](docs/RELEA
 For the homepage, `npm run build:website` produces a [React-only build](docs/REACT.md#embed-the-live-demos)
 in `examples/react/dist/`.
 
+The five npm libraries share the `@g-ul` scope. Choose the adapter for
+your application from `@g-ul/dnd-vanilla`, `@g-ul/dnd-react` and
+`@g-ul/dnd-angularjs`. Each adapter depends on `@g-ul/dnd-core` and
+`@g-ul/dnd-dom`.
+
 Core supports moving or copying ordered selections of items and containers through
 [`planDrop`](docs/API-RFC.md). After starting Vite, choose a demo below.
 

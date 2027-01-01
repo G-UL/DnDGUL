@@ -31,7 +31,7 @@ Keep its demo local and use trusted fixtures.
 3. Review the release PR against `main` and its GitHub Actions results.
    Tag the approved merge commit `v0.1.0`. Rebuild from that exact commit
    and check archive contents and versions before distribution.
-4. Confirm npm access to the `@dndgul` scope and availability of each version.
+4. Confirm npm access to the `@g-ul` scope and availability of each version.
    After publication approval, publish the verified Core archive first,
    then DOM, then Vanilla, React and AngularJS individually. Verify each
    exact version in the registry before proceeding. Root, demos and lint
@@ -43,7 +43,7 @@ From a sibling app, with the DnDGUL checkout named `DnDGUL`, install
 Core, DOM and the selected adapter. For example, for Vanilla JS run
 
 ```sh
-npm install ../DnDGUL/dist/packages/dndgul-core-0.1.0.tgz ../DnDGUL/dist/packages/dndgul-dom-0.1.0.tgz ../DnDGUL/dist/packages/dndgul-vanilla-0.1.0.tgz
+npm install ../DnDGUL/dist/packages/g-ul-dnd-core-0.1.0.tgz ../DnDGUL/dist/packages/g-ul-dnd-dom-0.1.0.tgz ../DnDGUL/dist/packages/g-ul-dnd-vanilla-0.1.0.tgz
 ```
 
 After npm publication, use the matching registry package instead.
@@ -51,9 +51,9 @@ Each adapter declares its own Core and DOM dependencies.
 
 | App | Registry command after publication | Runtime peer |
 | --- | --- | --- |
-| Vanilla JS | `npm install @dndgul/vanilla@0.1.0` | None |
-| React | `npm install @dndgul/react@0.1.0` | React ^19.3.1 |
-| Legacy AngularJS | `npm install @dndgul/angularjs@0.1.0` | AngularJS 1.8.3 |
+| Vanilla JS | `npm install @g-ul/dnd-vanilla@0.1.0` | None |
+| React | `npm install @g-ul/dnd-react@0.1.0` | React ^19.3.1 |
+| Legacy AngularJS | `npm install @g-ul/dnd-angularjs@0.1.0` | AngularJS 1.8.3 |
 
 ## v0.2.0 · Resume after the first release
 
@@ -72,6 +72,8 @@ Apply the commits in order. Resolve overlaps in docs, demo navigation,
 Docker inputs and browser tests by retaining the release checks and adding
 the new examples. The standalone React build has an explicit page list.
 Update it and the iframe tests before enabling new navigation there.
+The two saved commits predate the npm rename. Update their imports to
+`@g-ul/dnd-*` and retain the current workspace names and lockfile.
 
 | Step | State | Next work |
 | --- | --- | --- |

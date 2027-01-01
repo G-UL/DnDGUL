@@ -15,8 +15,8 @@ test.beforeAll(
 			logLevel: "error",
 			define: {"process.env.NODE_ENV": JSON.stringify("production")},
 			resolve: {
-				alias: {"@dndgul/core": resolve("packages/core/src/index.ts"),
-						"@dndgul/dom": resolve("packages/dom/src/index.ts")}
+				alias: {"@g-ul/dnd-core": resolve("packages/core/src/index.ts"),
+						"@g-ul/dnd-dom": resolve("packages/dom/src/index.ts")}
 			},
 			build: {
 				write: false,

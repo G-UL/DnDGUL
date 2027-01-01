@@ -1,5 +1,5 @@
-import type {Id} from "@dndgul/core";
-import type {ControllerOptions} from "@dndgul/dom";
+import type {Id} from "@g-ul/dnd-core";
+import type {ControllerOptions} from "@g-ul/dnd-dom";
 import type {RefCallback} from "react";
 
 

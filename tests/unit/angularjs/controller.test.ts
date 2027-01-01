@@ -1,11 +1,11 @@
 import {expect,
 		test,
 		vi} from "vitest";
-import {createController} from "@dndgul/dom";
+import {createController} from "@g-ul/dnd-dom";
 import {createDndController} from "../../../packages/angularjs/src/index";
 
 
-vi.mock("@dndgul/dom",
+vi.mock("@g-ul/dnd-dom",
 		() => ({createController: vi.fn(() => ({}))}));
 
 

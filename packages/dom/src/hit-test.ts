@@ -1,4 +1,4 @@
-import type {Id} from "@dndgul/core";
+import type {Id} from "@g-ul/dnd-core";
 import type {Binding} from "./controller.js";
 
 

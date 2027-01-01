@@ -3,8 +3,8 @@
 TypeScript, npm workspaces, Vite library mode and demo builds, Vitest, Playwright, ESLint, Prettier, GitHub Actions, MIT. Docker Compose dev and e2e services. Package names proposed, availability unverified.
 
 ## Boundaries
-- `packages/core` (@dndgul/core): pure generic TypeScript operations, no DOM or frameworks.
-- `packages/dom` (@dndgul/dom): native HTML5 drag events, scoped session registry, hit testing, placeholder, cleanup; depends on core.
+- `packages/core` (@g-ul/dnd-core): pure generic TypeScript operations, no DOM or frameworks.
+- `packages/dom` (@g-ul/dnd-dom): native HTML5 drag events, scoped session registry, hit testing, placeholder, cleanup; depends on core.
 - `packages/vanilla`, `packages/react`, `packages/angularjs`: adapter bindings to shared DOM/core; framework owns rendering and data. React hooks with controlled state and cleanup; AngularJS directives with digest-safe updates and destroy cleanup; Vanilla explicit attach/update/dispose.
 - `examples/{vanilla,react,angularjs}`, shared demo fixtures, `tests/e2e`, `docker/`, `docs/`.
 

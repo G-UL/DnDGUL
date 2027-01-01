@@ -1,4 +1,4 @@
-import {createController} from "@dndgul/dom";
+import {createController} from "@g-ul/dnd-dom";
 import {useLayoutEffect,
 		useMemo,
 		useRef} from "react";

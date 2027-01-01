@@ -2,9 +2,9 @@
 	"extends": "../../tsconfig.base.json",
 	"compilerOptions":
 	{
-		"paths": {"@dndgul/angularjs": ["../../packages/angularjs/src/index.ts"],
-				  "@dndgul/core": ["../../packages/core/src/index.ts"],
-				  "@dndgul/dom": ["../../packages/dom/src/index.ts"]}
+		"paths": {"@g-ul/dnd-angularjs": ["../../packages/angularjs/src/index.ts"],
+				  "@g-ul/dnd-core": ["../../packages/core/src/index.ts"],
+				  "@g-ul/dnd-dom": ["../../packages/dom/src/index.ts"]}
 	},
 	"include": ["src",
 				"../../tests/types/strict.ts",

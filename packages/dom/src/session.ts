@@ -1,5 +1,5 @@
 import type {DropIntent,
-			 Id} from "@dndgul/core";
+			 Id} from "@g-ul/dnd-core";
 import type {ControllerOptions,
 			 DragSession} from "./index.js";
 

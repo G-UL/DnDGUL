@@ -1,5 +1,5 @@
 {
-	"name": "@dndgul/vanilla",
+	"name": "@g-ul/dnd-vanilla",
 	"version": "0.1.0",
 	"description": "Drag-and-drop list bindings for vanilla JavaScript and TypeScript.",
 	"repository":
@@ -22,8 +22,8 @@
 	},
 	"dependencies":
 	{
-		"@dndgul/core": "0.1.0",
-		"@dndgul/dom": "0.1.0"
+		"@g-ul/dnd-core": "0.1.0",
+		"@g-ul/dnd-dom": "0.1.0"
 	},
 	"scripts":
 	{
