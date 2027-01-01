@@ -1,5 +1,5 @@
-import type {DropIntent} from "@dndgul/core";
-import {attachDnd} from "@dndgul/vanilla";
+import type {DropIntent} from "@g-ul/dnd-core";
+import {attachDnd} from "@g-ul/dnd-vanilla";
 import {initialLists,
 		simpleModel,
 		type Card,

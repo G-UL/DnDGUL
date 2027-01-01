@@ -1,9 +1,9 @@
-# @dndgul/vanilla
+# @g-ul/dnd-vanilla
 
 Drag-and-drop list bindings for vanilla JavaScript and TypeScript.
 
 ```sh
-npm install @dndgul/vanilla@0.1.0
+npm install @g-ul/dnd-vanilla@0.1.0
 ```
 
 Use `attachDnd` with your list and item elements. Render the committed snapshot and call `update` with the new bindings. Call `dispose` on teardown.

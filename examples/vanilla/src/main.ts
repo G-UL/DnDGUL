@@ -1,6 +1,6 @@
 import {planDrop,
-		type DropIntent} from "@dndgul/core";
-import {attachDnd} from "@dndgul/vanilla";
+		type DropIntent} from "@g-ul/dnd-core";
+import {attachDnd} from "@g-ul/dnd-vanilla";
 import {initialLists,
 		simpleModel,
 		type Lane} from "../../shared/src/simple";

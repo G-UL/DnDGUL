@@ -1,13 +1,13 @@
 {
-	"name": "@dndgul/example-react",
+	"name": "@g-ul/dnd-example-react",
 	"version": "0.1.0",
 	"private": true,
 	"license": "MIT",
 	"type": "module",
 	"dependencies":
 	{
-		"@dndgul/core": "0.1.0",
-		"@dndgul/react": "0.1.0",
+		"@g-ul/dnd-core": "0.1.0",
+		"@g-ul/dnd-react": "0.1.0",
 		"react": "19.3.1",
 		"react-dom": "19.3.1"
 	},

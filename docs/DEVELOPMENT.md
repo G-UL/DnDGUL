@@ -79,7 +79,7 @@ upstream license. Rebuild after source changes to avoid checking stale files.
 TypeScript 7.1.2 checks each workspace's `src/` directory and the compile-time
 checks in `tests/types/` without emitting files. Core uses ES2022 types only.
 Browser workspaces include DOM types, and both React workspaces enable JSX.
-To check one workspace, run `npm run typecheck -w @dndgul/core`, for example.
+To check one workspace, run `npm run typecheck -w @g-ul/dnd-core`, for example.
 
 ESLint checks JavaScript and TypeScript, including the compile-time tests.
 The lint workspace uses TypeScript 6.0.3 because typescript-eslint 8.77.0
@@ -140,7 +140,7 @@ AngularJS instance you pass in and returns the module name `dndgul`.
 
 ```ts
 import angular from "angular";
-import {registerDnd} from "@dndgul/angularjs";
+import {registerDnd} from "@g-ul/dnd-angularjs";
 
 const app = angular.module("preview", [registerDnd(angular)]);
 ```
@@ -172,7 +172,7 @@ For example, inside a controller with an injected `$scope`, a board model
 and a view model named `vm`, use the AngularJS adapter's helper.
 
 ```ts
-import {createDndController} from "@dndgul/angularjs";
+import {createDndController} from "@g-ul/dnd-angularjs";
 
 vm.controller = createDndController($scope, {
     model,
@@ -183,7 +183,7 @@ vm.controller = createDndController($scope, {
 });
 ```
 
-The helper accepts the same options as `createController` from `@dndgul/dom`.
+The helper accepts the same options as `createController` from `@g-ul/dnd-dom`.
 Start, custom preview, commit and end callbacks run synchronously. The helper
 requests a digest with `$evalAsync()` after each callback so AngularJS renders
 the changes. Assign the new lists in `onCommit` before returning. No manual

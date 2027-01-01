@@ -1,6 +1,6 @@
-import type {Id} from "@dndgul/core";
+import type {Id} from "@g-ul/dnd-core";
 import {createController,
-		type ControllerOptions} from "@dndgul/dom";
+		type ControllerOptions} from "@g-ul/dnd-dom";
 
 
 export interface ListBinding

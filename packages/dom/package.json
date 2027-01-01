@@ -1,5 +1,5 @@
 {
-	"name": "@dndgul/dom",
+	"name": "@g-ul/dnd-dom",
 	"version": "0.1.0",
 	"description": "Native HTML drag-and-drop sessions, drop previews and list bindings for DnDGUL.",
 	"repository":
@@ -22,7 +22,7 @@
 	},
 	"dependencies":
 	{
-		"@dndgul/core": "0.1.0"
+		"@g-ul/dnd-core": "0.1.0"
 	},
 	"scripts":
 	{

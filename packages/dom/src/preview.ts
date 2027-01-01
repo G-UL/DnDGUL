@@ -1,6 +1,6 @@
 import {prepareDrop,
 		type DropIntent,
-		type Id} from "@dndgul/core";
+		type Id} from "@g-ul/dnd-core";
 import type {Binding} from "./controller.js";
 import type {ControllerOptions,
 			 DragSession} from "./index.js";

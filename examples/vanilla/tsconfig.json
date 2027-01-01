@@ -2,9 +2,9 @@
 	"extends": "../../tsconfig.base.json",
 	"compilerOptions":
 	{
-		"paths": {"@dndgul/core": ["../../packages/core/src/index.ts"],
-				  "@dndgul/dom": ["../../packages/dom/src/index.ts"],
-				  "@dndgul/vanilla": ["../../packages/vanilla/src/index.ts"]}
+		"paths": {"@g-ul/dnd-core": ["../../packages/core/src/index.ts"],
+				  "@g-ul/dnd-dom": ["../../packages/dom/src/index.ts"],
+				  "@g-ul/dnd-vanilla": ["../../packages/vanilla/src/index.ts"]}
 	},
 	"include": ["src",
 				"../../tests/types/strict.ts",

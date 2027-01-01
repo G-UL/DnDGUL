@@ -1,13 +1,13 @@
 {
-	"name": "@dndgul/example-angularjs",
+	"name": "@g-ul/dnd-example-angularjs",
 	"version": "0.1.0",
 	"private": true,
 	"license": "MIT",
 	"type": "module",
 	"dependencies":
 	{
-		"@dndgul/angularjs": "0.1.0",
-		"@dndgul/core": "0.1.0",
+		"@g-ul/dnd-angularjs": "0.1.0",
+		"@g-ul/dnd-core": "0.1.0",
 		"angular": "1.8.3"
 	},
 	"devDependencies":

@@ -1,7 +1,7 @@
 import {Heading} from "./heading";
 import {planDrop,
-		type DropIntent} from "@dndgul/core";
-import {useDnd} from "@dndgul/react";
+		type DropIntent} from "@g-ul/dnd-core";
+import {useDnd} from "@g-ul/dnd-react";
 import {useLayoutEffect,
 		useRef,
 		useState} from "react";

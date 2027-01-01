@@ -1,7 +1,7 @@
 import type {IScope} from "angular";
 import {createController,
 		type ControllerOptions,
-		type DndController} from "@dndgul/dom";
+		type DndController} from "@g-ul/dnd-dom";
 
 
 /** Share one controller across the lists owned by an AngularJS board scope. */

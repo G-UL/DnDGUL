@@ -2,8 +2,8 @@
 	"extends": "../../tsconfig.base.json",
 	"compilerOptions":
 	{
-		"paths": {"@dndgul/core": ["../core/src/index.ts"],
-				  "@dndgul/dom": ["../dom/src/index.ts"]}
+		"paths": {"@g-ul/dnd-core": ["../core/src/index.ts"],
+				  "@g-ul/dnd-dom": ["../dom/src/index.ts"]}
 	},
 	"include": ["src",
 				"../../tests/types/angularjs.ts",

@@ -2,7 +2,7 @@
 	"extends": "../../tsconfig.base.json",
 	"compilerOptions":
 	{
-		"paths": {"@dndgul/core": ["../core/src/index.ts"]}
+		"paths": {"@g-ul/dnd-core": ["../core/src/index.ts"]}
 	},
 	"include": ["src",
 				"../../tests/types/strict.ts",

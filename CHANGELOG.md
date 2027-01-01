@@ -4,9 +4,9 @@
 
 ### Added
 
-- Five ES modules with TypeScript declarations. `@dndgul/core` handles list
-  operations, `@dndgul/dom` handles native drag events, and `@dndgul/vanilla`,
-  `@dndgul/react` and `@dndgul/angularjs` connect them to your application.
+- Five ES modules with TypeScript declarations. `@g-ul/dnd-core` handles list
+  operations, `@g-ul/dnd-dom` handles native drag events, and `@g-ul/dnd-vanilla`,
+  `@g-ul/dnd-react` and `@g-ul/dnd-angularjs` connect them to your application.
 - Horizontal and vertical sorting, moves between lists, and nested containers.
   Moving a container preserves its children and their IDs.
 - Atomic moves and copies for ordered selections. Applications supply a

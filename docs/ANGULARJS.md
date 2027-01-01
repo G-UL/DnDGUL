@@ -25,14 +25,14 @@ archives at the paths recorded in the app's lockfile for future installs.
 
 ```sh
 cd ../legacy-app
-npm install --save-exact angular@1.8.3 ../dndgul-packs/dndgul-core-0.1.0.tgz ../dndgul-packs/dndgul-dom-0.1.0.tgz ../dndgul-packs/dndgul-angularjs-0.1.0.tgz
+npm install --save-exact angular@1.8.3 ../dndgul-packs/g-ul-dnd-core-0.1.0.tgz ../dndgul-packs/g-ul-dnd-dom-0.1.0.tgz ../dndgul-packs/g-ul-dnd-angularjs-0.1.0.tgz
 npm install --save-dev --save-exact @types/angular@1.8.10
-npm ls angular @dndgul/angularjs @dndgul/dom @dndgul/core
+npm ls angular @g-ul/dnd-angularjs @g-ul/dnd-dom @g-ul/dnd-core
 ```
 
 Run `npm audit` in the consumer app. With these versions, npm reported a
 high-severity finding for `angular` and a moderate finding for
-`@dndgul/angularjs` because it depends on that runtime. npm listed no fix.
+`@g-ul/dnd-angularjs` because it depends on that runtime. npm listed no fix.
 
 ## Connect your data
 
@@ -44,7 +44,7 @@ Save this as `src/main.ts` in the test app.
 
 ```ts
 import angular, {type IScope} from "angular";
-import {createDndController, registerDnd} from "@dndgul/angularjs";
+import {createDndController, registerDnd} from "@g-ul/dnd-angularjs";
 
 type Card = {key: number, title: string};
 type Lane = {id: string, name: string, cards: readonly Card[]};

@@ -1,9 +1,9 @@
-# @dndgul/react
+# @g-ul/dnd-react
 
 Controlled drag-and-drop lists for React with the useDnd hook.
 
 ```sh
-npm install @dndgul/react@0.1.0
+npm install @g-ul/dnd-react@0.1.0
 ```
 
 Use `useDnd` with controlled state and attach the returned list and item refs. Requires React ^19.3.1.

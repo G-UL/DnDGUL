@@ -1,5 +1,5 @@
 {
-	"name": "@dndgul/core",
+	"name": "@g-ul/dnd-core",
 	"version": "0.1.0",
 	"description": "Framework-independent drag-and-drop list transactions for TypeScript.",
 	"repository":

@@ -1,9 +1,9 @@
-# @dndgul/core
+# @g-ul/dnd-core
 
 Framework-independent drag-and-drop list transactions for TypeScript.
 
 ```sh
-npm install @dndgul/core@0.1.0
+npm install @g-ul/dnd-core@0.1.0
 ```
 
 Use `planDrop(snapshot, intent, model)` to validate a move or copy. Replace your snapshot with `result.next` only when `result.ok` is true.

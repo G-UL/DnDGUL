@@ -3,9 +3,9 @@
 	"compilerOptions":
 	{
 		"jsx": "react-jsx",
-		"paths": {"@dndgul/core": ["../../packages/core/src/index.ts"],
-				  "@dndgul/dom": ["../../packages/dom/src/index.ts"],
-				  "@dndgul/react": ["../../packages/react/src/index.ts"]}
+		"paths": {"@g-ul/dnd-core": ["../../packages/core/src/index.ts"],
+				  "@g-ul/dnd-dom": ["../../packages/dom/src/index.ts"],
+				  "@g-ul/dnd-react": ["../../packages/react/src/index.ts"]}
 	},
 	"include": ["src",
 				"../../tests/types/strict.ts",
