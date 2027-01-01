@@ -1,0 +1,61 @@
+DnDGUL npm publishing guide
+===========================
+
+Run commands from the repository root. This example uses 0.1.0.
+For later releases, update the five versions, internal dependency pins,
+lockfile and changelog together. Use a new version for each release.
+
+1. Check your npm account
+
+   npm whoami
+   npm org ls g-ul
+
+   If signed out, run npm login and follow the browser prompt.
+   Enable two-factor authentication (2FA) before approving a release.
+   Keep passwords, tokens and verification codes private.
+
+2. Build from the approved release commit
+
+   git status -sb
+   npm ci
+   npm audit
+   npm run check
+   docker compose run --build --rm e2e
+   npm run pack:release
+
+   Review audit findings and test results before continuing. The legacy
+   AngularJS runtime has known advisories. Check that the Git tag points
+   to the tested commit. The five archives are in dist/packages/.
+
+3. Stage each archive once
+
+   npm stage list
+   npm stage publish ./dist/packages/g-ul-dnd-core-0.1.0.tgz --access public --tag latest
+
+   Staging uploads a package for review. Add --dry-run to rehearse locally.
+   Skip any version already staged. Repeat for dom, vanilla, react and
+   angularjs by replacing "core" in the filename.
+
+4. Review before going public
+
+   npm stage list
+   npm stage view STAGE_ID
+
+   Replace STAGE_ID with the ID from the list. Check the package name,
+   version and tag. Stop here until you are ready for public installation.
+
+5. Publish one package at a time
+
+   npm stage approve STAGE_ID
+   npm view @g-ul/dnd-core@0.1.0 version
+
+   Approval publishes the package after 2FA. Approve Core first, then DOM,
+   then Vanilla, React and AngularJS. Verify each package with its own name
+   before continuing. Never run npm publish on an already staged version.
+
+6. Test in a separate React app after publication
+
+   npm install @g-ul/dnd-react@0.1.0
+   npm ls @g-ul/dnd-react @g-ul/dnd-dom @g-ul/dnd-core
+
+Official guide https://docs.npmjs.com/cli/v11/commands/npm-stage/
