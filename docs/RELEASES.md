@@ -1,10 +1,12 @@
 # Release plan
 
-## v0.1.0 · First release candidate
+## v0.1.0 · Published
 
-`release/v0.1.0` starts at Step 6.4 (`32b0a60`). Merge this branch into
-`main` for the first release. Keep `feat/integration` separate until the
-next release cycle. No changes from Steps 6.5 or 6.6 are needed for v0.1.0.
+[GitHub Release](https://github.com/G-UL/DnDGUL/releases/tag/v0.1.0) ·
+[Changelog](../CHANGELOG.md) · [Usage guide](USAGE.md)
+
+All five packages are public on npm under `@g-ul`. The release tag points
+to commit `8b74a6a`. The development work for v0.2.0 stays on `feat/integration`.
 
 | Included | Implementation |
 | --- | --- |
@@ -19,46 +21,23 @@ Advanced demos, explicit deletion and undo history are outside this release.
 AngularJS 1.8.3 is end of life with unresolved high-severity advisories.
 Keep its demo local and use trusted fixtures.
 
-### Verify and distribute
+### Install from npm
 
-1. From a clean checkout use Node.js 26.15.1 and npm 11.21.3. Run `npm ci`,
-   `npm audit`, `npm run check` and `docker compose run --build --rm e2e`.
-   Review findings before publication, including the known AngularJS risk.
-2. Run `npm run pack:release`. The five archives in `dist/packages/` and
-   the website in `examples/react/dist/` are generated locally. Install
-   the three matching archives for each consumer together. See the
-   [React](REACT.md) and [AngularJS](ANGULARJS.md) guides.
-3. Review the release PR against `main` and its GitHub Actions results.
-   Tag the approved merge commit `v0.1.0`. Rebuild from that exact commit
-   and check archive contents and versions before distribution.
-4. Confirm npm access to the `@g-ul` scope and availability of each version.
-   After publication approval, publish the verified Core archive first,
-   then DOM, then Vanilla, React and AngularJS individually. Verify each
-   exact version in the registry before proceeding. Root, demos and lint
-   tooling remain private. Website deployment is a separate decision.
+Choose one adapter. npm installs its Core and DOM dependencies.
 
-### Install locally
-
-From a sibling app, with the DnDGUL checkout named `DnDGUL`, install
-Core, DOM and the selected adapter. For example, for Vanilla JS run
-
-```sh
-npm install ../DnDGUL/dist/packages/g-ul-dnd-core-0.1.0.tgz ../DnDGUL/dist/packages/g-ul-dnd-dom-0.1.0.tgz ../DnDGUL/dist/packages/g-ul-dnd-vanilla-0.1.0.tgz
-```
-
-After npm publication, use the matching registry package instead.
-Each adapter declares its own Core and DOM dependencies.
-
-| App | Registry command after publication | Runtime peer |
+| App | Registry command | Runtime peer |
 | --- | --- | --- |
 | Vanilla JS | `npm install @g-ul/dnd-vanilla@0.1.0` | None |
 | React | `npm install @g-ul/dnd-react@0.1.0` | React ^19.3.1 |
 | Legacy AngularJS | `npm install @g-ul/dnd-angularjs@0.1.0` | AngularJS 1.8.3 |
 
+For future releases, follow the [publishing checklist](NPM-PUBLISHING.txt).
+Keep the root workspace, demos and lint tools private.
+
 ## v0.2.0 · Resume after the first release
 
 Keep the original commits on `feat/integration` until they have been
-integrated and verified. Once v0.1.0 is merged, start from updated `main`
+integrated and verified. Start from updated `main`
 so all packaging, security and website changes carry forward.
 
 ```sh

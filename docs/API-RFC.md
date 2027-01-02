@@ -1,21 +1,21 @@
-# Proposed public API and package boundaries
+# DnDGUL v0.1.0 API and package boundaries
 
-Status — proposal for review. Package names, signatures and supported versions remain provisional.
+Start with the [usage guide](USAGE.md) for installation and a working data model.
 
 ## Installation and ownership
 
 Use a private npm workspace root with one lockfile. Each row below has its own
-`package.json`. Run `npm ci` at the root once the lockfile exists. npm may place
+`package.json`. Run `npm ci` at the root using the committed lockfile. npm may place
 dependencies in the root `node_modules` or nest them where needed. Each workspace
 must declare what it imports so its package also works outside the repository.
 
-| Workspace | Proposed package | Runtime dependencies | Public entry points |
+| Workspace | Published package | Runtime dependencies | Public entry points |
 | --- | --- | --- | --- |
-| `packages/core` | `@g-ul/dnd-core` | None | `prepareDrop`, `planDrop`, `planDelete`, model and result types |
+| `packages/core` | `@g-ul/dnd-core` | None | `prepareDrop`, `planDrop`, model and result types |
 | `packages/dom` | `@g-ul/dnd-dom` | Core | `createController`, list and item registration, disposal |
 | `packages/vanilla` | `@g-ul/dnd-vanilla` | Core, DOM | `attachDnd` with update and dispose methods |
 | `packages/react` | `@g-ul/dnd-react` | Core, DOM and peer `react` | `useDnd` with list and item refs |
-| `packages/angularjs` | `@g-ul/dnd-angularjs` | Core, DOM and peer `angular` | `registerDnd` for AngularJS directives |
+| `packages/angularjs` | `@g-ul/dnd-angularjs` | Core, DOM and peer `angular` | `registerDnd`, `createDndController` |
 
 Framework peers let adapters use the host application's framework instance.
 Keep the example apps private and pin their own runtime versions. A contributor
@@ -23,7 +23,7 @@ installing the whole repository gets both demo environments. A React website
 installing only the React adapter should have no dependency on AngularJS.
 Verify this with a clean consumer install from packed artifacts before release.
 
-## Core contracts under review
+## Core contracts
 
 [Core](../packages/core/src/index.ts) exports the types below and
 `planDrop(snapshot, intent, model)`. Step 2.7 supports moving or copying
@@ -332,7 +332,7 @@ further updates.
 
 The adapter exports [`useDnd`](../packages/react/src/use-dnd.ts) and the
 types `UseDndOptions<List, Item>` and `DndBindings` from `@g-ul/dnd-react`.
-See the [React guide](REACT.md) for local installation, the controlled
+See the [React guide](REACT.md) for npm installation, the controlled
 data structure, a complete component and website integration.
 
 Use one hook for all lists that exchange items. Refs register existing
@@ -343,8 +343,9 @@ stay the same. If you wrap a ref, return its cleanup function or forward
 disposes the controller. React owns the children. Each drop reads the latest
 committed `value` and passes the next snapshot to `onCommit`.
 If a card changes during a drag, the move preserves the edit. If the latest
-model forbids the drop, `onEnd` reports the rejection and `onCommit` is
-skipped. Callbacks use the latest committed render, so inline handlers
+model forbids the drop, `onCommit` is skipped. `onEnd` reports rejection
+when a drop reaches the controller or cancellation when the browser
+suppresses it. Callbacks use the latest committed render, so inline handlers
 can read current application state.
 
 Omit `onPreview` to use the default overlay. Supply it to render your own
@@ -357,8 +358,7 @@ snapshot so editing a moved item updates its new location.
 
 - `planDrop(snapshot, intent, model)` accepts a source list ID, ordered item IDs,
   target list ID, insertion slot before removal and move or copy effect.
-  `planDelete(snapshot, selection, model)` handles explicit trash actions.
-- Both return `{ ok: true, next }` or `{ ok: false, reason }`. Reject stale
+  It returns `{ ok: true, next }` or `{ ok: false, reason }`. Reject stale
   sources, forbidden targets, cycles and ambiguous ancestor/descendant batches
   before committing any change. Copy requires a caller-supplied clone policy
   with fresh IDs throughout the subtree.
@@ -373,9 +373,6 @@ snapshot so editing a moved item updates its new location.
 
 ## Website integration
 
-Keep Simple, Nested, Types, Advanced and Multi in `examples/react`. The personal
-website should reuse these components. The components should import the
-adapter only through its public exports.
-Keep demo fixtures and website routing outside the published adapter. Verify in
-the website preview that moving Item 13 preserves editing and pressing Escape
-clears the insertion marker without changing data.
+See [the React guide](REACT.md#embed-the-live-demos) to build the Simple,
+Nested and Transfer demos for an iframe. The adapter ships independently
+of the demo pages and website routing.

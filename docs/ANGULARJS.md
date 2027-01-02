@@ -5,30 +5,19 @@ application. [AngularJS support ended in January 2022](https://docs.angularjs.or
 The runtime has unresolved high-severity npm advisories. Use trusted local
 fixtures and keep this demo out of public deployments.
 
-## Install the local packages
+## Install from npm
 
-The packages are staged locally at version `0.1.0`. Start in the DnDGUL checkout
-with Node.js 26.15.1 and npm 11.21.3. These commands assume a sibling folder
-named `legacy-app` with an existing Vite and TypeScript project.
-
-```sh
-npm ci
-npm run build:libs
-mkdir -p ../dndgul-packs
-npm pack -w packages/core -w packages/dom -w packages/angularjs --pack-destination ../dndgul-packs
-```
-
-Install all three archives together. The adapter uses the application's
-AngularJS instance through its exact `angular@1.8.3` peer. If your app already
-has this runtime, omit `angular@1.8.3` from the install command. Keep the
-archives at the paths recorded in the app's lockfile for future installs.
+Use an existing AngularJS 1.8.3 project with a bundler. The example below
+uses Vite and TypeScript. Install the adapter and the AngularJS types.
 
 ```sh
-cd ../legacy-app
-npm install --save-exact angular@1.8.3 ../dndgul-packs/g-ul-dnd-core-0.1.0.tgz ../dndgul-packs/g-ul-dnd-dom-0.1.0.tgz ../dndgul-packs/g-ul-dnd-angularjs-0.1.0.tgz
+npm install @g-ul/dnd-angularjs@0.1.0
 npm install --save-dev --save-exact @types/angular@1.8.10
 npm ls angular @g-ul/dnd-angularjs @g-ul/dnd-dom @g-ul/dnd-core
 ```
+
+The adapter requires exactly `angular@1.8.3` as its peer. Core and DOM
+install automatically. See [the shared guide](USAGE.md) for model options.
 
 Run `npm audit` in the consumer app. With these versions, npm reported a
 high-severity finding for `angular` and a moderate finding for

@@ -2,44 +2,26 @@
 
 Choose the integration that fits your site.
 
-- **Use your own data and layout.** Install the local packages and render
+- **Use your own data and layout.** Install the React adapter and render
   the [controlled board](#render-a-controlled-board) in your React app.
 - **Embed the React demos.** [Embed the static build](#embed-the-live-demos)
   in an iframe. The host page needs no React dependency.
 
-## Install the local packages
+## Install from npm
 
-The three DnDGUL packages are staged locally at version `0.1.0`.
-Use local npm archives until a public release. A registry install by name
-is not available for this project yet.
-
-The following commands assume sibling folders named `DnDGUL`, `dndgul-packs`
-and `site`. Start in a fresh DnDGUL checkout with Node.js 26.15.1 and npm
-11.21.3. Run `npm ci` once at the workspace root.
+In a React app using ES modules, run
 
 ```sh
-npm ci
-npm run build:libs
-mkdir -p ../dndgul-packs
-npm pack -w packages/core -w packages/dom -w packages/react --pack-destination ../dndgul-packs
-```
-
-In your existing React website, install all three archives in one command
-so npm resolves the matching local dependencies. The adapter uses the site's
-React instance through its `^19.3.1` peer dependency. The example uses React
-and React DOM 19.3.1 with `@types/react@19.3.4` and `@types/react-dom@19.3.0`.
-
-```sh
-cd ../site
-npm install ../dndgul-packs/g-ul-dnd-core-0.1.0.tgz ../dndgul-packs/g-ul-dnd-dom-0.1.0.tgz ../dndgul-packs/g-ul-dnd-react-0.1.0.tgz
+npm install @g-ul/dnd-react@0.1.0
 npm ls react @g-ul/dnd-react @g-ul/dnd-dom @g-ul/dnd-core
 ```
 
-The site's package manifest and lockfile reference local files. Keep the
-archives available at those paths for future installs, including CI. For
-a site built in a separate checkout, put the archives in a versioned folder
-inside that project and adjust the paths before installing. When testing
-another build of `0.1.0`, use a fresh folder and reinstall from the new paths.
+The adapter uses your app's React instance and declares `react@^19.3.1`
+as a peer. The board below uses React and React DOM 19.3.1 and their
+TypeScript declarations. Core and DOM install automatically. If your
+app imports `planDrop` directly, add `@g-ul/dnd-core@0.1.0` as a direct
+dependency too. See [the shared guide](USAGE.md) for keyboard moves,
+drop restrictions and selection.
 
 ## Render a controlled board
 
