@@ -1,20 +1,31 @@
-DnDGUL npm publishing guide
-===========================
+DnDGUL | How to publish on npm
+==============================
 
-Run commands from the repository root. This example uses 0.1.0.
-For later releases, update the five versions, internal dependency pins,
-lockfile and changelog together. Use a new version for each release.
+Run commands one at a time from the DnDGUL repository root on macOS.
+Staging uploads an archive for review. APPROVAL MAKES IT PUBLIC.
+Pushing a Git tag does not publish anything to npm.
 
-1. Check your npm account
+Resuming a release? Check your account in Step 1, then run npm stage list.
+Skip published versions and go to Step 4 for the next staged package.
 
+1. Check your account
+---------------------
    npm whoami
    npm org ls g-ul
+   npm config get registry
 
-   If signed out, run npm login and follow the browser prompt.
-   Enable two-factor authentication (2FA) before approving a release.
-   Keep passwords, tokens and verification codes private.
+Expect your npm username, membership in g-ul with publishing rights, and
+https://registry.npmjs.org/. If you get E401 or ENEEDAUTH, run npm login,
+complete the browser sign-in and retry npm whoami. Keep tokens and 2FA
+codes private. GitHub and npm use separate logins.
 
-2. Build from the approved release commit
+2. Prepare a new release
+------------------------
+Use the Node.js and npm versions in package.json. Update the five library
+versions, internal dependency pins, lockfile and CHANGELOG.md together.
+Replace 0.1.0 below with the new version. Never reuse a published version.
+
+From a clean checkout of the approved commit, run:
 
    git status -sb
    npm ci
@@ -23,39 +34,80 @@ lockfile and changelog together. Use a new version for each release.
    docker compose run --build --rm e2e
    npm run pack:release
 
-   Review audit findings and test results before continuing. The legacy
-   AngularJS runtime has known advisories. Check that the Git tag points
-   to the tested commit. The five archives are in dist/packages/.
+Review failures and audit findings before continuing. AngularJS 1.8.3
+has unresolved advisories. The five archives are in dist/packages/.
+Check that the release tag and the tested commit match:
 
-3. Stage each archive once
+   git rev-parse HEAD
+   git rev-parse 'v0.1.0^{commit}'
 
+3. Stage each new archive once
+------------------------------
+Use the following order. Core and DOM are dependencies of the adapters.
+
+   1. @g-ul/dnd-core
+   2. @g-ul/dnd-dom
+   3. @g-ul/dnd-vanilla
+   4. @g-ul/dnd-react
+   5. @g-ul/dnd-angularjs
+
+Example for DOM. Change dom and the version for each package.
+
+   npm view @g-ul/dnd-dom@0.1.0 version
    npm stage list
-   npm stage publish ./dist/packages/g-ul-dnd-core-0.1.0.tgz --access public --tag latest
 
-   Staging uploads a package for review. Add --dry-run to rehearse locally.
-   Skip any version already staged. Repeat for dom, vanilla, react and
-   angularjs by replacing "core" in the filename.
+If npm view returns 0.1.0, it is already public. If the version appears
+in npm stage list, go to Step 4. If the registry returns E404, confirm
+your account, scope and version before staging a new archive.
 
-4. Review before going public
+Rehearse locally:
 
+   npm stage publish ./dist/packages/g-ul-dnd-dom-0.1.0.tgz --access public --tag latest --dry-run
+
+Upload for review only when ready:
+
+   npm stage publish ./dist/packages/g-ul-dnd-dom-0.1.0.tgz --access public --tag latest
+
+4. Inspect the staged package
+-----------------------------
    npm stage list
+
+Find the ID for the exact package and version. Replace STAGE_ID below
+with that ID. Each package has its own ID.
+
    npm stage view STAGE_ID
+   shasum dist/packages/g-ul-dnd-dom-0.1.0.tgz
 
-   Replace STAGE_ID with the ID from the list. Check the package name,
-   version and tag. Stop here until you are ready for public installation.
+Wait for status "staged". Check the name, version, public access and
+latest tag. Compare the shasum with the local archive. If anything
+differs, stop. Do not approve or upload another copy.
 
-5. Publish one package at a time
+5. Publish and verify one package at a time
+-------------------------------------------
+Only run this command when ready to make the reviewed package public:
 
    npm stage approve STAGE_ID
-   npm view @g-ul/dnd-core@0.1.0 version
 
-   Approval publishes the package after 2FA. Approve Core first, then DOM,
-   then Vanilla, React and AngularJS. Verify each package with its own name
-   before continuing. Never run npm publish on an already staged version.
+Complete npm's two-factor authentication prompt. Verify the exact version
+and compare its published checksum with the one from Step 4:
 
-6. Test in a separate React app after publication
+   npm view @g-ul/dnd-dom@0.1.0 version dist.shasum
 
-   npm install @g-ul/dnd-react@0.1.0
+If approval times out, check npm view and npm stage list before retrying.
+Do not run npm publish on an already staged version. Verify each dependency
+before approving the next package.
+
+6. Test the public installation
+-------------------------------
+Once React is published, run these commands in a separate test project
+so npm cannot use local workspace links:
+
+   cd "$(mktemp -d)"
+   npm init -y
+   npm install react@19.3.1 @g-ul/dnd-react@0.1.0
    npm ls @g-ul/dnd-react @g-ul/dnd-dom @g-ul/dnd-core
 
-Official guide https://docs.npmjs.com/cli/v11/commands/npm-stage/
+Expect all three DnDGUL packages at 0.1.0. After verifying the full release,
+update the installation docs and create the GitHub Release from the tag.
+
+Official reference: https://docs.npmjs.com/cli/v11/commands/npm-stage/
